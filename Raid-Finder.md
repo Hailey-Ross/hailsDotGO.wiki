@@ -11,7 +11,7 @@ The Raid Finder is hailsDotGO's real-time raid coordination system, found on the
 
 ## A raid, step by step
 
-1. **Hosts** create a lobby for a current raid boss, choosing the party size (1 to 20), an optional note (up to 160 characters), and whether the boss is weather boosted. A lobby lives for at most **2 hours**.
+1. **Hosts** create a lobby for a current raid boss, choosing the party size (1 to 20), an optional note (up to 160 characters), and whether the boss is weather boosted. A lobby lives for at most **10 minutes**.
 2. **Players** join the queue for a boss from the open lobbies list. The matcher fills the oldest open lobby first: priority pass holders jump ahead, and within the same class it is first come, first served.
 3. **Matched** players get a **2-minute confirm window** to send the host a friend request in game and press confirm. The lobby view shows the host's trainer name and code to every matched member; the host sees a member's details only after that member confirms.
 4. When every slot is confirmed the lobby goes **full** and the host gets a **4-minute invite window** to send the in-game raid invites and press "invited", which moves the lobby to **raiding**.
@@ -24,7 +24,7 @@ Lobby states: `open`, `full`, `raiding`, `reported`, `cancelled`, `expired`. Mem
 
 | Timer | Value | On expiry |
 |---|---|---|
-| Lobby TTL | 2 hours | Lobby expires; matched members are dropped without penalty |
+| Lobby TTL | 10 minutes | Lobby expires; non-host members are dropped without penalty |
 | Confirm window | 2 minutes | The member is removed (not requeued) and a confirm timeout is logged; the first two timeouts in any rolling 24 hours are free, after that they cost trust |
 | Invite window | 4 minutes | The lobby expires, confirmed members go back to the **front** of the queue with no penalty, and the host takes a small trust reduction |
 | Queue heartbeat | 45 seconds | Closing the tab quietly removes you from the queue |
