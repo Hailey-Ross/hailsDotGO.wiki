@@ -8,7 +8,7 @@ Role shorthand used below: **Mod+** means moderator, admin, or superadmin; **Adm
 
 These are enforced server-side regardless of who clicks the button:
 
-- The **superadmin cannot be targeted at all**: no password reset, rename, disable, role change, special rank change, or pending-role confirm/reject. The superadmin's API access and translator flags are always on and cannot be toggled.
+- **Other admins cannot target the superadmin**: no password reset, rename, disable, role change, special rank change, or pending-role confirm/reject. The superadmin can reset their own password, rename their own account, and set their own special rank from the panel. Note: renaming the superadmin account requires updating the `SUPERADMIN_USER` environment variable to match, or superadmin status is lost on the next restart. The superadmin's API access and translator flags are always on and cannot be toggled.
 - **Staff (moderators and admins) cannot be raid-banned or hidden from the directory.** Demote them first if it ever comes to that.
 - You cannot disable your own account.
 - Demoting an admin to any other role automatically revokes their `api_access` flag.

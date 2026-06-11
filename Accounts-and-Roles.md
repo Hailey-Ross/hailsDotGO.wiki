@@ -52,7 +52,7 @@ Roles are stored in `users.role`; the superadmin is special-cased by username.
 Notes:
 
 - "Staff" checks (`IsMod`) include moderators, admins, and the superadmin.
-- **The superadmin cannot be targeted by any admin action**: no rename, password reset, disable, role change, special rank change, or pending-role edits. Staff members in general cannot be raid-banned or hidden from the directory (see [Admin Guide](Admin-Guide)).
+- **Other admins cannot target the superadmin**: no rename, password reset, disable, role change, special rank change, or pending-role edits. The superadmin can reset their own password, rename their own account, and set their own special rank from the panel. Staff members in general cannot be raid-banned or hidden from the directory (see [Admin Guide](Admin-Guide)).
 - Demoting an admin away from the admin role automatically revokes their `api_access` flag.
 
 ## Additional flags
