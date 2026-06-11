@@ -62,7 +62,7 @@ These are independent of the role ladder:
 | Flag | Granted by | Effect |
 |---|---|---|
 | `translator` | Superadmin only | Access to the `/translate` workspace (see [Translator Workspace](Translator-Workspace)). The superadmin is always a translator. |
-| `api_access` | Superadmin only, and only effective on admin accounts | Access to the private API tier and `POST /api/refresh` (see [API Reference](API-Reference)). The superadmin always has it. |
+| `api_access` | Superadmin only | Access to the private API tier and `POST /api/refresh` (see [API Reference](API-Reference)). Can be granted to any account; the superadmin always has it. Demoting an admin to a lower role automatically revokes the flag. |
 | `special_rank` | Admins | Either `trusted` or `content_creator`. Both unlock custom raid lobbies and show a badge (a check mark for Trusted, a clapperboard for Content Creator). |
 
 ## Badges around the site

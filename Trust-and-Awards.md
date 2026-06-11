@@ -15,6 +15,7 @@ The `trust_events` table is the **source of truth**; `users.trust_score` is just
 | `raid_success` | +1 | A member reports the raid succeeded |
 | `confirm_timeout` | -2 | Letting the 2-minute confirm window lapse |
 | `invite_window_fail` | -1 | A host letting the 4-minute invite window lapse |
+| `host_unfulfilled` | -1 | A host's lobby ends without the raid ever starting: it expires while still open, or the host cancels it before raiding |
 | `left_early` | -3 | The host marks a member as having left mid-raid |
 | `staff_adjust` | any | Manual admin correction (see [Admin Guide](Admin-Guide)) |
 
@@ -32,6 +33,7 @@ The applied delta is `raw * weight`, clamped to **[-8, +6]** per event (staff ad
 ### Forgiveness mechanics
 
 - **Confirm timeout free passes**: the first **2** confirm timeouts in any rolling 24 hours are logged with zero weight (audit trail only). Real life happens.
+- **Unfulfilled lobby free passes**: the first **6** `host_unfulfilled` events in any rolling 4 hours are logged with zero weight; lobbies that simply never fill are normal. Only hosts churning past that take the minor penalty on each further lobby. Invite-window failures are tracked separately and do not count toward this tally.
 - **Requeues are penalty-free**: lobby cancellations and invite-window failures send members back to the queue front without trust events against them.
 
 ### Effective trust and tiers

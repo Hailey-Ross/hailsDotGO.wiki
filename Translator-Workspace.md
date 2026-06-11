@@ -1,6 +1,23 @@
 # Translator Workspace
 
-The Translator Workspace at `/translate` lets community members translate the site without touching the repository. Users with the **translator flag** (granted by the superadmin, see [Accounts-and-Roles](Accounts-and-Roles)) edit strings in their language, see the result live in a site preview, and submit edits for review. Admins approve or reject; approved edits go live immediately. A GitHub sync turns the accumulated approvals into a pull request so they survive into the next build.
+The Translator Workspace at `/translate` lets community members translate the site without touching the repository. Users with the **translator flag** (granted by the superadmin or via the application flow below) edit strings in their language, see the result live in a site preview, and submit edits for review. Admins approve or reject; approved edits go live immediately. A GitHub sync turns the accumulated approvals into a pull request so they survive into the next build.
+
+## Becoming a translator: the application flow
+
+`/translate` is accessible to every logged-in user, not just active translators:
+
+- **Logged-out visitors** see a brief overview of the program with login and register CTAs.
+- **Logged-in users without an application** see an application form (or a "applications currently closed" message if the admin has disabled the toggle in the Pages tab).
+- **Applicants** see a live status badge: Pending, Being Reviewed, Accepted, or Rejected (with the reviewer's reason if rejected).
+- **Accepted translators** proceed to the full workspace as described below.
+
+The application form collects:
+- Target languages with proficiency level (Intermediate, Fluent, or Native); English proficiency is required as the source language.
+- Motivation (required).
+- Optional prior translation experience.
+- Optional country of residence.
+
+Admins review submissions from the Translator Apps tab in the admin panel and can Accept or Reject with a reason; see [Admin Guide](Admin-Guide).
 
 ## The workspace
 
@@ -11,9 +28,9 @@ The page has two cards:
 
 ## Submitting and withdrawing edits
 
-Type your translation in a row's textarea and hit **Save**. The edit is stored as **pending**: it does not change the public site, but it does appear in your preview iframe. You can keep one pending edit per key per language; saving again replaces your pending text in place. A **Withdraw** button deletes a pending edit entirely. Edits are capped at 2000 characters and cannot be empty.
+Type your translation in a row's textarea and hit **Save**. The edit is stored as **pending**: it does not change the public site, but it does appear in your preview iframe. You can submit as many pending suggestions for a key as you like -- each one is queued for review independently and shown in the row with its own **Withdraw** button. Edits are capped at 2000 characters and cannot be empty.
 
-If a reviewer rejects an edit, the row shows a rejected badge with the reason; saving a new version clears it and goes back into the pending queue.
+If a reviewer rejects an edit, the row shows a rejected badge with the reason. Submitting a new suggestion clears the rejection badge and adds the new edit to the pending queue.
 
 ## Creating a community locale
 

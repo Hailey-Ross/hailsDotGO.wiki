@@ -24,7 +24,7 @@ Lobby states: `open`, `full`, `raiding`, `reported`, `cancelled`, `expired`. Mem
 
 | Timer | Value | On expiry |
 |---|---|---|
-| Lobby TTL | 10 minutes | Lobby expires; non-host members are dropped without penalty |
+| Lobby TTL | 10 minutes | Lobby expires; non-host members are dropped without penalty. The host logs a `host_unfulfilled` event: free up to 6 per rolling 4 hours, a minor trust penalty past that (see [Trust and Awards](Trust-and-Awards)) |
 | Confirm window | 2 minutes | The member is removed (not requeued) and a confirm timeout is logged; the first two timeouts in any rolling 24 hours are free, after that they cost trust |
 | Invite window | 4 minutes | The lobby expires, confirmed members go back to the **front** of the queue with no penalty, and the host takes a small trust reduction |
 | Queue heartbeat | 45 seconds | Closing the tab quietly removes you from the queue |
@@ -34,6 +34,7 @@ Other mechanics:
 
 - **Requeue keeps your seniority.** When a lobby is cancelled or its invite window lapses, members re-enter the queue with their original matched time as their enqueue time, placing them ahead of everyone who queued after they were first matched.
 - **Slots reopen.** If a confirmed member leaves or is kicked from a full lobby, the lobby reverts to open, the invite timer clears, and matching resumes.
+- **Hosts are accountable for unstarted lobbies.** Cancelling your own lobby before the raid starts counts toward the same `host_unfulfilled` tally as a TTL expiry. Staff cancellations and cancels of an already-raiding lobby do not count.
 - **Leave churn cooldown**: 4 or more lobby leaves within an hour triggers a 10-minute cooldown on joining queues.
 - Hosting supersedes queueing (creating a lobby removes your queue slot), and you can only be in one queue or lobby at a time.
 

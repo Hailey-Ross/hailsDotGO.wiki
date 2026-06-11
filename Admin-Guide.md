@@ -1,6 +1,6 @@
 # Admin Guide
 
-This is the practical handbook for hailsDotGO staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs (Settings, Users, Raids, Tags, Tag Requests, Translations, Pages, Donations, Site Stats) and note the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
+This is the practical handbook for hailsDotGO staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs (Settings, Users, Raids, Tags, Tag Requests, Translator Apps, Translations, Pages, Donations, Site Stats) and note the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
 
 Role shorthand used below: **Mod+** means moderator, admin, or superadmin; **Admin+** means admin or superadmin; **Superadmin** means only the account named by `SUPERADMIN_USER`.
 
@@ -20,7 +20,7 @@ These are enforced server-side regardless of who clicks the button:
 
 ## Pages tab (Admin+)
 
-Per-page maintenance toggles for: Raids, DPS, PvP, Events, Trainers, Shinies, Shiny Dex, plus two section toggles inside the trainers page (Trainer Directory and Raid Finder). A disabled page renders a maintenance screen with HTTP 503; the Raid Finder toggle also blocks all raid API mutations.
+Per-page maintenance toggles for: Raids, DPS, PvP, Events, Trainers, Shinies, Shiny Dex, plus two section toggles inside the trainers page (Trainer Directory and Raid Finder), and a **Translator Applications** toggle. A disabled page renders a maintenance screen with HTTP 503; the Raid Finder toggle also blocks all raid API mutations. When Translator Applications is disabled, logged-in users without an existing application see a "currently closed" message instead of the form.
 
 ## Invites (Admin+)
 
@@ -51,7 +51,7 @@ Search and manage every account. Required role per action:
 | Clear legacy ratings | Admin+ | Wipes old star-rating rows for the user |
 | Refresh activity | Admin+ | Sets `last_raid_at` to now (rank decay helper) |
 | Set special rank | Admin+ | `trusted`, `content_creator`, or clear; unlocks custom lobbies |
-| Toggle API access | Superadmin | Only grantable to admin accounts; gates the private API |
+| Toggle API access | Superadmin | Grantable to any account; gates the private API |
 | Toggle translator | Superadmin | Gates the `/translate` workspace |
 | Assign / remove tags | Mod+ | Store-earned custom tags must be managed from Tag Requests instead |
 
@@ -91,6 +91,15 @@ Reviews the custom tag requests submitted by Supporter Pack holders (see [Store]
 - **Approve**: creates (or recolors) the tag and assigns it. Approval is refused if the user's Supporter Pack has lapsed.
 - **Reject** with a reason: starts the user's 7-day cooldown before they can submit a fresh request. Rejecting an already-approved tag also strips it from the user.
 - **Request revision** with notes: the user can resubmit immediately with a new name or color, without the cooldown.
+
+## Translator Apps tab (Admin+)
+
+Reviews applications from users who want to become translators. Applications are gated by the `section_translator_apps_enabled` toggle in the Pages tab; when disabled, logged-in users without an existing application see a "applications closed" message instead of the form.
+
+- **Filter** by Pending, Being Reviewed, or All.
+- **Accept**: grants the `translator` flag immediately so the user can access the workspace.
+- **Reject**: requires a reason (shown to the applicant on their `/translate` status page).
+- Application status (Pending / Being Reviewed / Accepted / Rejected with reason) is visible to the applicant on `/translate` so they always know where they stand.
 
 ## Translations tab (Admin+)
 
