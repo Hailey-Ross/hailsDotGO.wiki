@@ -36,7 +36,7 @@ Server rendered templates call the injected function directly:
 <h1>{{T "raids.title"}}</h1>
 ```
 
-The bundled TypeScript pages cannot call `T`, so each template's `scripts` block defines an inline object of pre-translated strings that the bundle reads as a global. The convention varies slightly by page: `EV` in `events.html`, `RF` and `RF2` (plus the `RAID_CTX` context object) in `trainers.html`, and `TL_STRINGS` in `translate.html`. `base.html` also injects `SITE_LANG`, which the shared game data module uses to localize Pokemon names.
+The bundled TypeScript pages cannot call `T`, so each template's `scripts` block defines an inline object of pre-translated strings that the bundle reads as a global. `base.html` defines `JSC`, the shared `js.common.*` strings used by shared modules like the Pokemon picker and the counters renderer, and injects `SITE_LANG`, which the shared game data module uses to pick localized Pokemon names. Page-specific objects follow the same pattern: `RD` in `raids.html`, `DP` in `dps.html`, `PV` in `pvp.html`, `SH` in `shinies.html`, `SD` in `shinydex.html`, `EV` in `events.html`, `RF` and `RF2` (plus the `RAID_CTX` context object) in `trainers.html`, and `TL_STRINGS` in `translate.html`.
 
 The active language comes from the `lang` cookie (set via the `/lang` switcher form and persisted to the user row when logged in). Translators previewing a locale use the `tl_preview` query parameter and cookie instead; the cookie is only honored for iframe requests, so the preview never leaks into normal browsing.
 

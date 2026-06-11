@@ -6,20 +6,20 @@ hailsDotGO does not invent any game data: everything on the site is aggregated f
 
 | Source | Provides | Fetched by | Cadence |
 |---|---|---|---|
-| [PoGoAPI](https://pogoapi.net) | Base stats, current movesets, fast/charged moves, CP multipliers, shiny availability, shadow list, type effectiveness, Pokemon types, localized names | Server | Every 6 hours |
+| [PoGoAPI](https://pogoapi.net) | Base stats, current movesets, fast/charged moves, CP multipliers, shiny availability, shadow list, type effectiveness, Pokemon types | Server | Every 6 hours |
 | [pokemon-go-api](https://github.com/pokemon-go-api/pokemon-go-api) (GitHub Pages) | Current raid bosses (`raidboss.json`) and Max Battles (`maxbattles.json`) | Server | Six scheduled refreshes per day |
 | [ScrapedDuck](https://github.com/bigfoott/ScrapedDuck) | LeekDuck events feed (`events.min.json`) | Server | Every 30 minutes |
 | [LeekDuck](https://leekduck.com) event pages | Per-event detail HTML (scraped and sanitized) | Server | Re-fetched when older than 12 hours |
-| [PokeAPI](https://pokeapi.co) | Pokemon sprites, species flavor text, genus, cries, form sprites | Browser (client-side) | On demand |
+| [PokeAPI](https://pokeapi.co) | Pokemon sprites, species flavor text, genus, cries, form sprites (browser); official localized Pokemon names (server) | Browser and server | On demand; names every 6 hours |
 | [Open-Meteo](https://open-meteo.com) | Geocoding plus current weather for the weather boost feature; no API key needed | Server | Cached until the next half-hour boundary |
 | [Pokemon Showdown](https://play.pokemonshowdown.com) | Classic trainer class sprites for avatars | Server (proxied) | Fetched once, cached in memory |
 | [Dreamstone Mysteries](https://github.com/dsmyst/dreamstone-mysteries) | GBA-style trainer sprites | Bundled in the repo | Never fetched |
 
 ## PoGoAPI
 
-The core game data set comes from ten PoGoAPI endpoints: `pokemon_stats`, `current_pokemon_moves`, `fast_moves`, `charged_moves`, `shiny_pokemon`, `shadow_pokemon`, `type_effectiveness`, `cp_multiplier`, `pokemon_types`, and `pokemon_names`. They are fetched **sequentially with a 400 ms delay between requests** to stay polite, every 6 hours, plus once at startup. Each successful response is written to the disk cache. A superadmin can force an immediate refresh from the admin panel, and private API consumers can trigger one via `POST /api/refresh` (see [API Reference](API-Reference)).
+The core game data set comes from nine PoGoAPI endpoints: `pokemon_stats`, `current_pokemon_moves`, `fast_moves`, `charged_moves`, `shiny_pokemon`, `shadow_pokemon`, `type_effectiveness`, `cp_multiplier`, and `pokemon_types`. They are fetched **sequentially with a 400 ms delay between requests** to stay polite, every 6 hours, plus once at startup. Each successful response is written to the disk cache. A superadmin can force an immediate refresh from the admin panel, and private API consumers can trigger one via `POST /api/refresh` (see [API Reference](API-Reference)).
 
-`pokemon_names` feeds the localized Pokemon names (French, German, Spanish) used by the frontend; the parser tolerates the several response shapes this endpoint has had over time.
+Localized Pokemon names used to come from PoGoAPI's `pokemon_names` endpoint, but that endpoint stopped including language data; they now come from PokeAPI (see below). The legacy parser is kept so an old cached `pokemon_names.json` in any of the historical response shapes still loads.
 
 ## pokemon-go-api (raid bosses and Max Battles)
 
@@ -41,7 +41,9 @@ For the event detail modal, the server scrapes each active event's LeekDuck page
 
 ## PokeAPI
 
-PokeAPI is used entirely client-side: Pokemon sprites (including shiny and special forms), species flavor text, genus lines, and cries are fetched by the browser on demand for the [DPS Calculator](DPS-Calculator), [Shiny Tracking](Shiny-Tracking), and profile features. The server also builds favorite-Pokemon sprite URLs from the PokeAPI sprites repository on GitHub for the [Trainer Directory](Trainer-Directory). Nothing from PokeAPI transits or loads the hailsDotGO server.
+PokeAPI serves two roles. Client-side, Pokemon sprites (including shiny and special forms), species flavor text, genus lines, and cries are fetched by the browser on demand for the [DPS Calculator](DPS-Calculator), [Shiny Tracking](Shiny-Tracking), and profile features; the server also builds favorite-Pokemon sprite URLs from the PokeAPI sprites repository on GitHub for the [Trainer Directory](Trainer-Directory).
+
+Server-side, the official localized Pokemon names come from PokeAPI's `pokemon_species_names.csv` (the official species names from the main-series games). The server fetches it at startup and every 6 hours, keeps the French, German, Spanish, and Japanese rows, converts them to JSON keyed by dex number, and caches the result as `pokemon_names.json` in the cache directory. These names flow into the game data payload and localize Pokemon names across the frontend via the shared `pokeName()` helper.
 
 ## Open-Meteo (weather boost)
 
