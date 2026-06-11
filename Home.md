@@ -1,1 +1,28 @@
-Welcome to the hailsDotGO wiki!
+# hailsDotGO
+
+hailsDotGO is a fan-made Pokemon GO companion web app built in Go, with a TypeScript frontend compiled by esbuild and a MySQL database behind it. It bundles raid listings, battle math, event tracking, shiny collecting, and a full community layer (trainer directory, raid matchmaking, trust and awards) into one self-hostable site. A free public instance runs at **[pogo.hails.live](https://pogo.hails.live)**.
+
+## Highlights
+
+- Live raid bosses and Max Battles with counter recommendations
+- DPS calculator, PvP IV ranker, and a full events page sourced from LeekDuck
+- Shiny Dex plus a personal shiny collection tracker
+- Raid Finder with matchmaking queues, lobbies, and a behavioral trust system
+- Multi-language UI with a built-in translator workspace and GitHub sync
+- Public JSON API with rate limits and an unthrottled private mirror
+
+## Find your path
+
+### For players
+
+Curious what each feature does? Start with [Raids and Counters](Raids-and-Counters), [DPS Calculator](DPS-Calculator), [PvP IV Ranker](PvP-IV-Ranker), [Events](Events), [Shiny Tracking](Shiny-Tracking), [Trainer Directory](Trainer-Directory), [Raid Finder](Raid-Finder), [Trust and Awards](Trust-and-Awards), and the [Store](Store).
+
+### For self-hosters
+
+Run your own instance: [Getting Started](Getting-Started) walks through the first install, [Configuration](Configuration) covers every environment variable, the [Database Guide](Database-Guide) explains the schema and migrations, [Deployment](Deployment) covers putting it on a Linux server, and [Operations](Operations) covers day-2 upkeep.
+
+### For contributors
+
+Hack on the code: [Building and Development](Building-and-Development) for the build pipeline and dev loop, the [Frontend Guide](Frontend-Guide) for the TypeScript side, [Localization](Localization) and the [Translator Workspace](Translator-Workspace) for translations, and [Architecture](Architecture) for how it all fits together.
+
+> Prefer tagged [releases](https://github.com/Hailey-Ross/hailsDotGO/releases) over cloning `main` directly. `main` reflects active development and is not guaranteed to be stable.

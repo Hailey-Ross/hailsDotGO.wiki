@@ -1,0 +1,38 @@
+**Start Here**
+
+- [Home](Home)
+- [Getting Started](Getting-Started)
+- [Configuration](Configuration)
+
+**Features**
+
+- [Raids and Counters](Raids-and-Counters)
+- [DPS Calculator](DPS-Calculator)
+- [PvP IV Ranker](PvP-IV-Ranker)
+- [Events](Events)
+- [Shiny Tracking](Shiny-Tracking)
+- [Trainer Directory](Trainer-Directory)
+- [Raid Finder](Raid-Finder)
+- [Trust and Awards](Trust-and-Awards)
+- [Store](Store)
+- [Accounts and Roles](Accounts-and-Roles)
+- [Admin Guide](Admin-Guide)
+
+**Self-Hosting**
+
+- [Database Guide](Database-Guide)
+- [Deployment](Deployment)
+- [Operations](Operations)
+
+**Development**
+
+- [Building and Development](Building-and-Development)
+- [Architecture](Architecture)
+- [API Reference](API-Reference)
+- [Data Sources](Data-Sources)
+- [Frontend Guide](Frontend-Guide)
+
+**Translations**
+
+- [Localization](Localization)
+- [Translator Workspace](Translator-Workspace)

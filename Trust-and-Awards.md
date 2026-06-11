@@ -1,0 +1,76 @@
+# Trust and Awards
+
+Trust is hailsDotGO's behavioral reputation system: every signal from the [Raid Finder](Raid-Finder) becomes an auditable event, the events sum to a score, and the score maps to a public tier (Trusted, Neutral, Caution) that unlocks community powers. Awards are the companion system: Pokemon-themed recognitions that staff (and eventually the community) can pin to a trainer's profile. This page explains both engines end to end.
+
+## How trust works
+
+The `trust_events` table is the **source of truth**; `users.trust_score` is just an incrementally maintained cache of `SUM(applied_delta)` (admins can recompute it from the log at any time). Every event records who acted, which lobby it came from, the raw delta, the weight applied, and the final applied delta. Commends and dislikes are idempotent per actor per lobby: voting twice does nothing.
+
+### Event types and raw deltas
+
+| Event | Raw delta | Trigger |
+|---|---|---|
+| `commend` | +3 | A member commends the host in post-raid feedback |
+| `dislike` | -4 | A member dislikes the host in post-raid feedback |
+| `raid_success` | +1 | A member reports the raid succeeded |
+| `confirm_timeout` | -2 | Letting the 2-minute confirm window lapse |
+| `invite_window_fail` | -1 | A host letting the 4-minute invite window lapse |
+| `left_early` | -3 | The host marks a member as having left mid-raid |
+| `staff_adjust` | any | Manual admin correction (see [Admin Guide](Admin-Guide)) |
+
+### Weighting
+
+The applied delta is `raw * weight`, clamped to **[-8, +6]** per event (staff adjustments bypass the clamp).
+
+- **Staff reports are non-negotiable**: a fixed weight of **2.0**, no other factors.
+- **Peer reports** are weighted by three multiplied factors:
+  - the actor's **report reliability** (`rater_weight`, clamped 0.1 to 1.5),
+  - an **account age ramp**: age in days divided by 90, clamped to 0.25 minimum (a brand-new account's report counts a quarter as much),
+  - a **relative age factor** when the actor is younger than their target (down to 0.5).
+- **Reliability is self-correcting.** After each commend or dislike, the actor's reliability is recomputed over their last 90 days of reports (minimum 5 to matter): a dislike ratio above 40% starts costing weight, and it drops faster if the actor is themselves well liked. Roles raise the cap: testers up to 1.2, moderators 1.4, admins 1.5, regular users 1.0. Mass-disliking therefore mutes the disliker without touching their own score.
+
+### Forgiveness mechanics
+
+- **Confirm timeout free passes**: the first **2** confirm timeouts in any rolling 24 hours are logged with zero weight (audit trail only). Real life happens.
+- **Requeues are penalty-free**: lobby cancellations and invite-window failures send members back to the queue front without trust events against them.
+
+### Effective trust and tiers
+
+The displayed score ("effective trust") is the cached score plus a **+5 read-time bonus** while the user has any active store purchase (see [Store](Store)). The bonus is never persisted, so it vanishes when the purchase expires, and a single weighted dislike outweighs it.
+
+| Tier | Threshold |
+|---|---|
+| Trusted | effective trust of 25 or more |
+| Neutral | everything in between |
+| Caution | effective trust below -10 |
+
+**New account neutrality**: accounts younger than 14 days with fewer than 3 completed lobbies always display Neutral, whatever their score, so alt accounts can neither farm a Trusted badge nor grief someone into Caution overnight.
+
+### What trust unlocks
+
+- **Custom raid lobbies** at effective trust of 50 or more (configurable; staff and special ranks bypass it). See [Raid Finder](Raid-Finder).
+- **Community award granting** at the same default threshold, once the feature flag is on (below).
+
+### Staff tools
+
+Moderators can inspect any user's full event log; admins can apply manual adjustments (recorded as `staff_adjust` events with a note, between -100 and +100) and recompute the cached score from the log. Admins can also set a user's rater weight directly. Details in the [Admin Guide](Admin-Guide).
+
+## Awards
+
+Awards are a catalog of badges with a name, description, icon, and color. The seeded set is Pokemon-flavored: Helping Hand, Friend Ball, Professor's Aide, Ace Trainer, and Joyful Spirit; admins can add more.
+
+### Who can grant
+
+- **Staff (moderator and above) can always grant awards.**
+- **Community granting** is gated twice: the `awards_community_grants_enabled` site setting must be on, and the granter needs effective trust at or above `awards_grant_min_trust` (default 50).
+- You cannot grant an award to yourself.
+
+### Granting rules
+
+- Grants are **idempotent per granter**: one person can give a specific award to a specific user only once (enforced by a unique key, so retries are silently dropped). The same award from *different* granters stacks.
+- A grant can carry a note up to 160 characters, shown with the award.
+- Admins manage the catalog (create, edit, deactivate, delete) and moderators can revoke individual grants; see the [Admin Guide](Admin-Guide).
+
+### Where awards show
+
+Awards appear in the profile modal opened from the [Trainer Directory](Trainer-Directory) and raid lobby member lists, listed with their icon, the granter, and the note. The catalog and any user's grants are also publicly readable via the API (see [API Reference](API-Reference)).

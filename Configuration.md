@@ -1,0 +1,84 @@
+# Configuration
+
+hailsDotGO is configured entirely through environment variables. In development you keep them in a local `.env` file (copied from `.env.example`); in production the systemd service loads them from `/opt/hailsdotgo/app.env`, which the deploy script generates for you. This page lists every variable the application and tooling read, with defaults and failure behavior verified against the source.
+
+## Quick reference
+
+| Variable | Required | Default | Used by | Description |
+|---|---|---|---|---|
+| `DB_HOST` | Yes | | app | MySQL host and port, e.g. `localhost:3306` |
+| `DB_USER` | Yes | | app | MySQL username |
+| `DB_PASS` | Yes | | app | MySQL password |
+| `DB_NAME` | Yes | | app | MySQL database name (schema default: `hailsdotgo`) |
+| `SUPERADMIN_USER` | Yes | | app | Username with permanent superadmin privileges |
+| `CSRF_KEY` | Recommended | random per start | app | 64 hex chars (32 bytes) for CSRF token signing |
+| `PORT` | No | `8080` | app | HTTP listen port |
+| `CACHE_DIR` | No | `cache` | app | Disk cache for fetched game data and scraped event pages |
+| `LOCALES_DIR` | No | `locales` | app | Approved translation override files and their backups |
+| `PAYPAL_CLIENT_ID` | Store only | | app | PayPal REST API client ID |
+| `PAYPAL_CLIENT_SECRET` | Store only | | app | PayPal REST API client secret |
+| `PAYPAL_WEBHOOK_ID` | Store only | | app | PayPal webhook ID for payment confirmation |
+| `PAYPAL_MODE` | Store only | `sandbox` | app | `sandbox` or `live` |
+| `GITHUB_TOKEN` | Translation sync only | | app | Fine-grained PAT for the repo |
+| `GITHUB_REPO` | Translation sync only | | app | Sync target in `owner/repo` form |
+| `VPS_HOST` | Deploy only | | deploy.ps1 | Server hostname or IP, e.g. `your.server.com` |
+| `VPS_USER` | Deploy only | | deploy.ps1 | SSH username on the server |
+| `VPS_PASS` | No | | nothing | Reference only; `deploy.ps1` uses key auth, never this |
+| `RAID_FAST_TIMERS` | No | unset | app (dev) | Set to `1` to shrink Raid Finder timers for testing |
+
+Note: `.env.example` only lists the database, superadmin, CSRF, PayPal, and VPS variables. The others (`PORT`, `CACHE_DIR`, `LOCALES_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `RAID_FAST_TIMERS`) all have safe defaults and can simply be added to your `.env` when needed.
+
+## Core variables
+
+### Database (`DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`)
+
+Standard MySQL connection settings. `DB_HOST` takes a `host:port` address (the driver connects over TCP). The app pings the database at startup and exits if it cannot connect. The connection pool is capped at 10 open and 5 idle connections, and `parseTime` is enabled. See [Database-Guide](Database-Guide).
+
+### `SUPERADMIN_USER`
+
+The one variable besides the database settings that the app refuses to start without. It names the account that always has superadmin privileges; the match is by username at request time, not a database column, so set it before registering that account and keep it set. See [Accounts-and-Roles](Accounts-and-Roles).
+
+### `CSRF_KEY`
+
+A 64-character hex string (32 bytes) used to sign CSRF tokens. Generate one with:
+
+```bash
+openssl rand -hex 32
+```
+
+Behavior (from `main.go`):
+
+- **Unset:** the app starts but logs a warning and generates a random key. CSRF tokens then do not survive restarts, which breaks any form open across a restart. Fine for quick local tests, wrong for production.
+- **Set but malformed** (not exactly 64 hex characters): the app exits immediately with the message `CSRF_KEY must be a 64-character hex string (32 bytes)` and the openssl command to fix it.
+
+### `PORT`
+
+Listen port for the HTTP server, default `8080`. In production the app listens on this port on localhost and Caddy terminates HTTPS in front of it; see [Deployment](Deployment).
+
+### `CACHE_DIR`
+
+Directory for the on-disk cache of fetched game data and scraped event pages, default `cache` under the working directory. Created automatically. The cache is disposable: the app refetches and regenerates everything, and embedded snapshot data covers a cold start with no network. See [Operations](Operations).
+
+### `LOCALES_DIR`
+
+Directory for approved translation override files, default `locales` under the working directory. Overrides live outside the binary so they survive redeploys, and every change is backed up to a `backup/` subdirectory first. See [Localization](Localization) and [Translator-Workspace](Translator-Workspace).
+
+## Store variables (optional)
+
+The supporter store is disabled by default. To run it you need a PayPal REST app and all of `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and `PAYPAL_WEBHOOK_ID`. `PAYPAL_MODE` selects the PayPal environment: anything other than `live` means sandbox. Setup steps are on the [Store](Store) page.
+
+## Translation sync variables (optional)
+
+`GITHUB_TOKEN` and `GITHUB_REPO` enable the "Sync to GitHub" button in the admin Translations tab, which commits merged locale files to a `translations` branch and opens a pull request. Use a fine-grained personal access token scoped to that single repository with **Contents** and **Pull requests** read/write permissions. `GITHUB_REPO` is the target in `owner/repo` form. Without these, manual per-locale export downloads remain available. See [Translator-Workspace](Translator-Workspace).
+
+## Deploy variables (optional)
+
+`VPS_HOST` and `VPS_USER` are read only by the root `deploy.ps1` script, never by the app itself. `VPS_PASS` exists in `.env.example` purely as a place to note a password for your own reference; the script authenticates exclusively with an SSH key. See [Deployment](Deployment).
+
+## Development variables
+
+`RAID_FAST_TIMERS=1` shrinks the Raid Finder timers so timeout paths are testable without waiting: the confirm window drops from 2 minutes to 15 seconds, the invite window from 4 minutes to 30 seconds, and the background sweeper runs every 3 seconds instead of every 15. Never set this in production.
+
+## About `app.env` on the server
+
+When you run `deploy.ps1`, it generates an `app.env` file from your local `.env` (database, superadmin, CSRF, PayPal, and GitHub values), uploads it to `/opt/hailsdotgo/app.env`, sets it to mode `600`, and deletes the local copy afterwards. The systemd unit loads it via `EnvironmentFile`. Both `.env` and `app.env` contain secrets and must never be committed; `.gitignore.example` already excludes them.
