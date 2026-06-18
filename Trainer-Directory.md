@@ -1,6 +1,6 @@
 # Trainer Directory
 
-The Trainers page at `/trainers` has two tabs: the **Directory**, an opt-in public listing of the community's trainers, and the **Raid Finder** for organizing remote raids (covered on its own page, [Raid-Finder](Raid-Finder)). This page covers the Directory tab.
+The Trainers page at `/trainers` is an opt-in public listing of the community's trainers. The Raid Finder has its own dedicated page at `/raidfinder` (see [Raid-Finder](Raid-Finder)).
 
 ## What a trainer card shows
 
@@ -34,4 +34,4 @@ The page is the `templates/trainers.html` template, rendered server side by `Tra
 
 The shiny collection inside the modal is loaded lazily: clicking **My Collection** triggers a `GET /api/shinies/of/{username}` fetch. The endpoint returns an empty array for private profiles or when `shinies_hidden = 1`; it includes pre-resolved shiny sprite URLs so the display does not need a separate data lookup.
 
-Favorite Pokemon sprites come from the PokeAPI sprite repository, and avatar sprites are cached and served through a local sprite proxy rather than hotlinking the upstream CDNs. The Raid Finder tab on the same page is powered by the `static/js/raidfinder.js` bundle; the two tabs share the page but not their code.
+Favorite Pokemon sprites come from the PokeAPI sprite repository, and avatar sprites are cached and served through a local sprite proxy rather than hotlinking the upstream CDNs.
