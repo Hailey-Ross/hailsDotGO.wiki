@@ -26,9 +26,9 @@ The applied delta is `raw * weight`, clamped to **[-8, +6]** per event (staff ad
 - **Staff reports are non-negotiable**: a fixed weight of **2.0**, no other factors.
 - **Peer reports** are weighted by three multiplied factors:
   - the actor's **report reliability** (`rater_weight`, clamped 0.1 to 1.5),
-  - an **account age ramp**: age in days divided by 90, clamped to 0.25 minimum (a brand-new account's report counts a quarter as much),
+  - an **account age ramp**: age in days divided by 90, clamped between 0.25 and 1.0 (a brand-new account's report counts a quarter as much; accounts older than 90 days are not further boosted),
   - a **relative age factor** when the actor is younger than their target (down to 0.5).
-- **Reliability is self-correcting.** After each commend or dislike, the actor's reliability is recomputed over their last 90 days of reports (minimum 5 to matter): a dislike ratio above 40% starts costing weight, and it drops faster if the actor is themselves well liked. Roles raise the cap: testers up to 1.2, moderators 1.4, admins 1.5, regular users 1.0. Mass-disliking therefore mutes the disliker without touching their own score.
+- **Reliability is self-correcting.** After each commend or dislike, the actor's reliability is recomputed over their last 90 days of reports (minimum 5 to matter): a dislike ratio above 40% starts costing weight. The penalty slope is steeper (2.0x) when the actor's own received trust is non-negative (i.e., they are well-regarded), and shallower (1.2x) when they themselves have a negative trust balance. Roles raise the cap: testers up to 1.2, moderators 1.4, admins 1.5, regular users 1.0. Mass-disliking therefore mutes the disliker without touching their own score.
 
 ### Forgiveness mechanics
 
@@ -47,6 +47,19 @@ The displayed score ("effective trust") is the cached score plus a **+5 read-tim
 | Caution | effective trust below -10 |
 
 **New account neutrality**: accounts younger than 14 days with fewer than 3 completed lobbies always display Neutral, whatever their score, so alt accounts can neither farm a Trusted badge nor grief someone into Caution overnight.
+
+### What users see
+
+Your trust tier (Trusted, Neutral, or Caution) appears beside your name throughout the site: on your Trainer Directory card, in raid lobby member lists, and in the profile modal. Your raw numeric score is not publicly displayed -- only the tier label is shown. Staff can view the full event log from the admin panel.
+
+### How to build trust
+
+The quickest honest paths:
+
+- Complete raids as a member (each successful raid gives the host a `raid_success` +1; you are boosted indirectly through a healthier community).
+- Show up on time when you are matched -- confirm promptly and do not let the 2-minute window expire. The first two confirm timeouts in any 24 hours are free; repeated timeouts cost trust.
+- As a host: run lobbies you intend to finish. Up to 6 unfulfilled lobbies per 4 hours are free; churning past that incurs a small penalty per lobby.
+- Earn commends from the hosts of raids you join (each commend gives the host +3 trust, building a healthy reputation for them; your own commends and dislikes to others affect your reliability score).
 
 ### What trust unlocks
 
@@ -72,6 +85,10 @@ Awards are a catalog of badges with a name, description, icon, and color. The se
 - Grants are **idempotent per granter**: one person can give a specific award to a specific user only once (enforced by a unique key, so retries are silently dropped). The same award from *different* granters stacks.
 - A grant can carry a note up to 160 characters, shown with the award.
 - Admins manage the catalog (create, edit, deactivate, delete) and moderators can revoke individual grants; see the [Admin Guide](Admin-Guide).
+
+### Granting an award (UI flow)
+
+Staff and eligible community members grant awards from the **Awards tab** in the admin panel (`/admin`). The tab shows the active catalog and a grant form: type the recipient's username (autocomplete is available), select the award from the catalog dropdown, add an optional note (up to 160 characters), and submit. Recent grants are listed below for reference. Moderators can revoke any grant from the same tab. Inactive awards do not appear in the catalog picker.
 
 ### Where awards show
 

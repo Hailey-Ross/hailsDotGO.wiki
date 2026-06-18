@@ -1,6 +1,6 @@
 # Admin Guide
 
-This is the practical handbook for hailsDotGO staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs (Settings, Users, Raids, Tags, Tag Requests, Translator Apps, Translations, Pages, Donations, Site Stats) and note the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
+This is the practical handbook for hailsDotGO staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs (Settings, Users, Raids, Awards, Tags, Tag Requests, Translator Apps, Translations, Pages, Donations, Site Stats) and note the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
 
 Role shorthand used below: **Mod+** means moderator, admin, or superadmin; **Admin+** means admin or superadmin; **Superadmin** means only the account named by `SUPERADMIN_USER`.
 
@@ -16,7 +16,6 @@ These are enforced server-side regardless of who clicks the button:
 ## Settings tab (Admin+)
 
 - **Registration toggle**: opens or closes public registration. Invite links keep working while registration is closed.
-- **Store toggle**: shows or hides the [Store](Store) page and nav link. Turning it off does not cancel active perks.
 
 ## Pages tab (Admin+)
 
@@ -97,6 +96,7 @@ Reviews the custom tag requests submitted by Supporter Pack holders (see [Store]
 Reviews applications from users who want to become translators. Applications are gated by the `section_translator_apps_enabled` toggle in the Pages tab; when disabled, logged-in users without an existing application see a "applications closed" message instead of the form.
 
 - **Filter** by Pending, Being Reviewed, or All.
+- **Mark as Reviewing**: moves the application from Pending to Being Reviewed, signalling to the applicant that their submission is under active consideration.
 - **Accept**: grants the `translator` flag immediately so the user can access the workspace.
 - **Reject**: requires a reason (shown to the applicant on their `/translate` status page).
 - Application status (Pending / Being Reviewed / Accepted / Rejected with reason) is visible to the applicant on `/translate` so they always know where they stand.
@@ -112,15 +112,17 @@ Reviews edits submitted from the [Translator Workspace](Translator-Workspace):
 
 ## Donations tab (Admin+)
 
-Store item management: list the catalog (name, slug, price, type, sort order) and **toggle items active or inactive**. Prices and new items are managed in the database; see [Store](Store).
+- **Store master toggle**: shows or hides the [Store](Store) page and nav link site-wide. Turning it off does not cancel active perks.
+- **Store item management**: list the catalog (name, slug, price, type, sort order) and **toggle items active or inactive**. Prices and new items are managed in the database; see [Store](Store).
 
-## Site Stats tab (Mod+)
+## Site Stats tab (visible to all staff)
 
-A live dashboard backed by `GET /api/admin/stats` (the endpoint itself requires Admin+): process uptime, goroutine count, heap usage, GC runs, database pool stats (open, in use, idle, waits, wait time), a live DB ping latency, and app counts (total users, active raids, tracked shinies, active sessions).
+The tab is visible to moderators and above, but the live stats dashboard requires **Admin+** to load (it fetches `GET /api/admin/stats`): process uptime, goroutine count, heap usage, GC runs, database pool stats (open, in use, idle, waits, wait time), a live DB ping latency, and app counts (total users, active raids, tracked shinies, active sessions).
+
+This tab also contains the **Force data refresh** button, which is visible to all staff but only executes for the superadmin (calls `POST /admin/refresh-data`). It triggers an immediate re-fetch of all game data from upstream sources -- the same effect as `POST /api/refresh` (see [Data Sources](Data-Sources)).
 
 ## Outside the panel
 
-Two more staff powers apply in the field:
+One staff power applies in the field:
 
 - Staff can **cancel any lobby** and **kick any lobby member** directly from the raid finder UI.
-- The superadmin can trigger a **forced game data refresh** (same effect as `POST /api/refresh`, see [Data Sources](Data-Sources)).

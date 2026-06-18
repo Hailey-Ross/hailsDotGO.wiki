@@ -33,6 +33,7 @@ Lobby states: `open`, `full`, `raiding`, `reported`, `cancelled`, `expired`. Mem
 Other mechanics:
 
 - **Requeue keeps your seniority.** When a lobby is cancelled or its invite window lapses, members re-enter the queue with their original matched time as their enqueue time, placing them ahead of everyone who queued after they were first matched.
+- **Hosts can kick members.** From an open or full lobby, a host can kick any matched or confirmed member. Staff can also kick any member from any lobby. A kicked member's slot opens back up immediately and matching resumes.
 - **Slots reopen.** If a confirmed member leaves or is kicked from a full lobby, the lobby reverts to open, the invite timer clears, and matching resumes.
 - **Hosts are accountable for unstarted lobbies.** Cancelling your own lobby before the raid starts counts toward the same `host_unfulfilled` tally as a TTL expiry. Staff cancellations and cancels of an already-raiding lobby do not count.
 - **Leave churn cooldown**: 4 or more lobby leaves within an hour triggers a 10-minute cooldown on joining queues.
@@ -41,8 +42,8 @@ Other mechanics:
 ## Queue rules and perks
 
 - You can normally only queue for a **current raid boss that already has an open lobby**. The open lobbies list is where queueing starts.
-- **Pre-queueing** (waiting on a boss with no open lobby yet) is reserved for staff and active super donators (see [Store](Store)).
-- **Queue priority**: active Priority Pass holders (and super donators, who inherit the perk) are matched before regular queuers.
+- **Pre-queueing** (waiting on a boss with no open lobby yet) is reserved for staff. The code also supports a Super Donator store benefit for this perk, but no Super Donator item is currently seeded in the catalog (see [Store](Store)).
+- **Queue priority**: active Priority Pass holders are matched before regular queuers.
 - **Custom lobbies** can name any boss, not just the current rotation, and appear in their own list on the overview. Creating one requires staff, an admin-granted special rank (Trusted or Content Creator), or effective trust at or above the configurable threshold (default 50). Anyone can queue for a custom boss while an open custom lobby for it exists.
 
 ## Raid XP and ranks

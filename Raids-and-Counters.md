@@ -42,3 +42,7 @@ Counter rankings are computed in `ts/shared/counters.ts` (`calcCounters`). It it
 The single Pokemon check (`calcSinglePokemon`) uses your configured CP multiplier and IVs instead. Shadow form applies a **1.2x attack bonus** and a **5/6 defense multiplier** (Shadows hit harder but take 20 percent more damage, which shrinks the TDO estimate); Purified has no combat modifier.
 
 The damage formulas live in `ts/shared/damage.ts`: per hit damage is `floor(0.5 * power * attack / defense * effectiveness) + 1`, cycle DPS combines fast and charged moves over a full energy cycle, and TDO multiplies DPS by an estimated survival time based on the attacker's HP. Type effectiveness comes from the PoGoAPI type chart. See [DPS-Calculator](DPS-Calculator) for the formulas in full.
+
+## Looking to actually do that raid?
+
+Once you know which boss you want and who counters it, head to the [Raid Finder](Raid-Finder) on the Trainers page (`/trainers`) to join a matchmaking queue, get connected with a host, and coordinate in real time.

@@ -78,7 +78,7 @@ To force a refresh, either use the superadmin refresh action in the admin panel,
 curl -X POST https://your.server.com/api/refresh
 ```
 
-`POST /api/refresh` requires authenticating as an account that has the API access flag (granted by the superadmin in the admin Users tab) and is globally rate limited to 2 calls per 10 minutes across all callers. It kicks off the re-fetch in the background and returns immediately; watch the journal to see the fetches land.
+`POST /api/refresh` requires either the superadmin account or an account with the `api_access` flag (granted by the superadmin in the admin Users tab). It is globally rate limited to 2 calls per 10 minutes across all callers. It kicks off the re-fetch in the background and returns immediately; watch the journal to see the fetches land.
 
 ## Public API limits
 

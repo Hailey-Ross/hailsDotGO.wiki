@@ -56,7 +56,7 @@ The weather boost feature resolves a user's saved city to coordinates with Open-
 
 ## Caching and offline resilience
 
-The store survives every source being down:
+The app survives every source being down:
 
 1. **Embedded fallback**: baseline JSON for the core PoGoAPI data sets is compiled into the binary from `internal/pogodata/fallback/`, so a fresh install boots with working data and no network at all.
 2. **Disk cache**: every successful fetch is written to the cache directory (`CACHE_DIR`, default `./cache`); at startup anything on disk overlays the embedded fallback.

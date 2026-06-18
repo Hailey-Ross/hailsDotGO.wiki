@@ -21,7 +21,7 @@ The app is designed as a single instance: raid matchmaking is serialized with an
 | Path | Contents |
 |---|---|
 | `main.go` | Entry point: env vars, DB open, locale registration, CSRF key, graceful shutdown |
-| `internal/auth/` | Session create/lookup/delete, the `User` struct, role predicates (`IsMod`, `IsAdmin`, `IsSuperAdmin`, `IsTranslator`, `HasAPIAccess`) |
+| `internal/auth/` | Session create/lookup/delete, the `User` struct, role predicates (`IsMod`, `IsAdmin`, `IsSuperAdmin`, `IsTester`, `IsTranslator`, `HasAPIAccess`) |
 | `internal/db/` | MySQL connection setup |
 | `internal/handlers/` | All HTTP handlers: pages, JSON APIs, admin tools, raid lobbies, trust, awards, store, PayPal, weather, sprites, translations |
 | `internal/i18n/` | Embedded locale JSON plus runtime override loading (see [Localization](Localization)) |
@@ -30,7 +30,9 @@ The app is designed as a single instance: raid matchmaking is serialized with an
 | `templates/` | `base.html` layout plus one template per page (`raids.html`, `admin.html`, ...) |
 | `ts/` | TypeScript sources, bundled by esbuild into `static/js/` |
 | `static/` | CSS, compiled JS, bundled sprite assets |
-| `schema.sql` | Initial schema plus the full migration history as commented SQL blocks |
+| `schema.sql` | Complete current schema for fresh installs (reflects all migrations; run this once on a new database) |
+| `migrate.sql` | Numbered migration sections for upgrading an existing install to the current schema |
+| `migrate_tags.sql` | Standalone convenience script creating the `tags` and `user_tags` tables (useful for operators applying only that change) |
 
 ## Request flow
 

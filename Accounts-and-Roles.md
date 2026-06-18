@@ -35,6 +35,7 @@ Everything below lives on `/settings`:
 | Location | City, region, and country. Powers the weather boost feature below. |
 | Location privacy | `none` (default, never shown), `country`, or `full`. Controls what the [Trainer Directory](Trainer-Directory) displays; the raw values stay private. |
 | Public profile | All non-hidden accounts appear in the directory; this toggle controls whether your card shows the full rich details. |
+| Shiny collection hidden | Hides your personal shiny collection from public view. Other users can still see your Shiny Dex entries, but cannot browse which specific shinies you have caught. |
 | Language | Your preferred locale for the whole site (see [Localization](Localization)). |
 
 ## Role ladder
@@ -61,7 +62,7 @@ These are independent of the role ladder:
 
 | Flag | Granted by | Effect |
 |---|---|---|
-| `translator` | Superadmin only | Access to the `/translate` workspace (see [Translator Workspace](Translator-Workspace)). The superadmin is always a translator. |
+| `translator` | Superadmin (direct toggle in Users tab), or any Admin+ by accepting a translator application | Access to the `/translate` workspace (see [Translator Workspace](Translator-Workspace)). The superadmin is always a translator. |
 | `api_access` | Superadmin only | Access to the private API tier and `POST /api/refresh` (see [API Reference](API-Reference)). Can be granted to any account; the superadmin always has it. Demoting an admin to a lower role automatically revokes the flag. |
 | `special_rank` | Admins | Either `trusted` or `content_creator`. Both unlock custom raid lobbies and show a badge (a check mark for Trusted, a clapperboard for Content Creator). |
 

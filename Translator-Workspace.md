@@ -1,6 +1,6 @@
 # Translator Workspace
 
-The Translator Workspace at `/translate` lets community members translate the site without touching the repository. Users with the **translator flag** (granted by the superadmin or via the application flow below) edit strings in their language, see the result live in a site preview, and submit edits for review. Admins approve or reject; approved edits go live immediately. A GitHub sync turns the accumulated approvals into a pull request so they survive into the next build.
+The Translator Workspace at `/translate` lets community members translate the site without touching the repository. Users with the **translator flag** (granted directly by the superadmin via the Users tab, or by any Admin+ by accepting an application through the flow below) edit strings in their language, see the result live in a site preview, and submit edits for review. Admins approve or reject; approved edits go live immediately. A GitHub sync turns the accumulated approvals into a pull request so they survive into the next build.
 
 ## Becoming a translator: the application flow
 
