@@ -65,6 +65,7 @@ See [Trust and Awards](Trust-and-Awards) for granting rules.
 | `/api/awards` | GET | none | Active award catalog |
 | `/api/awards/of/{username}` | GET | none | Awards a user has received |
 | `/api/awards/{id}/grant` | POST | session | Grant an award by username (staff always; community granting behind a feature flag plus a minimum trust score) |
+| `/api/shinies/of/{username}` | GET | none | A user's public shiny collection; includes `sprite_url` (shiny variant, pre-resolved). Returns `[]` when the user does not exist, has a private profile, or has enabled **Hide shiny collection** in Settings |
 
 ## Private API
 
