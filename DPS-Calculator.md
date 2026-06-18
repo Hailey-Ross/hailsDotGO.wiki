@@ -7,7 +7,7 @@ The DPS Calculator at `/dps` answers two questions: "how hard does this Pokemon 
 1. Search for a Pokemon with the sprite picker (for example "Mewtwo"). Selecting one auto fills the CP field with its level 40 perfect IV CP.
 2. Pick a fast move and a charged move from the dropdowns (each option shows its type).
 3. Adjust the CP to match your actual Pokemon if you like.
-4. Optionally pick a **target** Pokemon. With a target set, type effectiveness multipliers are applied per move and shown next to each move (green for super effective, red for resisted).
+4. Optionally pick a **target** Pokemon. With a target set, type effectiveness multipliers are applied per move and shown next to each move (green for super effective, red for resisted). Logged-in users have their target selection saved and restored automatically across page loads.
 5. Hit **Calculate**.
 
 The result card shows the moveset with type badges, **Cycle DPS** (the headline number), **Fast DPS** (fast move only), and **Fast EPS** (energy gained per second), plus the Pokemon's Pokedex genus, flavor text, and a Legendary or Mythical badge.
