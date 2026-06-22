@@ -13,6 +13,7 @@
 - [Shiny Tracking](Shiny-Tracking)
 - [Trainer Directory](Trainer-Directory)
 - [Raid Finder](Raid-Finder)
+- [Social Features](Social-Features)
 - [Trust and Awards](Trust-and-Awards)
 - [Store](Store)
 - [Accounts and Roles](Accounts-and-Roles)

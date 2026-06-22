@@ -37,6 +37,32 @@ These are the endpoints the site frontend uses. Authentication is the `hgo_sessi
 | `/api/shinies/{id}` | PUT | Update a shiny entry |
 | `/api/shinies/{id}` | DELETE | Remove a shiny entry |
 
+### Social and feedback endpoints
+
+See [Social Features](Social-Features) for the full behavioural description.
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/social/{username}` | GET | session | Relationship state: `{is_self, is_friend, is_blocked, they_blocked_you}` |
+| `/api/social/{username}/friend` | POST | session + CSRF | Add `{username}` as a friend |
+| `/api/social/{username}/friend` | DELETE | session + CSRF | Remove friend |
+| `/api/social/{username}/block` | POST | session + CSRF | Block `{username}`; removes friendship in both directions |
+| `/api/social/{username}/block` | DELETE | session + CSRF | Unblock |
+| `/api/notifications` | GET | session | Active raids (`open`, `full`, `raiding`) hosted by the caller's friends; used by the 🔔 badge poller and the `/notifications` page |
+| `/api/feedback/{username}` | GET | none | All feedback entries for `{username}` (public) |
+| `/api/feedback/{username}` | POST | session + CSRF | Submit or update your feedback; body `{"option_id": N}` |
+| `/api/feedback/entry/{id}` | DELETE | session + CSRF | Delete your own feedback entry |
+| `/api/users/search?q=` | GET | session | Search trainers by username or trainer name; returns `[{username, trainer_name}]` |
+
+Admin-only feedback option management (Admin role required):
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/admin/feedback-options` | GET | List all feedback options |
+| `/api/admin/feedback-options` | POST | Create a new option |
+| `/api/admin/feedback-options/{id}` | PUT | Update label, sentiment, sort order, or enabled state |
+| `/api/admin/feedback-options/{id}` | DELETE | Delete an option |
+
 ### Raid Finder endpoints
 
 The full lobby lifecycle behind these is described in [Raid Finder](Raid-Finder).

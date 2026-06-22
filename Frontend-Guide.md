@@ -7,7 +7,7 @@ The frontend is plain TypeScript bundled with esbuild into one self contained fi
 `package.json` defines the whole build (esbuild ^0.24, TypeScript ^5.6):
 
 ```
-esbuild ts/raids.ts ts/dps.ts ts/pvp.ts ts/events.ts ts/shinies.ts ts/shinydex.ts ts/raidfinder.ts
+esbuild ts/raids.ts ts/dps.ts ts/pvp.ts ts/events.ts ts/shinies.ts ts/shinydex.ts ts/raidfinder.ts ts/notifications.ts ts/social.ts
   --bundle --outdir=static/js --target=es2020 --minify
 ```
 
@@ -24,8 +24,10 @@ esbuild ts/raids.ts ts/dps.ts ts/pvp.ts ts/events.ts ts/shinies.ts ts/shinydex.t
 | `ts/shinies.ts` | `shinies.js` | `templates/shinies.html` | `/shinies` ([Shiny-Tracking](Shiny-Tracking)) |
 | `ts/shinydex.ts` | `shinydex.js` | `templates/shinydex.html` | `/shinydex` ([Shiny-Tracking](Shiny-Tracking)) |
 | `ts/raidfinder.ts` | `raidfinder.js` | `templates/trainers.html` | `/trainers`, Raid Finder tab ([Raid-Finder](Raid-Finder)) |
+| `ts/notifications.ts` | `notifications.js` | `templates/base.html` | 🔔 badge poller, toast display, and ding sound -- loaded on every page for logged-in users |
+| `ts/social.ts` | `social.js` | `templates/trainer.html` | Social action buttons (Add/Remove Friend, Block/Unblock) on trainer profile pages |
 
-The Trainer Directory tab of `/trainers` and pages like settings, admin, and translate use inline `<script>` blocks in their templates instead of bundles.
+The Trainer Directory tab of `/trainers` and pages like settings, admin, translate, friends, and notifications use inline `<script>` blocks in their templates instead of bundles.
 
 ## Shared modules (`ts/shared/`)
 
@@ -81,5 +83,5 @@ Grids are responsive via `grid-template-columns: repeat(auto-fill, minmax(...))`
 
 - **`static/js/` is gitignored.** Bundles are build artifacts; always run `npm run build` after pulling or before deploying. A stale bundle is the usual cause of "my change does nothing".
 - **Sprites fail gracefully.** Sprite `<img>` elements attach error handlers that hide the image, because PokeAPI's repository does not have a sprite for every form ID. Follow the same pattern for new images.
-- **localStorage is used sparingly.** The DPS Calculator saves the selected target Pokemon to `dps_calc_target` and `dps_cmp_target` for logged-in users, restoring it on the next page load. All other client state either lives server side or is a plain module variable that resets on reload (for example the cry volume slider on the shiny pages).
+- **localStorage is used sparingly.** The DPS Calculator saves the selected target Pokemon to `dps_calc_target` and `dps_cmp_target` for logged-in users. The notifications system uses `notif_seen_lobbies` (seen toast IDs, capped at 200) and `notif_dismissed` (page-dismissed lobby IDs, capped at 500), and `notif_sound_volume` (0--100 integer) for the ding volume. All other client state either lives server side or is a plain module variable that resets on reload.
 - **Locale files are BOM sensitive**; if you script edits to them on Windows, read the warning in [Localization](Localization).

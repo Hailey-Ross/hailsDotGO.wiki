@@ -77,6 +77,22 @@ Wherever usernames appear (directory cards, raid lobbies), the site shows:
 - **Tags**: colored label pills assigned by staff or earned through the [Store](Store) custom tag flow.
 - **Awards**: community recognitions visible from the profile modal (see [Trust and Awards](Trust-and-Awards)).
 
+## Social relationships
+
+Logged-in users can build a friends list and manage blocked accounts. Both are managed through trainer profile pages (`/trainer/{username}`) and the Settings page.
+
+### Friends
+
+Friendship is directional: adding someone as a friend means you see notifications when they host a raid. They do not see your raids unless they also add you. Add and remove friends from the **Add Friend / Remove Friend** button on a trainer's profile page. View your full list at `/friends`.
+
+### Blocked users
+
+Blocking a user removes any existing friendship in both directions and prevents them from adding you as a friend. Manage your blocked list under **Settings > Blocked Users**, which includes a live search by username or trainer name. You can also block directly from a trainer's profile page.
+
+### Notifications
+
+When a friend opens a raid lobby, a toast notification appears across all pages and the 🔔 badge in the nav increments. The dedicated `/notifications` page lists all currently active raids from friends. See [Social Features](Social-Features) for the full picture.
+
 ## Weather boost
 
 Logged-in users who saved a location get live in-game weather on the trainers page via `GET /api/weather`. The server geocodes the city through Open-Meteo, reads the current WMO weather code and wind speed, and maps them to a Pokemon GO condition; wind of 36 km/h or more upgrades clear, partly cloudy, or overcast skies to Windy, while rain, snow, and fog always win. Results are cached until the next half-hour boundary, when in-game weather rolls over. The boosted types follow the in-game table:

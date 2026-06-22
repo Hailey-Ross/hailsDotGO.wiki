@@ -16,9 +16,9 @@ Every listed trainer gets a card in the directory grid. Depending on what the tr
 - **Tags** -- colored labels assigned by staff
 - **Supporter indicators** -- a DONATOR badge and a rainbow name for supporters
 - **Online dot** -- shown when the trainer has been active in the last five minutes; online trainers sort first
-- **My Collection** -- a link at the bottom of the profile modal that expands inline to show the trainer's shiny collection; each entry shows the shiny sprite, Pokemon name, a Shadow or Purified badge where applicable, and the capture method (omitted when Any method); only shown when the trainer's profile is public and they have not hidden their collection (see Privacy below)
+- **Shiny count** -- the number of shinies in the trainer's collection is shown on the card when their profile is public and they have not hidden their collection; clicking it opens their shiny collection (see Privacy below)
 
-A search box filters the grid live, and clicking a card opens a profile modal with the full details.
+A search box filters the grid live. Clicking a card opens the trainer's dedicated profile page at `/trainer/{username}` (see Trainer Profile Pages below).
 
 ## How to appear in the directory
 
@@ -28,10 +28,27 @@ A search box filters the grid live, and clicking a card opens a profile modal wi
 
 Privacy is granular: location display precision is your choice, trainer codes are hidden from logged out visitors, and every profile field is withheld unless your profile is public. A separate **Hide shiny collection** toggle (also in Settings) prevents your caught shinies from appearing on your trainer card without affecting the rest of your public profile. Staff can hide an account from the directory entirely (a moderation control, see [Admin-Guide](Admin-Guide)); disabled accounts never appear.
 
+## Trainer Profile Pages
+
+Every trainer in the directory (and anyone with a public profile) has a dedicated page at `/trainer/{username}`. The page is public and does not require login to view.
+
+The profile page shows a hero layout with the trainer's avatar and favorite Pokemon layered together, their name, pronouns, badges, tags, location, join date, and trainer code (when the viewer is logged in).
+
+When logged in, the page also shows **social action buttons** below the profile card (see [Social Features](Social-Features)):
+
+- **Add Friend** / **Remove Friend** -- add or remove this trainer from your friends list
+- **Block** / **Unblock** -- block or unblock this trainer
+
+When viewing your **own** profile, the action buttons are hidden and replaced by a **Friends preview** section showing your five most recently added friends and a link to your full friends list at `/friends`.
+
+The bottom of every profile page shows the **Community Feedback** section: a form to leave feedback (when you are logged in and not on your own profile) and all feedback entries that other trainers have left for that person. See [Social Features](Social-Features) for details.
+
 ## Under the hood
 
 The page is the `templates/trainers.html` template, rendered server side by `TrainersPage` in `internal/handlers/trainers.go`. The handler queries all users with `directory_hidden = 0 AND disabled = 0`, resolves each avatar slug to its sprite URL through the trainer class catalog, computes the raid rank from raid XP, and derives online status from `last_seen_at` within the last five minutes. Cards are emitted as HTML with `data-` attributes carrying the profile fields; a small inline script drives the search filter and the profile modal from those attributes, so no extra API call is needed to open a card.
 
-The shiny collection inside the modal is loaded lazily: clicking **My Collection** triggers a `GET /api/shinies/of/{username}` fetch. The endpoint returns an empty array for private profiles or when `shinies_hidden = 1`; it includes pre-resolved shiny sprite URLs so the display does not need a separate data lookup.
+The shiny collection is loaded lazily: clicking the shiny count on a directory card triggers a `GET /api/shinies/of/{username}` fetch. The endpoint returns an empty array for private profiles or when `shinies_hidden = 1`; it includes pre-resolved shiny sprite URLs so the display does not need a separate data lookup.
+
+Trainer profile pages are rendered server-side by `TrainerProfilePage` in `internal/handlers/trainers.go` as the `templates/trainer.html` template. Social state (friend/block relationships) is fetched client-side via `GET /api/social/{username}` after page load so the profile renders immediately for all visitors regardless of login state.
 
 Favorite Pokemon sprites come from the PokeAPI sprite repository, and avatar sprites are cached and served through a local sprite proxy rather than hotlinking the upstream CDNs.

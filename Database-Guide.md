@@ -21,6 +21,21 @@ There are two migration files:
 
 The `ALTER TABLE` statements in `migrate.sql` are not idempotent, so keep track of which sections you have applied. The section headers carry dates where available.
 
+### Migration history
+
+| Section | Date | Description |
+|---|---|---|
+| 1--22 | (pre-2026) | Accounts, sessions, invites, shinies, site settings, store, tags, Raid Finder v2, trust events, awards |
+| 23 | 2026 | `locales` table for translator-created languages |
+| 24 | 2026-06-11 | `host_unfulfilled` event type added to `trust_events.event_type` enum |
+| 25 | 2026-06-11 | `translator_applications` table |
+| 26 | 2026-06-18 | `shinies_hidden TINYINT(1)` column on `users` |
+| 27 | 2026-06-22 | `user_friends` and `user_blocks` tables |
+| 28 | 2026-06-22 | `feedback_options` table + 10 seed phrases |
+| 29 | 2026-06-22 | `user_feedback` table |
+
+Sections 27--29 should be applied together; they have no inter-dependencies beyond the `users` table. Section 26 may produce a harmless "Duplicate column name" error if you already applied it; the rest will complete cleanly.
+
 ### `migrate_tags.sql`
 
 A standalone convenience script that creates the `tags` and `user_tags` tables (the same definitions as the tag migration block in `migrate.sql`) and seeds a `Dev` tag. It also contains a commented insert you can edit to assign that tag to your superadmin account.
@@ -112,6 +127,15 @@ See [Store](Store).
 | `locales` | Runtime locale registry for translator-created languages; `enabled` controls the public language switcher. `en` is implicit and never stored; `es`, `fr`, `de` are seeded enabled |
 
 See [Translator-Workspace](Translator-Workspace).
+
+### Social and feedback
+
+| Table | Purpose |
+|---|---|
+| `user_friends` | Directional friendships: `(user_id, friend_id)` primary key; CASCADE on user delete; `user_id` sees raid notifications for `friend_id` |
+| `user_blocks` | Block relationships: `(user_id, blocked_id)` primary key; blocking is enforced in the social API handlers and removes friendship in both directions |
+| `feedback_options` | Staff-curated list of feedback phrases with `sentiment` (`positive`, `neutral`, `negative`), `sort_order`, and `enabled` flag; seeded with 10 Pokemon-themed phrases in migration 28 |
+| `user_feedback` | One review per author--target pair; UNIQUE on `(author_id, target_id)`; updated via `ON DUPLICATE KEY`; CASCADE on user and option delete |
 
 ### Legacy Raid Finder v1 (kept for history)
 
