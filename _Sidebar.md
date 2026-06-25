@@ -8,6 +8,7 @@
 
 - [Raids and Counters](Raids-and-Counters)
 - [DPS Calculator](DPS-Calculator)
+- [IV Calculator](IV-Calculator)
 - [PvP IV Ranker](PvP-IV-Ranker)
 - [Events](Events)
 - [Shiny Tracking](Shiny-Tracking)

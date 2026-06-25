@@ -33,6 +33,12 @@ The `ALTER TABLE` statements in `migrate.sql` are not idempotent, so keep track 
 | 27 | 2026-06-22 | `user_friends` and `user_blocks` tables |
 | 28 | 2026-06-22 | `feedback_options` table + 10 seed phrases |
 | 29 | 2026-06-22 | `user_feedback` table |
+| 30 | 2026-06-22 | `user_pokemon_box` and `mobile_device_tokens` tables (mobile companion app) |
+| 31 | 2026-06-23 | `costume` and `event_tag` columns on `user_shinies`; unique index rebuilt to include both |
+| 32 | 2026-06-23 | `trainer_level` column on `users` |
+| 33 | 2026-06-23 | Dropped unique constraint on `user_shinies` (replaced by a non-unique index) |
+| 34 | 2026-06-23 | Renamed `user_friends` to `user_follows` |
+| 35 | 2026-06-25 | `confirm_warned_30s` flag on `raid_lobby_members` |
 
 Sections 27--29 should be applied together; they have no inter-dependencies beyond the `users` table. Section 26 may produce a harmless "Duplicate column name" error if you already applied it; the rest will complete cleanly.
 
@@ -75,6 +81,7 @@ Note that superadmin is **not** a role value in the database; it is matched by u
 | `page_dps_enabled` | `1` | DPS calculator on/off |
 | `page_pvp_enabled` | `1` | PvP IV ranker on/off |
 | `page_events_enabled` | `1` | Events page on/off |
+| `page_iv_enabled` | `1` | IV Calculator page on/off |
 | `page_trainers_enabled` | `1` | Trainers page on/off |
 | `page_shinies_enabled` | `1` | Personal shiny tracker on/off |
 | `section_trainer_directory_enabled` | `1` | Directory section within Trainers |
@@ -93,7 +100,7 @@ Introduced by the 2026-06-10 migration block; replaces the v1 browse-and-join bo
 | Table | Purpose |
 |---|---|
 | `raid_lobbies` | Host lobbies: boss, tier, custom flag, member cap, state machine (`open`, `full`, `raiding`, `reported`, `cancelled`, `expired`), server-enforced deadlines |
-| `raid_lobby_members` | Per-member state (`matched`, `confirmed`, `timed_out`, `left`, `removed`, `requeued`), confirm deadlines, attendance, host votes |
+| `raid_lobby_members` | Per-member state (`matched`, `confirmed`, `timed_out`, `left`, `removed`, `requeued`), confirm deadlines, attendance, host votes; `confirm_warned_30s` flag tracks whether the 30-second push warning has fired |
 | `raid_queue` | One queue slot per user; millisecond `enqueued_at` is preserved on requeue so returned members re-enter at the front; stale heartbeats are evicted |
 
 ### Trust and awards
@@ -132,10 +139,19 @@ See [Translator-Workspace](Translator-Workspace).
 
 | Table | Purpose |
 |---|---|
-| `user_friends` | Directional friendships: `(user_id, friend_id)` primary key; CASCADE on user delete; `user_id` sees raid notifications for `friend_id` |
-| `user_blocks` | Block relationships: `(user_id, blocked_id)` primary key; blocking is enforced in the social API handlers and removes friendship in both directions |
+| `user_follows` | Directional follow relationships: `(user_id, friend_id)` primary key; CASCADE on user delete; `user_id` sees raid notifications for `friend_id`. Renamed from `user_friends` in migration 34 |
+| `user_blocks` | Block relationships: `(user_id, blocked_id)` primary key; blocking is enforced in the social API handlers and removes the follow in both directions |
 | `feedback_options` | Staff-curated list of feedback phrases with `sentiment` (`positive`, `neutral`, `negative`), `sort_order`, and `enabled` flag; seeded with 10 Pokemon-themed phrases in migration 28 |
 | `user_feedback` | One review per author--target pair; UNIQUE on `(author_id, target_id)`; updated via `ON DUPLICATE KEY`; CASCADE on user and option delete |
+
+### Mobile companion app
+
+| Table | Purpose |
+|---|---|
+| `user_pokemon_box` | Per-user Pokémon storage: Pokémon name, form, CP, level, IV values (nullable for ambiguous spreads), full `iv_candidates` JSON blob, optional caught date and 160-char note. Capped at 3000 rows per user by the application layer |
+| `mobile_device_tokens` | FCM (Android) and APNs (iOS) push token registry: `platform`, `push_token` (unique), optional `device_name`. Replaced on re-register via UPSERT so one token is always current per device |
+
+See [IV Calculator](IV-Calculator) for how the box is used and [API Reference](API-Reference) for the mobile API endpoints.
 
 ### Legacy Raid Finder v1 (kept for history)
 

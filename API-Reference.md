@@ -93,6 +93,18 @@ See [Trust and Awards](Trust-and-Awards) for granting rules.
 | `/api/awards/{id}/grant` | POST | session | Grant an award by username (staff always; community granting behind a feature flag plus a minimum trust score) |
 | `/api/shinies/of/{username}` | GET | none | A user's public shiny collection; includes `sprite_url` (shiny variant, pre-resolved). Returns `[]` when the user does not exist, has a private profile, or has enabled **Hide shiny collection** in Settings |
 
+### IV Calculator endpoints
+
+See [IV Calculator](IV-Calculator) for the user-facing description.
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/iv/calculate` | POST | none | Enumerate all matching IV spreads. Body: `{pokemon_name, cp, hp, dust_cost, trainer_level, top_stat, appraisal_bars}`. Returns `{candidates, count, definitive, pokemon}` |
+| `/api/iv/ocr` | POST | session | Upload a screenshot (multipart `image` field, JPEG/PNG) and receive the same response shape as `/api/iv/calculate` after OCR extraction. Rate-limited to 10 per minute per IP |
+| `/api/iv/pokemon` | GET | session | Paginated Pokémon box: `?limit=N&offset=N`. Returns `{pokemon: [...], total}` |
+| `/api/iv/pokemon` | POST | session + CSRF | Save a Pokémon to the box. Returns HTTP 409 when the 3000-entry limit is reached |
+| `/api/iv/pokemon/{id}` | DELETE | session + CSRF | Remove a box entry by ID |
+
 ## Private API
 
 The private tier mirrors the public data endpoints **without** the public rate limits and bandwidth cap, and adds a refresh trigger. It requires the `api_access` account flag, which only the superadmin can grant and which only takes effect on admin accounts (the superadmin always has access). Requests still authenticate with the session cookie. Contact the site operator to request access.
@@ -107,6 +119,76 @@ The private tier mirrors the public data endpoints **without** the public rate l
 | `/api/private/pokemon` | GET | Mirror of `/api/pokemon` |
 | `/api/private/moves` | GET | Mirror of `/api/moves` |
 | `/api/refresh` | POST | Triggers an immediate background re-fetch of all PoGoAPI data; globally limited to 2 requests per 10 minutes across all callers |
+
+## Mobile API (`/api/mobile/v1`)
+
+The mobile companion app uses a versioned prefix so the routes remain stable as the main web API evolves. All `/api/mobile/v1/*` routes are CSRF-exempt (mobile clients cannot set `_gorilla_csrf` cookies). Authentication uses Bearer tokens:
+
+```
+Authorization: Bearer <session_token>
+```
+
+The session token is the same value used by the web cookie (`hgo_session`); it is returned by `/api/mobile/v1/auth/login` and remains valid until the user logs out or the token expires (30-day rolling TTL).
+
+### Authentication
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/mobile/v1/auth/login` | POST | none | Exchange `{username, password}` for a session token. Rate-limited to 5 per minute per IP. Returns `{token, user}` |
+| `/api/mobile/v1/auth/session` | DELETE | Bearer | Log out and invalidate the token |
+| `/api/mobile/v1/auth/me` | GET | Bearer | Current user profile including trainer_level |
+| `/api/mobile/v1/profile` | PUT | Bearer | Update trainer name, code, level, avatar, pronouns, location fields |
+
+### Push notifications
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/mobile/v1/push/token` | POST | Bearer | Register a device push token. Body: `{token, platform, device_name}` where `platform` is `"android"` or `"ios"` |
+| `/api/mobile/v1/push/token` | DELETE | Bearer | Unregister the device push token |
+
+Push notifications are sent by the server for raid events (match found, host kicked you, lobby cancelled, 30-second confirm warning). Android uses FCM; iOS uses APNs. Both are silently disabled when the required environment variables are absent. See [Configuration](Configuration) for the env var names.
+
+### Game data aliases
+
+Stable versioned mirrors of the public data endpoints -- same responses, same cache headers, no rate limits for authenticated clients.
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/mobile/v1/pokemon` | GET | Pokémon base stats |
+| `/api/mobile/v1/raids` | GET | Current raid bosses |
+| `/api/mobile/v1/events` | GET | Current and upcoming events |
+| `/api/mobile/v1/data` | GET | Full data bundle |
+| `/api/mobile/v1/raid/overview` | GET | Per-boss lobby and queue counts (public) |
+
+### IV Calculator (mobile)
+
+Same logic as the web IV endpoints under a versioned path:
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/mobile/v1/iv/calculate` | POST | Find IV candidates |
+| `/api/mobile/v1/iv/ocr` | POST | Screenshot OCR; 10 per minute per IP |
+| `/api/mobile/v1/iv/pokemon` | GET | Paginated Pokémon box |
+| `/api/mobile/v1/iv/pokemon` | POST | Save a Pokémon to box |
+| `/api/mobile/v1/iv/pokemon/{id}` | DELETE | Remove a box entry |
+
+### Raid Finder (mobile)
+
+Same logic as the web raid endpoints; see [Raid Finder](Raid-Finder) for the state machine.
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/mobile/v1/raid/state` | GET | Caller's full raid state (queue + lobby) |
+| `/api/mobile/v1/raid/queue` | POST | Join the matchmaking queue |
+| `/api/mobile/v1/raid/queue` | DELETE | Leave the queue |
+| `/api/mobile/v1/raid/lobbies` | POST | Create a lobby |
+| `/api/mobile/v1/raid/lobbies/{id}` | DELETE | Cancel a lobby |
+| `/api/mobile/v1/raid/lobbies/{id}/confirm` | POST | Confirm within the confirm window |
+| `/api/mobile/v1/raid/lobbies/{id}/leave` | POST | Leave the lobby |
+| `/api/mobile/v1/raid/lobbies/{id}/kick` | POST | Host removes a member |
+| `/api/mobile/v1/raid/lobbies/{id}/invited` | POST | Host confirms in-game invites were sent |
+| `/api/mobile/v1/raid/lobbies/{id}/report` | POST | Host's post-raid attendance report |
+| `/api/mobile/v1/raid/lobbies/{id}/feedback` | POST | Member's post-raid feedback |
 
 ## Webhook
 
