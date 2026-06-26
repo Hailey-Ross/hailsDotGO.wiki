@@ -19,7 +19,7 @@ There is no test or lint target; the Makefile is a thin convenience wrapper, and
 `npm run build` invokes esbuild with seven entrypoints, defined in `package.json`:
 
 ```
-ts/raids.ts  ts/dps.ts  ts/pvp.ts  ts/events.ts  ts/shinies.ts  ts/shinydex.ts  ts/raidfinder.ts
+ts/raids.ts  ts/dps.ts  ts/pvp.ts  ts/events.ts  ts/shinies.ts  ts/iv.ts  ts/raidfinder.ts
 ```
 
 Each entrypoint is bundled (shared code under `ts/shared/` gets inlined into every bundle that imports it), targeted at ES2020, minified, and written to `static/js/`. `npm run watch` is the same command with `--watch` instead of `--minify`, recompiling on save.

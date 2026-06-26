@@ -34,8 +34,8 @@ Everything below lives on `/settings`:
 | Favorite Pokemon | Any known species, optionally in shadow, shiny, or primal form; shown on your directory card. |
 | Location | City, region, and country. Powers the weather boost feature below. |
 | Location privacy | `none` (default, never shown), `country`, or `full`. Controls what the [Trainer Directory](Trainer-Directory) displays; the raw values stay private. |
-| Public profile | All non-hidden accounts appear in the directory; this toggle controls whether your card shows the full rich details. |
-| Shiny collection hidden | Hides your personal shiny collection from public view. Other users can still see your Shiny Dex entries, but cannot browse which specific shinies you have caught. |
+| Public profile | All non-hidden accounts appear in the directory. Rank badge, staff/special rank/donator badges, trust tier, user tags, and awards are **always** visible regardless of this toggle. Turning this off hides your trainer name, pronouns, and location from your directory card. Trainer code and shiny collection visibility are controlled by their own separate toggles. |
+| Shiny collection hidden | Hides your personal shiny collection from public view. Other users cannot see the collection on your trainer profile page or browse which specific shinies you have caught. |
 | Language | Your preferred locale for the whole site (see [Localization](Localization)). |
 
 ## Role ladder
@@ -79,11 +79,16 @@ Wherever usernames appear (directory cards, raid lobbies), the site shows:
 
 ## Social relationships
 
-Logged-in users can build a friends list and manage blocked accounts. Both are managed through trainer profile pages (`/trainer/{username}`) and the Settings page.
+Logged-in users can follow other trainers and manage blocked accounts. Follows are managed through trainer profile pages (`/trainer/{username}`); blocked users are also managed from the Settings page.
 
-### Friends
+### Following and Friends
 
-Friendship is directional: adding someone as a friend means you see notifications when they host a raid. They do not see your raids unless they also add you. Add and remove friends from the **Add Friend / Remove Friend** button on a trainer's profile page. View your full list at `/friends`.
+Follow is one-directional -- following someone means you see their raid notifications, but they do not automatically follow back. When two users both follow each other they become **Friends** (mutual follows).
+
+- **Follow / Unfollow** buttons appear on `/trainer/{username}`
+- View your social connections at `/social/{username}` -- three tabs: Friends (mutual), Followers, Following
+- The old `/friends` URL redirects to your own Connections page
+- Your own trainer profile shows a Following preview (5 most recent) linking to the full Connections page
 
 ### Blocked users
 
@@ -91,7 +96,7 @@ Blocking a user removes any existing friendship in both directions and prevents 
 
 ### Notifications
 
-When a friend opens a raid lobby, a toast notification appears across all pages and the 🔔 badge in the nav increments. The dedicated `/notifications` page lists all currently active raids from friends. See [Social Features](Social-Features) for the full picture.
+When someone you follow opens a raid lobby, a toast notification appears across all pages and the notification badge in the nav increments. The dedicated `/notifications` page lists all currently active raids from trainers you follow. See [Social Features](Social-Features) for the full picture.
 
 ## Weather boost
 

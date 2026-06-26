@@ -1,6 +1,6 @@
 # Social Features
 
-hailsDotGO has a lightweight social layer built around the raid community. This page covers the four areas: Friends, Notifications, Blocked Users, and Community Feedback.
+hailsDotGO has a lightweight social layer built around the raid community. This page covers the five areas: Friends, Connections, Notifications, Blocked Users, and Community Feedback.
 
 All social features require an account. Visit a trainer's dedicated profile page (`/trainer/{username}`) to interact with them -- cards in the Trainer Directory link directly to these pages.
 
@@ -8,21 +8,41 @@ All social features require an account. Visit a trainer's dedicated profile page
 
 ## Friends
 
-Friendship is **directional**: when you add someone as a friend, you see notifications for their raids. They do not automatically see yours -- they need to add you back for that.
+Following is **one-directional**: you can follow any trainer without them following you back.
 
-**To add a friend**: visit their profile page at `/trainer/{username}` and click **Add Friend**. The button is only shown when you are logged in, you are not viewing your own profile, and neither party has blocked the other.
+When two users follow each other, they are considered **Friends**. A mutual indicator appears on both profiles when this is the case.
 
-**To remove a friend**: visit their profile page and click **Remove Friend**.
+**To follow someone**: visit their profile page at `/trainer/{username}` and click **Follow**. The button is only shown when you are logged in, you are not viewing your own profile, and neither party has blocked the other.
 
-Your full friends list is at `/friends`. It shows everyone you have added (most recent first), with links back to their profiles.
+**To unfollow someone**: visit their profile page and click **Unfollow**.
 
-Your own profile (`/trainer/{yourusername}`) shows a preview of your five most recently added friends with a **View all** link to the full list.
+Raid notifications fire when trainers **you follow** open a lobby, not only mutual friends.
+
+Your own profile (`/trainer/{yourusername}`) shows a preview of your five most recently followed trainers with a **View all** link to your Connections page.
+
+---
+
+## Connections
+
+The Connections page at `/social/{username}` shows a trainer's social graph across three tabs:
+
+- **Friends**: trainers who mutually follow each other (both follow both)
+- **Followers**: trainers who follow this person
+- **Following**: trainers this person follows
+
+The page is publicly accessible; no login is required to view any trainer's Connections page.
+
+Follower and following counts shown on trainer profile pages are clickable and link directly to this page.
+
+When viewing your own Connections page, the Following tab includes an **Unfollow** button on each entry.
+
+The old `/friends` URL redirects automatically to `/social/{your-username}`.
 
 ---
 
 ## Notifications
 
-When a friend opens a raid lobby in the Raid Finder, you receive a notification. Notifications surface in two places.
+When someone you follow opens a raid lobby in the Raid Finder, you receive a notification. Notifications surface in two places.
 
 ### In-page toasts
 
@@ -36,7 +56,7 @@ Toasts dismiss themselves after 7 seconds or when you close them manually. Each 
 
 ### Notifications page
 
-The bell emoji 🔔 in the nav sidebar links to `/notifications`. This page shows all currently active raids from your friends -- only raids still in the `open`, `full`, or `raiding` state.
+The bell emoji 🔔 in the nav sidebar links to `/notifications`. This page shows all currently active raids from trainers you follow -- only raids still in the `open`, `full`, or `raiding` state.
 
 - Click **×** on a card to dismiss it from the page.
 - Click **Clear all** to dismiss everything at once.

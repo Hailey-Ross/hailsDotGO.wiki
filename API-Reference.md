@@ -36,6 +36,7 @@ These are the endpoints the site frontend uses. Authentication is the `hgo_sessi
 | `/api/shinies` | POST | Add a shiny |
 | `/api/shinies/{id}` | PUT | Update a shiny entry |
 | `/api/shinies/{id}` | DELETE | Remove a shiny entry |
+| `/api/shinies/{id}/evolve` | POST | Evolve a caught shiny: changes its pokemon_id to the target form and stamps evolved_at; body `{"into": "PokemonName"}` |
 
 ### Social and feedback endpoints
 
@@ -62,6 +63,14 @@ Admin-only feedback option management (Admin role required):
 | `/api/admin/feedback-options` | POST | Create a new option |
 | `/api/admin/feedback-options/{id}` | PUT | Update label, sentiment, sort order, or enabled state |
 | `/api/admin/feedback-options/{id}` | DELETE | Delete an option |
+
+Admin-only sprite lock management (Admin role required):
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/admin/sprite-locks` | GET | List all trainer sprites with slug, label, group, and current min_rank |
+| `/api/admin/sprite-lock/{slug}` | POST | Set min_rank for a sprite; body `{"min_rank": N}` where N is one of {0, 1, 2, 4, 5, 100}. Returns 400 if the sprite is a professor (auto-locked server-side) |
+| `/api/admin/sprite-lock/{slug}` | DELETE | Remove the lock row, returning the sprite to rank 0 (unlocked) |
 
 ### Raid Finder endpoints
 

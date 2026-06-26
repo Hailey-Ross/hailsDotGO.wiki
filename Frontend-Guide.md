@@ -7,7 +7,7 @@ The frontend is plain TypeScript bundled with esbuild into one self contained fi
 `package.json` defines the whole build (esbuild ^0.24, TypeScript ^5.6):
 
 ```
-esbuild ts/raids.ts ts/dps.ts ts/pvp.ts ts/events.ts ts/shinies.ts ts/shinydex.ts ts/raidfinder.ts ts/notifications.ts ts/social.ts
+esbuild ts/raids.ts ts/dps.ts ts/pvp.ts ts/events.ts ts/shinies.ts ts/iv.ts ts/raidfinder.ts ts/notifications.ts ts/social.ts
   --bundle --outdir=static/js --target=es2020 --minify
 ```
 
@@ -22,7 +22,7 @@ esbuild ts/raids.ts ts/dps.ts ts/pvp.ts ts/events.ts ts/shinies.ts ts/shinydex.t
 | `ts/pvp.ts` | `pvp.js` | `templates/pvp.html` | `/pvp` ([PvP-IV-Ranker](PvP-IV-Ranker)) |
 | `ts/events.ts` | `events.js` | `templates/events.html` | `/events` ([Events](Events)) |
 | `ts/shinies.ts` | `shinies.js` | `templates/shinies.html` | `/shinies` ([Shiny-Tracking](Shiny-Tracking)) |
-| `ts/shinydex.ts` | `shinydex.js` | `templates/shinydex.html` | `/shinydex` ([Shiny-Tracking](Shiny-Tracking)) |
+| `ts/iv.ts` | `iv.js` | `templates/iv.html` | `/iv` (IV Calculator page) |
 | `ts/raidfinder.ts` | `raidfinder.js` | `templates/trainers.html` | `/trainers`, Raid Finder tab ([Raid-Finder](Raid-Finder)) |
 | `ts/notifications.ts` | `notifications.js` | `templates/base.html` | 🔔 badge poller, toast display, and ding sound -- loaded on every page for logged-in users |
 | `ts/social.ts` | `social.js` | `templates/trainer.html` | Social action buttons (Add/Remove Friend, Block/Unblock) on trainer profile pages |
@@ -38,6 +38,7 @@ The Trainer Directory tab of `/trainers` and pages like settings, admin, transla
 - **`tabs.ts`** -- `buildTabs()`, the lazy tab bar: each panel's `render()` runs only on first activation, so heavy panels (like a PvP league) cost nothing until opened.
 - **`pokedex.ts`** -- on demand PokeAPI fetches: `fetchSpeciesData()` (flavor text, genus, legendary and mythical flags, alternate varieties), `fetchCryUrl()`, and `fetchFormSprites()` (normal and shiny pair). Every function caches in a `Map` and resolves to safe empty values on failure, so PokeAPI being down degrades the page rather than breaking it.
 - **`typecolors.ts`** -- the `TYPE_COLORS` palette and `typeBadge()` factory for the colored type pills.
+- **`costumes.ts`** -- static lookup table mapping Pokemon species names to their available costumed sprite asset codes (e.g. Party Hat Pikachu maps to `pikachu_party`); used by the shiny collection page and the Pokemon box to display costumed variants.
 - **`types.ts`** -- the shared interfaces (`GameData`, `PokemonStat`, `RaidBoss`, move types, and so on).
 
 ## Template conventions

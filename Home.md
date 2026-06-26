@@ -6,7 +6,7 @@ hailsDotGO is a fan-made Pokemon GO companion web app built in Go, with a TypeSc
 
 - Live raid bosses and Max Battles with counter recommendations
 - DPS calculator, PvP IV ranker, and a full events page sourced from LeekDuck
-- Shiny Dex plus a personal shiny collection tracker
+- Personal shiny collection tracker with costume, event, and duplicate tracking
 - Raid Finder with matchmaking queues, lobbies, and a behavioral trust system
 - Multi-language UI with a built-in translator workspace and GitHub sync
 - Public JSON API with rate limits and an unthrottled private mirror
@@ -15,7 +15,7 @@ hailsDotGO is a fan-made Pokemon GO companion web app built in Go, with a TypeSc
 
 ### For players
 
-Curious what each feature does? Start with [Raids and Counters](Raids-and-Counters), [DPS Calculator](DPS-Calculator), [PvP IV Ranker](PvP-IV-Ranker), [Events](Events), [Shiny Tracking](Shiny-Tracking), [Trainer Directory](Trainer-Directory), [Raid Finder](Raid-Finder), [Trust and Awards](Trust-and-Awards), and the [Store](Store).
+Curious what each feature does? Start with [Raids and Counters](Raids-and-Counters), [DPS Calculator](DPS-Calculator), [IV Calculator](IV-Calculator), [PvP IV Ranker](PvP-IV-Ranker), [Events](Events), [Shiny Tracking](Shiny-Tracking), [Trainer Directory](Trainer-Directory), [Raid Finder](Raid-Finder), [Trust and Awards](Trust-and-Awards), and the [Store](Store).
 
 ### For self-hosters
 

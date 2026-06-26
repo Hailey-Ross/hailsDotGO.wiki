@@ -14,6 +14,7 @@ hailsDotGO does not invent any game data: everything on the site is aggregated f
 | [Open-Meteo](https://open-meteo.com) | Geocoding plus current weather for the weather boost feature; no API key needed | Server | Cached until the next half-hour boundary |
 | [Pokemon Showdown](https://play.pokemonshowdown.com) | Classic trainer class sprites for avatars | Server (proxied) | Fetched once, cached in memory |
 | [Dreamstone Mysteries](https://github.com/dsmyst/dreamstone-mysteries) | GBA-style trainer sprites | Bundled in the repo | Never fetched |
+| [pokeemerald-expansion (RHH)](https://github.com/rh-hideout/pokeemerald-expansion) | FRLG-style trainer sprites | Bundled in the repo | Never fetched |
 
 ## PoGoAPI
 
@@ -53,6 +54,7 @@ The weather boost feature resolves a user's saved city to coordinates with Open-
 
 - **Pokemon Showdown**: the classic trainer class sprites used for avatars are proxied through `GET /api/trainer-sprite/{slug}` so browsers never hit Showdown directly. Each sprite is fetched once, capped at 64 KB, cached in an in-process `sync.Map`, and served with `Cache-Control: public, max-age=2592000, immutable`.
 - **Dreamstone Mysteries**: GBA-style trainer sprites from the open-source pokeemerald ROM hack Pokemon Dreamstone Mysteries are bundled in the repository under `static/sprites/dreamstone/` and served as ordinary static files.
+- **pokeemerald-expansion (Rom Hacking Hideout)**: FRLG-style trainer sprites from the open-source pokeemerald-expansion ROM hack are bundled in the repository under `static/sprites/pex/` and served as ordinary static files.
 
 ## Caching and offline resilience
 
@@ -66,4 +68,4 @@ Public consumers read the same in-memory store through the endpoints in the [API
 
 ## Attribution
 
-hailsDotGO exists because of the people maintaining these projects: PoGoAPI, pokemon-go-api, ScrapedDuck, LeekDuck, PokeAPI, Open-Meteo, Pokemon Showdown, and Pokemon Dreamstone Mysteries. The in-app credits page (https://pogo.hails.live/credits) carries the canonical attribution list, split by how each source is used. If you operate one of these sources and have concerns about how your data is used, please open an issue on the repository.
+hailsDotGO exists because of the people maintaining these projects: PoGoAPI, pokemon-go-api, ScrapedDuck, LeekDuck, PokeAPI, Open-Meteo, Pokemon Showdown, Pokemon Dreamstone Mysteries, and pokeemerald-expansion (Rom Hacking Hideout). The in-app credits page (https://pogo.hails.live/credits) carries the canonical attribution list, split by how each source is used. If you operate one of these sources and have concerns about how your data is used, please open an issue on the repository.

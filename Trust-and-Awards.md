@@ -64,7 +64,7 @@ The quickest honest paths:
 ### What trust unlocks
 
 - **Custom raid lobbies** at effective trust of 50 or more (configurable; staff and special ranks bypass it). See [Raid Finder](Raid-Finder).
-- **Community award granting** at the same default threshold, once the feature flag is on (below).
+- **Community award granting** is available to users who meet the per-award minimum rank requirement, once the site-wide feature flag is on (below).
 
 ### Staff tools
 
@@ -76,8 +76,21 @@ Awards are a catalog of badges with a name, description, icon, and color. The se
 
 ### Who can grant
 
-- **Staff (moderator and above) can always grant awards.**
-- **Community granting** is gated twice: the `awards_community_grants_enabled` site setting must be on, and the granter needs effective trust at or above `awards_grant_min_trust` (default 50).
+Each award has a configurable **minimum rank required to grant** it, set by an admin. The available levels are:
+
+| Setting | Who can grant |
+|---------|--------------|
+| Anyone | Any logged-in user (subject to the site-wide community grants setting) |
+| Trusted+ | Effective trust tier must be Trusted or above |
+| Content Creator+ | Must hold the Content Creator special rank |
+| Translator+ | Must have the translator flag |
+| Tester+ | Must have the Tester role or above |
+| Moderator only | Moderators and above only |
+
+Additional rules:
+
+- **Admins and Super Admins always bypass** the rank requirement and can grant any award to anyone.
+- Community grants at the "Anyone" level are still gated by the global `awards_community_grants_enabled` site setting -- if that setting is off, only staff can grant regardless of individual award settings.
 - You cannot grant an award to yourself.
 
 ### Granting rules
@@ -88,7 +101,9 @@ Awards are a catalog of badges with a name, description, icon, and color. The se
 
 ### Granting an award (UI flow)
 
-Staff and eligible community members grant awards from the **Awards tab** in the admin panel (`/admin`). The tab shows the active catalog and a grant form: type the recipient's username (autocomplete is available), select the award from the catalog dropdown, add an optional note (up to 160 characters), and submit. Recent grants are listed below for reference. Moderators can revoke any grant from the same tab. Inactive awards do not appear in the catalog picker.
+Staff and eligible community members grant awards from the **Awards tab** in the admin panel (`/admin`). The tab shows the active catalog and a grant form: type the recipient's username (autocomplete is available), select the award from the catalog dropdown, add an optional note (up to 160 characters), and submit. The award list in the grant modal is automatically filtered to only show awards the current user is eligible to grant based on their rank. Recent grants are listed below for reference. Moderators can revoke any grant from the same tab. Inactive awards do not appear in the catalog picker.
+
+Admins can change the minimum grant rank on any award directly from an **inline dropdown** in the Awards panel -- no separate edit modal is needed.
 
 ### Where awards show
 

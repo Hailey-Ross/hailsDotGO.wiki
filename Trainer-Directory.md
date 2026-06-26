@@ -14,6 +14,7 @@ Every listed trainer gets a card in the directory grid. Depending on what the tr
 - **Raid rank badge** -- earned through Raid Finder XP
 - **Staff badges** -- a crown for the Owner, a gem for Admins, a medal for Moderators, and a test tube for Testers, plus special ranks: a check mark for Trusted users and a clapperboard for Content Creators (see [Trust-and-Awards](Trust-and-Awards))
 - **Tags** -- colored labels assigned by staff
+- **Awards** -- badges awarded by staff for achievements or contributions (see [Trust-and-Awards](Trust-and-Awards))
 - **Supporter indicators** -- a DONATOR badge and a rainbow name for supporters
 - **Online dot** -- shown when the trainer has been active in the last five minutes; online trainers sort first
 - **Shiny count** -- the number of shinies in the trainer's collection is shown on the card when their profile is public and they have not hidden their collection; clicking it opens their shiny collection (see Privacy below)
@@ -26,7 +27,7 @@ A search box filters the grid live. Clicking a card opens the trainer's dedicate
 2. Open **Settings** and set your trainer name and trainer code; pick an avatar, pronouns, location, and favorite Pokemon if you like.
 3. Make your profile public. Until you do, only your username appears, marked with an asterisk, and no profile details are shown.
 
-Privacy is granular: location display precision is your choice, trainer codes are hidden from logged out visitors, and every profile field is withheld unless your profile is public. A separate **Hide shiny collection** toggle (also in Settings) prevents your caught shinies from appearing on your trainer card without affecting the rest of your public profile. Staff can hide an account from the directory entirely (a moderation control, see [Admin-Guide](Admin-Guide)); disabled accounts never appear.
+Privacy is granular: location display precision is your choice, and trainer codes are hidden from logged out visitors. Some fields are always visible on trainer cards and profiles regardless of the privacy toggle: rank badge, donator badge, staff badges, user tags, awards, avatar, and favourite Pokemon sprite. The **Show my full profile** toggle controls a narrower set of fields -- when the profile is private, trainer name, pronouns, location, trainer code, and shiny collection are all hidden. A separate **Hide shiny collection** toggle (also in Settings) prevents your caught shinies from appearing on your trainer card without affecting the rest of your public profile. Staff can hide an account from the directory entirely (a moderation control, see [Admin-Guide](Admin-Guide)); disabled accounts never appear.
 
 ## Trainer Profile Pages
 
@@ -34,12 +35,14 @@ Every trainer in the directory (and anyone with a public profile) has a dedicate
 
 The profile page shows a hero layout with the trainer's avatar and favorite Pokemon layered together, their name, pronouns, badges, tags, location, join date, and trainer code (when the viewer is logged in).
 
+The profile page also shows follower and following counts. Both counts are clickable and link to `/social/{username}`, the Connections page, which lists the trainer's Friends, Followers, and Following in separate tabs.
+
 When logged in, the page also shows **social action buttons** below the profile card (see [Social Features](Social-Features)):
 
-- **Add Friend** / **Remove Friend** -- add or remove this trainer from your friends list
+- **Follow** / **Unfollow** -- follow or unfollow this trainer
 - **Block** / **Unblock** -- block or unblock this trainer
 
-When viewing your **own** profile, the action buttons are hidden and replaced by a **Friends preview** section showing your five most recently added friends and a link to your full friends list at `/friends`.
+When viewing your **own** profile, the action buttons are hidden and replaced by a **Connections preview** section with a link to your full Connections page at `/social/{username}`.
 
 The bottom of every profile page shows the **Community Feedback** section: a form to leave feedback (when you are logged in and not on your own profile) and all feedback entries that other trainers have left for that person. See [Social Features](Social-Features) for details.
 

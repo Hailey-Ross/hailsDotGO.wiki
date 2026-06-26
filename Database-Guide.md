@@ -39,6 +39,9 @@ The `ALTER TABLE` statements in `migrate.sql` are not idempotent, so keep track 
 | 33 | 2026-06-23 | Dropped unique constraint on `user_shinies` (replaced by a non-unique index) |
 | 34 | 2026-06-23 | Renamed `user_friends` to `user_follows` |
 | 35 | 2026-06-25 | `confirm_warned_30s` flag on `raid_lobby_members` |
+| 36 | 2026-06-25 | `min_grant_rank TINYINT UNSIGNED` column on `awards` |
+| 37 | 2026-06-26 | `sprite_locks` table: per-sprite rank access control (slug PK, min_rank, updated_at) |
+| 38 | 2026-06-26 | `evolved_at DATETIME NULL` column on `user_shinies` |
 
 Sections 27--29 should be applied together; they have no inter-dependencies beyond the `users` table. Section 26 may produce a harmless "Duplicate column name" error if you already applied it; the rest will complete cleanly.
 
@@ -68,7 +71,7 @@ Note that superadmin is **not** a role value in the database; it is matched by u
 
 | Table | Purpose |
 |---|---|
-| `user_shinies` | One row per caught shiny per user: PoGoAPI name key, form (empty string for the default variant), method, caught date. Unique per (user, pokemon, form) |
+| `user_shinies` | One row per caught shiny per user: PoGoAPI name key, form (empty string for default variant), costume, event_tag, method, caught_at. `evolved_at` is set when the user evolves the entry through the app (changes pokemon_id to the evolved form). Unique per (user, pokemon, form) via non-unique index (migration 33) |
 
 ### Site settings
 
@@ -91,7 +94,7 @@ Note that superadmin is **not** a role value in the database; it is matched by u
 | `awards_grant_min_trust` | `50` | Trust score required to grant awards |
 | `raid_custom_lobby_min_trust` | `50` | Trust score required for custom raid lobbies |
 
-`page_shinydex_enabled` is also honored by the code but is not seeded; a missing key counts as enabled. All page toggles are managed from the admin panel, see [Operations](Operations).
+All page toggles are managed from the admin panel, see [Operations](Operations).
 
 ### Raid Finder v2 (current)
 
@@ -143,6 +146,12 @@ See [Translator-Workspace](Translator-Workspace).
 | `user_blocks` | Block relationships: `(user_id, blocked_id)` primary key; blocking is enforced in the social API handlers and removes the follow in both directions |
 | `feedback_options` | Staff-curated list of feedback phrases with `sentiment` (`positive`, `neutral`, `negative`), `sort_order`, and `enabled` flag; seeded with 10 Pokemon-themed phrases in migration 28 |
 | `user_feedback` | One review per author--target pair; UNIQUE on `(author_id, target_id)`; updated via `ON DUPLICATE KEY`; CASCADE on user and option delete |
+
+### Trainer avatar locks
+
+| Table | Purpose |
+|---|---|
+| `sprite_locks` | Per-sprite access control: `slug` (PK) maps to `min_rank` (0=unlocked, 1=Trusted+, 2=Content Creator+, 4=Tester+, 5=Moderator+, 100=Admin only). Professor sprites (label starts with "Prof.") are hard-locked to rank 1 in application code regardless of this table's contents |
 
 ### Mobile companion app
 

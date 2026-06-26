@@ -18,7 +18,6 @@ The toggles persist in the `site_settings` table, so you can also flip them by S
 | `section_trainer_directory_enabled` | Directory section within Trainers |
 | `section_raid_finder_enabled` | Raid Finder section within Trainers |
 | `page_shinies_enabled` | Personal shiny tracker |
-| `page_shinydex_enabled` | Shiny Dex (read by the app; missing key counts as enabled) |
 
 `'1'` is enabled, anything else is disabled:
 
