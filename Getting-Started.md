@@ -9,9 +9,12 @@ This page takes you from a fresh clone to a running hailsDotGO instance on your 
 | Go | 1.25+ | [go.dev/dl](https://go.dev/dl/) |
 | Node.js + npm | 18+ | [nodejs.org](https://nodejs.org/), used only to compile TypeScript with esbuild |
 | MySQL | 8+ | Stores accounts, shiny collections, and all persistent data |
+| Tesseract OCR | 4.x+ | [tesseract-ocr.github.io](https://tesseract-ocr.github.io/); needed only for the IV Calculator screenshot scan; the rest of the site works without it |
 | OpenSSH client | any | Deployment only, not needed for local development |
 
 The Go module builds with `CGO_ENABLED=0`, so no C toolchain is required.
+
+> **Tesseract note:** The app checks for `tesseract` on `PATH` at OCR request time, not at startup, so a missing binary is non-fatal. Without it the Screenshot tab accepts uploads but returns empty extraction results. On a Debian/Ubuntu server: `apt-get install tesseract-ocr`.
 
 > Prefer a tagged [release](https://github.com/Hailey-Ross/hailsDotGO/releases) over `main` if you want a known-good state. `main` is the active development branch.
 

@@ -25,8 +25,15 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `VPS_USER` | Deploy only | | deploy.ps1 | SSH username on the server |
 | `VPS_PASS` | No | | nothing | Reference only; `deploy.ps1` uses key auth, never this |
 | `RAID_FAST_TIMERS` | No | unset | app (dev) | Set to `1` to shrink Raid Finder timers for testing |
+| `FCM_PROJECT_ID` | Push only | | app | Firebase project ID for Android push notifications |
+| `FCM_CREDENTIALS_JSON` | Push only | | app | Path to Firebase service-account credentials JSON |
+| `APNS_KEY_PATH` | Push only | | app | Path to `.p8` key file for iOS push notifications |
+| `APNS_KEY_ID` | Push only | | app | 10-character APNs key ID from Apple Developer |
+| `APNS_TEAM_ID` | Push only | | app | 10-character team ID from Apple Developer |
+| `APNS_BUNDLE_ID` | Push only | | app | App bundle identifier, e.g. `live.hails.pogo` |
+| `APNS_PRODUCTION` | No | sandbox | app | Set to `"true"` for production APNs endpoint |
 
-Note: `.env.example` only lists the database, superadmin, CSRF, PayPal, and VPS variables. The others (`PORT`, `CACHE_DIR`, `LOCALES_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `RAID_FAST_TIMERS`) all have safe defaults and can simply be added to your `.env` when needed.
+Note: `.env.example` lists the database, superadmin, CSRF, PayPal, VPS, and push notification variables (push entries are commented out). The others (`PORT`, `CACHE_DIR`, `LOCALES_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `RAID_FAST_TIMERS`) all have safe defaults and can simply be added to your `.env` when needed. The others (`PORT`, `CACHE_DIR`, `LOCALES_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `RAID_FAST_TIMERS`) all have safe defaults and can simply be added to your `.env` when needed.
 
 ## Core variables
 
@@ -66,6 +73,27 @@ Directory for approved translation override files, default `locales` under the w
 ## Store variables (optional)
 
 The supporter store is disabled by default. To run it you need a PayPal REST app and all of `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and `PAYPAL_WEBHOOK_ID`. `PAYPAL_MODE` selects the PayPal environment: anything other than `live` means sandbox. Setup steps are on the [Store](Store) page.
+
+## Push notification variables (optional)
+
+The mobile companion app can send push notifications for raid events (match found, lobby cancelled, 30-second confirm warning). Android uses Firebase Cloud Messaging (FCM); iOS uses Apple Push Notification Service (APNs). Both are **silently disabled** when their credentials are absent -- no errors are logged and no other features are affected.
+
+**FCM (Android):**
+
+| Variable | Description |
+|---|---|
+| `FCM_PROJECT_ID` | Firebase project ID |
+| `FCM_CREDENTIALS_JSON` | Path to the Firebase service-account credentials JSON file |
+
+**APNs (iOS):**
+
+| Variable | Description |
+|---|---|
+| `APNS_KEY_PATH` | Path to the `.p8` key file downloaded from Apple Developer |
+| `APNS_KEY_ID` | 10-character key ID from Apple Developer |
+| `APNS_TEAM_ID` | 10-character team ID from Apple Developer |
+| `APNS_BUNDLE_ID` | App bundle identifier (e.g. `live.hails.pogo`) |
+| `APNS_PRODUCTION` | Set to `"true"` for the production APNs endpoint; omit or leave blank for sandbox/development |
 
 ## Translation sync variables (optional)
 
