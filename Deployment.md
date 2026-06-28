@@ -108,6 +108,17 @@ If you prefer something with no manifest and no `.env` parsing:
 
 It builds the same way, then always uploads the binary plus the entire `templates/` and `static/` trees with `scp -r`, fixes permissions, and restarts the service. Slower and less clever, but with fewer moving parts. Note it does not generate or upload `app.env`; manage that file yourself when using this script.
 
+## OCR microservice
+
+The IV Calculator screenshot scanner calls a self-hosted neural OCR microservice (`ocr-service/`, RapidOCR). Tesseract is no longer used.
+
+- It is a small Python service that listens on `127.0.0.1:18265` and is local-only (never exposed publicly). The Go app reaches it via `OCR_SERVICE_URL` (default `http://127.0.0.1:18265/ocr`).
+- `ocr-service/` ships its own `setup.sh`, `requirements.txt`, and a `hailsdotgo-ocr.service` systemd unit. Install it once on the server (creates a venv, installs requirements, enables the unit); see `ocr-service/README.md`.
+- `deploy.ps1` tracks the `ocr-service` directory: it syncs the file contents to `/opt/hailsdotgo-ocr` and restarts the OCR service on deploy. A change to `requirements.txt` still needs a manual `pip install` in the service's venv on the server.
+- The service is optional. If it is down the Screenshot tab still loads and accepts uploads; it just returns empty extraction fields.
+
+The main deploy script also discovers `templates/*.html` dynamically (the same way it globs the JS bundles), so newly added page templates are always uploaded.
+
 ## Server directory layout
 
 | Path | Contents |
@@ -120,6 +131,7 @@ It builds the same way, then always uploads the binary plus the entire `template
 | `/opt/hailsdotgo/locales/` | Translation overrides and `backup/` (created by the app, back this up) |
 | `/opt/hailsdotgo/hailsdotgo.service` | Uploaded copy of the unit; the live one is in `/etc/systemd/system/` |
 | `/etc/caddy/Caddyfile` | Reverse proxy config |
+| `/opt/hailsdotgo-ocr/` | OCR microservice (synced by deploy.ps1; runs under its own systemd unit) |
 
 ## Ports
 
@@ -128,5 +140,6 @@ It builds the same way, then always uploads the binary plus the entire `template
 | 80, 443 | Caddy | Public (HTTP redirect + HTTPS) |
 | 8080 | hailsDotGO | Should be reachable only by Caddy. The app binds `:8080` on all interfaces, so use a firewall to block external access to it |
 | 3306 | MySQL | Local only, or firewalled to the app host if the database lives elsewhere |
+| 18265 | OCR microservice | Bound to `127.0.0.1` only; reached by the app over localhost, never exposed |
 
 Once deployed, see [Operations](Operations) for logs, maintenance toggles, and backups.

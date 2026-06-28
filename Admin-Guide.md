@@ -154,6 +154,23 @@ Each row shows the sprite thumbnail, character label, and group badge.
 
 Hit **Save** on any row to apply. The change takes effect immediately -- the /settings avatar picker filters its list by the requesting user's effective rank, so ineligible users will not see locked sprites.
 
+## Bug Reports tab (Mod+)
+
+Triage user-submitted bug reports ([Bug Reports](Bug-Reports)). The list supports filters (status, label, assignee, text search) and sorting (recent, status, opener, awaiting, priority). For each report you can:
+
+- **Reply** to the reporter publicly, or post an **internal note** that only staff see. Internal notes never reopen the report or notify the reporter; a public reply on a resolved/closed report reopens it.
+- Set **status**, **priority** (low/normal/high/urgent), and **assignee** (assignment and priority changes are recorded as internal notes).
+- Apply **labels** (7 built-in plus admin-created custom labels; built-ins can be recolored or renamed but not deleted).
+- Insert and manage **canned responses** (saved macros).
+
+Label and macro management (create/edit/delete) is Admin+; everything else on this tab is Mod+.
+
+## Player Reports tab (Mod+)
+
+Reports of bad-actor players ([Player Reports](Player-Reports)) land in a **shared moderator bucket** that every moderator can see. **Self-assign** to take ownership; "Assigned to me" is your queue. Triage uses the same thread, reply, internal-note, priority, and label tools as the Bug Reports tab.
+
+Enforcement (strikes, raid bans, disabling an account) is done in the **Users tab**. Once a player has been dealt with, use **Resolve (action taken)** to close the report and thank the reporter (sends a push and a public thread message). The reported user never sees the report.
+
 ## Outside the panel
 
 One staff power applies in the field:

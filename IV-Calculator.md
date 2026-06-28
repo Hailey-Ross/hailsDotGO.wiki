@@ -20,7 +20,9 @@ Logged-in users see a **Save to Box** button per row. Clicking it saves that spe
 
 Upload a JPEG or PNG screenshot of the Pokémon's stats screen. The backend runs several extraction passes before returning the same candidates table as the Manual tab.
 
-**CP extraction** uses two passes: first it scans the top 25% of the image for a number preceded by "CP"; if that fails or produces an implausible value it retries with a contrast-enhanced crop of the top 18%. If both text passes fail, an arc-scan fallback traces the white horseshoe CP arc pixel by pixel (with a camera-icon exclusion zone to avoid false positives on some Pokémon silhouettes).
+Text is read by a neural OCR microservice (`ocr-service/`, RapidOCR), the same class of recognition the mobile app uses, called over HTTP at `OCR_SERVICE_URL` (see [Configuration](Configuration)). Tesseract is no longer used.
+
+**CP extraction** uses two passes: first it scans the top 25% of the image for a number preceded by "CP"; if that fails or produces an implausible value it retries with a contrast-enhanced crop of the top 18%. If both text passes fail, a pixel arc-scan fallback traces the white horseshoe CP arc (with a camera-icon exclusion zone to avoid false positives on some Pokémon silhouettes).
 
 **Name detection** uses three strategies in priority order: (1) the "This [name] was caught in..." footer text, which is the most reliable; (2) a "[name] MEGA ENERGY" line for Mega Pokémon; (3) a crop of the card zone as a last resort.
 

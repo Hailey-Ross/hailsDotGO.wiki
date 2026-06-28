@@ -24,6 +24,7 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `VPS_HOST` | Deploy only | | deploy.ps1 | Server hostname or IP, e.g. `your.server.com` |
 | `VPS_USER` | Deploy only | | deploy.ps1 | SSH username on the server |
 | `VPS_PASS` | No | | nothing | Reference only; `deploy.ps1` uses key auth, never this |
+| `OCR_SERVICE_URL` | No | `http://127.0.0.1:18265/ocr` | app | Endpoint of the OCR microservice for IV Calculator screenshot scanning |
 | `RAID_FAST_TIMERS` | No | unset | app (dev) | Set to `1` to shrink Raid Finder timers for testing |
 | `FCM_PROJECT_ID` | Push only | | app | Firebase project ID for Android push notifications |
 | `FCM_CREDENTIALS_JSON` | Push only | | app | Path to Firebase service-account credentials JSON |
@@ -33,7 +34,7 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `APNS_BUNDLE_ID` | Push only | | app | App bundle identifier, e.g. `live.hails.pogo` |
 | `APNS_PRODUCTION` | No | sandbox | app | Set to `"true"` for production APNs endpoint |
 
-Note: `.env.example` lists the database, superadmin, CSRF, PayPal, VPS, and push notification variables (push entries are commented out). The others (`PORT`, `CACHE_DIR`, `LOCALES_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `RAID_FAST_TIMERS`) all have safe defaults and can simply be added to your `.env` when needed. The others (`PORT`, `CACHE_DIR`, `LOCALES_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `RAID_FAST_TIMERS`) all have safe defaults and can simply be added to your `.env` when needed.
+Note: `.env.example` lists the database, superadmin, CSRF, PayPal, VPS, and push notification variables (push entries are commented out). The others (`PORT`, `CACHE_DIR`, `LOCALES_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `OCR_SERVICE_URL`, `RAID_FAST_TIMERS`) all have safe defaults and can simply be added to your `.env` when needed.
 
 ## Core variables
 
@@ -94,6 +95,10 @@ The mobile companion app can send push notifications for raid events (match foun
 | `APNS_TEAM_ID` | 10-character team ID from Apple Developer |
 | `APNS_BUNDLE_ID` | App bundle identifier (e.g. `live.hails.pogo`) |
 | `APNS_PRODUCTION` | Set to `"true"` for the production APNs endpoint; omit or leave blank for sandbox/development |
+
+## OCR microservice (optional)
+
+`OCR_SERVICE_URL` points the IV Calculator screenshot scanner at the neural OCR microservice (`ocr-service/`, RapidOCR). It defaults to `http://127.0.0.1:18265/ocr`, which matches the bundled systemd unit, so you only need to set it if you run the service on a different host or port. When the service is unreachable the Screenshot tab still loads and accepts uploads; it just returns empty extraction fields. Tesseract is no longer used. See [Deployment](Deployment) for running the service.
 
 ## Translation sync variables (optional)
 

@@ -12,7 +12,7 @@ hailsDotGO does not invent any game data: everything on the site is aggregated f
 | [LeekDuck](https://leekduck.com) event pages | Per-event detail HTML (scraped and sanitized) | Server | Re-fetched when older than 12 hours |
 | [PokeAPI](https://pokeapi.co) | Pokemon sprites, species flavor text, genus, cries, form sprites (browser); official localized Pokemon names (server) | Browser and server | On demand; names every 6 hours |
 | [Open-Meteo](https://open-meteo.com) | Geocoding plus current weather for the weather boost feature; no API key needed | Server | Cached until the next half-hour boundary |
-| [Pokemon Showdown](https://play.pokemonshowdown.com) | Classic trainer class sprites for avatars | Server (proxied) | Fetched once, cached in memory |
+| [Pokemon Showdown](https://play.pokemonshowdown.com) | Full trainer sprite library for avatars (all generation groups) | Server (proxied) | Fetched once, cached in memory |
 | [Dreamstone Mysteries](https://github.com/dsmyst/dreamstone-mysteries) | GBA-style trainer sprites | Bundled in the repo | Never fetched |
 | [pokeemerald-expansion (RHH)](https://github.com/rh-hideout/pokeemerald-expansion) | FRLG-style trainer sprites | Bundled in the repo | Never fetched |
 
@@ -52,7 +52,7 @@ The weather boost feature resolves a user's saved city to coordinates with Open-
 
 ## Trainer sprites
 
-- **Pokemon Showdown**: the classic trainer class sprites used for avatars are proxied through `GET /api/trainer-sprite/{slug}` so browsers never hit Showdown directly. Each sprite is fetched once, capped at 64 KB, cached in an in-process `sync.Map`, and served with `Cache-Control: public, max-age=2592000, immutable`.
+- **Pokemon Showdown**: the full trainer sprite library used for avatars (roughly 1,450 sprites across every generation group, Let's Go, Masters EX, and Pokemon GO, including Team GO Rocket and team leaders) is proxied through `GET /api/trainer-sprite/{slug}` so browsers never hit Showdown directly. Each sprite is fetched once, capped at 64 KB, cached in an in-process `sync.Map`, and served with `Cache-Control: public, max-age=2592000, immutable`. The avatar picker supports keyword search by type, role, gender, generation, region, and Pokemon GO faction.
 - **Dreamstone Mysteries**: GBA-style trainer sprites from the open-source pokeemerald ROM hack Pokemon Dreamstone Mysteries are bundled in the repository under `static/sprites/dreamstone/` and served as ordinary static files.
 - **pokeemerald-expansion (Rom Hacking Hideout)**: FRLG-style trainer sprites from the open-source pokeemerald-expansion ROM hack are bundled in the repository under `static/sprites/pex/` and served as ordinary static files.
 

@@ -9,12 +9,14 @@ This page takes you from a fresh clone to a running hailsDotGO instance on your 
 | Go | 1.25+ | [go.dev/dl](https://go.dev/dl/) |
 | Node.js + npm | 18+ | [nodejs.org](https://nodejs.org/), used only to compile TypeScript with esbuild |
 | MySQL | 8+ | Stores accounts, shiny collections, and all persistent data |
-| Tesseract OCR | 4.x+ | [tesseract-ocr.github.io](https://tesseract-ocr.github.io/); needed only for the IV Calculator screenshot scan; the rest of the site works without it |
+| OCR microservice | optional | Powers the IV Calculator screenshot scan; a separate self-hosted Python service (`ocr-service/`). The rest of the site works without it |
 | OpenSSH client | any | Deployment only, not needed for local development |
 
-The Go module builds with `CGO_ENABLED=0`, so no C toolchain is required.
+The Go module builds with `CGO_ENABLED=0`, so no C toolchain is required. Tesseract is no longer used.
 
-> **Tesseract note:** The app checks for `tesseract` on `PATH` at OCR request time, not at startup, so a missing binary is non-fatal. Without it the Screenshot tab accepts uploads but returns empty extraction results. On a Debian/Ubuntu server: `apt-get install tesseract-ocr`.
+> **OCR note:** Screenshot scanning calls a neural OCR microservice (`ocr-service/`, RapidOCR) over HTTP at `OCR_SERVICE_URL` (default `http://127.0.0.1:18265/ocr`). It is a separate Python service, not part of the Go build, so local development of the main app does not require it; the Screenshot tab simply returns empty fields when the service is unreachable. See [Deployment](Deployment) to run it on a server.
+
+> **Upgrading an existing install?** Do not run `schema.sql`. Use the migrate tool: `go run ./cmd/migrate -from <your version>` the first time, then `go run ./cmd/migrate` on every later upgrade. See [Database-Guide](Database-Guide).
 
 > Prefer a tagged [release](https://github.com/Hailey-Ross/hailsDotGO/releases) over `main` if you want a known-good state. `main` is the active development branch.
 

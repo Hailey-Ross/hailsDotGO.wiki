@@ -62,6 +62,19 @@ systemctl daemon-reload        # after editing /etc/systemd/system/hailsdotgo.se
 
 `Restart=always` means a crashed process is back within about 5 seconds; check the journal for the panic or fatal log if that happens repeatedly.
 
+The OCR microservice runs under its own unit (`hailsdotgo-ocr`); manage and read it the same way (`systemctl status hailsdotgo-ocr`, `journalctl -u hailsdotgo-ocr -f`). It is optional: if it is down, only the IV Calculator screenshot scan is affected (it returns empty fields) and the rest of the site is unaffected. See [Deployment](Deployment).
+
+## Upgrading the database
+
+After pulling a new version, apply any new migration sections before (re)starting the service. The migrate tool does this for you:
+
+```bash
+go run ./cmd/migrate -status         # see what is pending
+go run ./cmd/migrate                 # apply pending sections
+```
+
+On a database that has never been tracked, baseline it once with `go run ./cmd/migrate -from <your version>`. See [Database-Guide](Database-Guide) for details and the manual fallback.
+
 ## Game data refresh
 
 Game data refreshes itself; you rarely need to intervene:

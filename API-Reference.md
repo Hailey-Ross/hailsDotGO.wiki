@@ -72,6 +72,40 @@ Admin-only sprite lock management (Admin role required):
 | `/api/admin/sprite-lock/{slug}` | POST | Set min_rank for a sprite; body `{"min_rank": N}` where N is one of {0, 1, 2, 4, 5, 100}. Returns 400 if the sprite is a professor (auto-locked server-side) |
 | `/api/admin/sprite-lock/{slug}` | DELETE | Remove the lock row, returning the sprite to rank 0 (unlocked) |
 
+### Bug and player report endpoints
+
+Reporter and participant facing (writes also require CSRF). See [Bug Reports](Bug-Reports) and [Player Reports](Player-Reports).
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/bug-reports` | POST | session | File a bug report; body `{subject, body}`. Rate limited 6 per minute |
+| `/api/bug-reports` | GET | session | List the reports the caller participates in |
+| `/api/bug-reports/{id}` | GET | session | Full thread (internal notes only for staff) |
+| `/api/bug-reports/{id}/messages` | POST | session | Reply; staff may set `visibility:"internal"` |
+| `/api/bug-reports/{id}/invite` | POST | session | Invite a collaborator (reporter and collaborators up to 4; staff unlimited) |
+| `/api/bug-reports/{id}/status` | POST | session | Reporter resolve/reopen (staff get the full set) |
+| `/api/bug-reports/{id}/rating` | POST | session | Reporter CSAT `{rating:"good"|"bad", comment}`, editable for 7 days |
+| `/api/player-reports` | POST | session | File a player report; body `{username, reason, details}`. Rate limited 6 per minute |
+
+Staff and admin management (Moderator role unless noted):
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/admin/bug-reports` | GET | mod | List all reports; filters `status`, `label`, `assignee=me|<id>`, `q`, `type`; sort `recent|status|opener|awaiting|priority` |
+| `/api/admin/staff` | GET | mod | Active staff list (assignee dropdown and filter) |
+| `/api/admin/bug-reports/{id}/status` | POST | mod | Set status |
+| `/api/admin/bug-reports/{id}/priority` | POST | mod | Set priority (`low|normal|high|urgent`) |
+| `/api/admin/bug-reports/{id}/assign` | POST | mod | Assign to a staff member (empty username unassigns) |
+| `/api/admin/bug-reports/{id}/labels` | POST | mod | Attach a label `{label_id}` |
+| `/api/admin/bug-reports/{id}/labels/{labelId}` | DELETE | mod | Detach a label |
+| `/api/admin/bug-reports/{id}/actioned` | POST | mod | Close a player report as actioned and thank the reporter |
+| `/api/admin/bug-report-labels` | GET | mod | List labels |
+| `/api/admin/bug-report-labels` | POST | admin | Create a custom label |
+| `/api/admin/bug-report-labels/{id}` | PUT / DELETE | admin | Update or delete a label (built-ins cannot be deleted) |
+| `/api/admin/bug-report-macros` | GET | mod | List canned responses |
+| `/api/admin/bug-report-macros` | POST | admin | Create a canned response |
+| `/api/admin/bug-report-macros/{id}` | PUT / DELETE | admin | Update or delete a canned response |
+
 ### Raid Finder endpoints
 
 The full lobby lifecycle behind these is described in [Raid Finder](Raid-Finder).

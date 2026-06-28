@@ -16,6 +16,8 @@
 - [Raid Finder](Raid-Finder)
 - [Social Features](Social-Features)
 - [Trust and Awards](Trust-and-Awards)
+- [Bug Reports](Bug-Reports)
+- [Player Reports](Player-Reports)
 - [Store](Store)
 - [Accounts and Roles](Accounts-and-Roles)
 - [Admin Guide](Admin-Guide)

@@ -17,9 +17,19 @@ mysql -u your_db_user -p < schema.sql
 There are two migration files:
 
 - **`schema.sql`** -- the full current schema for fresh installs. Run this once on a blank database; do not also run `migrate.sql` on the same fresh install (the `ALTER TABLE` statements would fail against tables that already have those columns).
-- **`migrate.sql`** -- numbered sections for upgrading an existing install. Each section is labelled (e.g., `-- Migration 25: translator_applications`). After pulling a new version, run only the sections added since your last update, in order.
+- **`migrate.sql`** -- numbered sections for upgrading an existing install. Each section is labelled (e.g., `-- 25. Translator applications`).
 
-The `ALTER TABLE` statements in `migrate.sql` are not idempotent, so keep track of which sections you have applied. The section headers carry dates where available.
+**Recommended: use the migrate tool.** Rather than tracking sections by hand, let `cmd/migrate` apply the right ones for you. It reads `migrate.sql`, records applied sections in a `schema_migrations` table, and runs only what is pending, tolerating sections you already applied manually:
+
+```bash
+go run ./cmd/migrate -from v0.1.3a   # first run: baseline at your installed version, then apply the rest
+go run ./cmd/migrate                 # every upgrade after that
+go run ./cmd/migrate -status         # show applied vs pending
+```
+
+It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, refuses to run on a fresh database (use `schema.sql` for those), and refuses an untracked database until you pass `-from <version>` so it never blasts every section at a partway-upgraded install. Fresh installs created from `schema.sql` already have a fully-recorded `schema_migrations` table.
+
+**Manual fallback.** You can still apply sections by hand: the `ALTER TABLE` statements are not idempotent, so run only the sections added since your last update, in order. The section headers carry dates where available.
 
 ### Migration history
 
@@ -42,6 +52,11 @@ The `ALTER TABLE` statements in `migrate.sql` are not idempotent, so keep track 
 | 36 | 2026-06-25 | `min_grant_rank TINYINT UNSIGNED` column on `awards` |
 | 37 | 2026-06-26 | `sprite_locks` table: per-sprite rank access control (slug PK, min_rank, updated_at) |
 | 38 | 2026-06-26 | `evolved_at DATETIME NULL` column on `user_shinies` |
+| 39 | 2026-06-28 | Bug report system: `bug_reports`, `bug_report_messages`, `bug_report_participants`, `bug_report_labels` (7 seeded built-ins), `bug_report_label_map` |
+| 40 | 2026-06-28 | Bug report triage: `priority`, `assignee_id`, `rating`, `rating_comment`, `rated_at` columns on `bug_reports`; `bug_report_macros` table |
+| 41 | 2026-06-28 | Player reports: `type`, `reported_user_id`, `reason` columns on `bug_reports` (shared ticket tables) |
+
+A `schema_migrations` table (section PK, name, applied_at) tracks which sections have run; the migrate tool maintains it, and `schema.sql` seeds it for fresh installs.
 
 Sections 27--29 should be applied together; they have no inter-dependencies beyond the `users` table. Section 26 may produce a harmless "Duplicate column name" error if you already applied it; the rest will complete cleanly.
 
@@ -146,6 +161,19 @@ See [Translator-Workspace](Translator-Workspace).
 | `user_blocks` | Block relationships: `(user_id, blocked_id)` primary key; blocking is enforced in the social API handlers and removes the follow in both directions |
 | `feedback_options` | Staff-curated list of feedback phrases with `sentiment` (`positive`, `neutral`, `negative`), `sort_order`, and `enabled` flag; seeded with 10 Pokemon-themed phrases in migration 28 |
 | `user_feedback` | One review per author--target pair; UNIQUE on `(author_id, target_id)`; updated via `ON DUPLICATE KEY`; CASCADE on user and option delete |
+
+### Bug and player reports
+
+The bug report system ([Bug Reports](Bug-Reports)) and player reports ([Player Reports](Player-Reports)) share these tables; a `type` column on `bug_reports` distinguishes `bug` from `player`.
+
+| Table | Purpose |
+|---|---|
+| `bug_reports` | One row per report: `type` (`bug`/`player`), `reporter_id`, `reported_user_id` (player reports), `subject`, `reason` (player reports), `status` (`open`/`pending`/`resolved`/`closed`), `priority`, `assignee_id`, CSAT `rating`/`rating_comment`/`rated_at`, and `last_activity_at`. `reporter_email`/`anon_token` are reserved for future anonymous reporting |
+| `bug_report_messages` | Threaded messages: `body`, `visibility` (`public`/`internal` staff-only notes), `is_system` flag; CASCADE on report delete |
+| `bug_report_participants` | Who is on a report: `role` (`reporter`/`collaborator`/`staff`), `last_seen_at` (drives unread), `added_by` |
+| `bug_report_labels` | Labels: `name`, `color`, `builtin` flag; seeded with 7 built-ins (Bug, Crash, UI, Feature Request, Question, Duplicate, Wontfix) |
+| `bug_report_label_map` | Many-to-many report-to-label join |
+| `bug_report_macros` | Staff canned responses: `title`, `body`, `created_by` |
 
 ### Trainer avatar locks
 

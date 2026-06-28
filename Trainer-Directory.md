@@ -8,7 +8,7 @@ Every listed trainer gets a card in the directory grid. Depending on what the tr
 
 - **Trainer name** -- the public profile name (the site username is shown instead when no public profile is set, marked with an asterisk)
 - **Trainer code** -- the friend code, formatted for readability and copyable; codes are only visible to logged in viewers
-- **Avatar** -- a trainer class sprite chosen in Settings, from two collections: classic trainer classes served via Pokemon Showdown's sprite set (Youngster, Lass, Ace Trainer, and friends) and GBA style sprites from the open source Dreamstone Mysteries project
+- **Avatar** -- a trainer class sprite chosen in Settings, from the full Pokemon Showdown trainer library (every generation group, Let's Go, Masters EX, and Pokemon GO) plus GBA style sprites from the open source Dreamstone Mysteries and pokeemerald-expansion projects. The picker has a keyword search that understands type, role, gender, generation, region, and Pokemon GO faction
 - **Pronouns** and **location** (region and country, shown only at the precision the trainer chose)
 - **Favorite Pokemon** sprite, including a shadow styling for shadow forms
 - **Raid rank badge** -- earned through Raid Finder XP
@@ -34,6 +34,8 @@ Privacy is granular: location display precision is your choice, and trainer code
 Every trainer in the directory (and anyone with a public profile) has a dedicated page at `/trainer/{username}`. The page is public and does not require login to view.
 
 The profile page shows a hero layout with the trainer's avatar and favorite Pokemon layered together, their name, pronouns, badges, tags, location, join date, and trainer code (when the viewer is logged in).
+
+Logged-in viewers also get a **Report** action on another trainer's profile to flag bad behavior (spoofing, harassment, and so on); it goes to the moderator queue and the reported user never sees it. See [Player Reports](Player-Reports).
 
 The profile page also shows follower and following counts. Both counts are clickable and link to `/social/{username}`, the Connections page, which lists the trainer's Friends, Followers, and Following in separate tabs.
 
