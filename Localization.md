@@ -49,6 +49,18 @@ Two database backed mechanisms extend the embedded files without a rebuild:
 
 Approved overlays can be exported per locale or synced back to the repository as a pull request; once merged, the next build embeds them and the overlay becomes redundant. See [Translator-Workspace](Translator-Workspace) for that flow.
 
+## Persistence across updates
+
+Translation work survives an ordinary deploy without any extra step:
+
+- **Pending edits** are rows in the `translation_edits` table (`status='pending'`). The deploy script never touches the database, so unreviewed submissions are always still there after an update.
+- **Approved overlays** are sparse files in the server's working `locales/` directory. The deploy script only replaces a fixed set of tracked paths (binary, templates, static assets) and never deletes anything in the install directory, so overlay files are left untouched and `Init` reloads them when the service restarts.
+
+Two edge cases used to risk losing translated strings; both are now hardened:
+
+1. **Renaming or removing an English key.** Overlays and submissions are validated against the embedded `en.json` key set, so a removed or renamed key drops out of the live overlay on the next start. Rather than discard the translated text, `Init` now **archives** it to `locales/backup/<lang>_stale_<timestamp>.json` and rewrites the overlay so the same keys are not archived again on later restarts. The text is therefore recoverable. One caveat remains: a still-pending edit for a removed key can no longer be approved, so treat an English key rename as a breaking change and keep the old key or migrate alongside it.
+2. **Overlays exist only on the server.** The working `locales/` directory is not in version control. The server now **auto-mirrors** approved overlays to the GitHub sync branch: shortly after startup, on a periodic backstop, and (debounced) whenever an edit is approved. This runs only when `GITHUB_TOKEN` and `GITHUB_REPO` are configured; the manual sync button remains available either way. Approved translations therefore reach the repository without anyone remembering to press a button, and survive a server rebuild.
+
 ## Adding a new key
 
 1. Add the key and its English text to `internal/i18n/locales/en.json`. This must come first: submissions and overlays are validated against the embedded English key set.
