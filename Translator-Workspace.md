@@ -28,7 +28,7 @@ The page has two cards:
 
 ## Submitting and withdrawing edits
 
-Type your translation in a row's textarea and hit **Save**. The edit is stored as **pending**: it does not change the public site, but it does appear in your preview iframe. You can submit as many pending suggestions for a key as you like -- each one is queued for review independently and shown in the row with its own **Withdraw** button. Edits are capped at 2000 characters and cannot be empty.
+Type your translation in a row's textarea and hit **Save**. The edit is stored as **pending**: it does not change the public site, but it does appear in your preview iframe. You can submit as many pending suggestions for a key as you like, each one is queued for review independently and shown in the row with its own **Withdraw** button. Edits are capped at 2000 characters and cannot be empty.
 
 If a reviewer rejects an edit, the row shows a rejected badge with the reason. Submitting a new suggestion clears the rejection badge and adds the new edit to the pending queue.
 
@@ -40,8 +40,8 @@ Enter a two letter lowercase code and click **Add**. The locale registers immedi
 
 Admins see the pending queue in the admin panel: each entry shows the translator, language, key, the English source, the previous text, and the proposed text. Two actions:
 
-- **Approve** -- the edit is applied immediately as a live overlay: the current overlay file is backed up, the new file is written atomically, and the in-memory store is hot reloaded. Only after the apply succeeds is the row marked approved, so a failed write never strands a half applied translation.
-- **Reject** -- requires a reason (up to 255 characters), which the translator sees in their workspace.
+- **Approve**: the edit is applied immediately as a live overlay: the current overlay file is backed up, the new file is written atomically, and the in-memory store is hot reloaded. Only after the apply succeeds is the row marked approved, so a failed write never strands a half applied translation.
+- **Reject**: requires a reason (up to 255 characters), which the translator sees in their workspace.
 
 Admins can also download any locale's merged file (embedded strings plus approved overrides) as `xx.json`.
 
@@ -54,8 +54,8 @@ Overlays live on the server's disk, so without action they would be lost when a 
 
 Only one sync runs at a time; a concurrent request gets a 409. Configuration is two environment variables (see [Configuration](Configuration)):
 
-- `GITHUB_TOKEN` -- a fine grained personal access token with **Contents** and **Pull requests** read/write scopes on the one repository
-- `GITHUB_REPO` -- the target in `owner/repo` form
+- `GITHUB_TOKEN`: a fine grained personal access token with **Contents** and **Pull requests** read/write scopes on the one repository
+- `GITHUB_REPO`, the target in `owner/repo` form
 
 ## End to end flow of a contribution
 

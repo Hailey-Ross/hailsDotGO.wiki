@@ -2,7 +2,7 @@
 
 hailsDotGO has a lightweight social layer built around the raid community. This page covers the five areas: Friends, Connections, Notifications, Blocked Users, and Community Feedback.
 
-All social features require an account. Visit a trainer's dedicated profile page (`/trainer/{username}`) to interact with them -- cards in the Trainer Directory link directly to these pages.
+All social features require an account. Visit a trainer's dedicated profile page (`/trainer/{username}`) to interact with them, cards in the Trainer Directory link directly to these pages.
 
 ---
 
@@ -56,7 +56,7 @@ Toasts dismiss themselves after 7 seconds or when you close them manually. Each 
 
 ### Notifications page
 
-The bell emoji 🔔 in the nav sidebar links to `/notifications`. This page shows all currently active raids from trainers you follow -- only raids still in the `open`, `full`, or `raiding` state.
+The bell emoji 🔔 in the nav sidebar links to `/notifications`. This page shows all currently active raids from trainers you follow, only raids still in the `open`, `full`, or `raiding` state.
 
 - Click **×** on a card to dismiss it from the page.
 - Click **Clear all** to dismiss everything at once.
@@ -69,7 +69,7 @@ The 🔔 icon shows a badge with the count of notifications you have not seen ye
 
 ### Notification sound
 
-A short ding plays when a new toast appears. Volume is controlled in **Settings > Notifications** with a 0--100% slider. The slider is visual-only; the audio gain is capped at 50% of the Web Audio API maximum to prevent accidentally loud alerts. Default volume is 30%. Set the slider to 0 to mute the sound entirely.
+A short ding plays when a new toast appears. Volume is controlled in **Settings > Notifications** with a 0-100% slider. The slider is visual-only; the audio gain is capped at 50% of the Web Audio API maximum to prevent accidentally loud alerts. Default volume is 30%. Set the slider to 0 to mute the sound entirely.
 
 Volume is saved to `localStorage` (`notif_sound_volume`) and is per browser.
 
@@ -89,7 +89,7 @@ Effects of blocking:
 - The blocked user cannot add you as a friend.
 - On each other's profile pages, the social action buttons are hidden (you see Unblock; they see no social options at all).
 
-Blocking is not visible to the blocked user -- their profile just has no social buttons when they view yours.
+Blocking is not visible to the blocked user, their profile just has no social buttons when they view yours.
 
 ---
 
@@ -104,7 +104,7 @@ While viewing another trainer's profile:
 1. In the feedback section, pick an option from the dropdown (grouped by sentiment: Positive, Neutral, Negative).
 2. Click **Submit**.
 
-You can update your feedback at any time by re-submitting a different option. Only one entry per author--target pair is stored; re-submitting replaces the previous one.
+You can update your feedback at any time by re-submitting a different option. Only one entry per author/target pair is stored; re-submitting replaces the previous one.
 
 To remove your own feedback entirely, click **Remove my feedback** below the form.
 

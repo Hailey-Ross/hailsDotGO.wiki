@@ -56,7 +56,7 @@ The app runs without `CSRF_KEY`, but it then generates a random key on every sta
 mysql -u your_db_user -p < schema.sql
 ```
 
-Important: `schema.sql` is the **complete current schema** for a fresh install -- it already reflects every migration, so no extra steps are needed. On an **existing install upgrading from an older version**, run the numbered sections in `migrate.sql` that you have not yet applied (each section is clearly labelled). See [Database-Guide](Database-Guide) for the table-by-table breakdown and migration instructions.
+Important: `schema.sql` is the **complete current schema** for a fresh install, it already reflects every migration, so no extra steps are needed. On an **existing install upgrading from an older version**, run the numbered sections in `migrate.sql` that you have not yet applied (each section is clearly labelled). See [Database-Guide](Database-Guide) for the table-by-table breakdown and migration instructions.
 
 The schema seeds the `page_*_enabled` settings to `1`, so all pages are live out of the box. Registration is seeded closed (`registration_open = '0'`).
 

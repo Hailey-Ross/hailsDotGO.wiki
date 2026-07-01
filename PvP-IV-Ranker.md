@@ -6,9 +6,9 @@ The PvP IV Ranker at `/pvp` finds the best IV spreads for a Pokemon in each GO B
 
 Three league tabs sit at the top:
 
-- **Great League** -- 1500 CP cap
-- **Ultra League** -- 2500 CP cap
-- **Master League** -- no cap
+- **Great League**: 1500 CP cap
+- **Ultra League**: 2500 CP cap
+- **Master League**: no cap
 
 Type a Pokemon name (for example "Azumarill") and press **Show IV Rankings** or hit Enter. The result shows the Pokemon's sprite, genus, Pokedex flavor text, and a Legendary or Mythical badge where it applies, followed by a ranked table.
 

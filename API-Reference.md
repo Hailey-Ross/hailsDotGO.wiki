@@ -26,7 +26,7 @@ Where the data comes from and how often it refreshes is documented in [Data Sour
 
 ## Authenticated endpoints (session cookie)
 
-These are the endpoints the site frontend uses. Authentication is the `hgo_session` cookie; there are no API keys. Mutating requests from a browser must also send the CSRF token in the `X-CSRF-Token` header (the token is rendered into every page; gorilla/csrf pairs it with the `_gorilla_csrf` cookie). The PayPal webhook is the only CSRF-exempt route.
+These are the endpoints the site frontend uses. Authentication is the `hgo_session` cookie; there are no API keys. Mutating requests from a browser must also send the CSRF token in the `X-CSRF-Token` header (the token is rendered into every page; gorilla/csrf pairs it with the `_pogo_csrf` cookie). The PayPal webhook is the only CSRF-exempt route.
 
 | Endpoint | Method | Purpose |
 |---|---|---|
@@ -165,7 +165,7 @@ The private tier mirrors the public data endpoints **without** the public rate l
 
 ## Mobile API (`/api/mobile/v1`)
 
-The mobile companion app uses a versioned prefix so the routes remain stable as the main web API evolves. All `/api/mobile/v1/*` routes are CSRF-exempt (mobile clients cannot set `_gorilla_csrf` cookies). Authentication uses Bearer tokens:
+The mobile companion app uses a versioned prefix so the routes remain stable as the main web API evolves. All `/api/mobile/v1/*` routes are CSRF-exempt (mobile clients cannot set `_pogo_csrf` cookies). Authentication uses Bearer tokens:
 
 ```
 Authorization: Bearer <session_token>
@@ -193,7 +193,7 @@ Push notifications are sent by the server for raid events (match found, host kic
 
 ### Game data aliases
 
-Stable versioned mirrors of the public data endpoints -- same responses, same cache headers, no rate limits for authenticated clients.
+Stable versioned mirrors of the public data endpoints, same responses, same cache headers, no rate limits for authenticated clients.
 
 | Endpoint | Method | Purpose |
 |---|---|---|

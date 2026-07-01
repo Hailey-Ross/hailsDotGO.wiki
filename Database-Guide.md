@@ -10,14 +10,14 @@ All persistent state lives in a single MySQL 8+ database using the utf8mb4 chara
 mysql -u your_db_user -p < schema.sql
 ```
 
-`schema.sql` is the **complete current schema** -- it already reflects every migration, so nothing else is needed for a fresh install. Point the app at it with `DB_HOST=localhost:3306`, `DB_NAME=hailsdotgo`, and your credentials (see [Configuration](Configuration)).
+`schema.sql` is the **complete current schema**, it already reflects every migration, so nothing else is needed for a fresh install. Point the app at it with `DB_HOST=localhost:3306`, `DB_NAME=hailsdotgo`, and your credentials (see [Configuration](Configuration)).
 
 ## How migrations work
 
 There are two migration files:
 
-- **`schema.sql`** -- the full current schema for fresh installs. Run this once on a blank database; do not also run `migrate.sql` on the same fresh install (the `ALTER TABLE` statements would fail against tables that already have those columns).
-- **`migrate.sql`** -- numbered sections for upgrading an existing install. Each section is labelled (e.g., `-- 25. Translator applications`).
+- **`schema.sql`**: the full current schema for fresh installs. Run this once on a blank database; do not also run `migrate.sql` on the same fresh install (the `ALTER TABLE` statements would fail against tables that already have those columns).
+- **`migrate.sql`**: numbered sections for upgrading an existing install. Each section is labelled (e.g., `-- 25. Translator applications`).
 
 **Recommended: use the migrate tool.** Rather than tracking sections by hand, let `cmd/migrate` apply the right ones for you. It reads `migrate.sql`, records applied sections in a `schema_migrations` table, and runs only what is pending, tolerating sections you already applied manually:
 
@@ -35,7 +35,7 @@ It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, r
 
 | Section | Date | Description |
 |---|---|---|
-| 1--22 | (pre-2026) | Accounts, sessions, invites, shinies, site settings, store, tags, Raid Finder v2, trust events, awards |
+| 1-22 | (pre-2026) | Accounts, sessions, invites, shinies, site settings, store, tags, Raid Finder v2, trust events, awards |
 | 23 | 2026 | `locales` table for translator-created languages |
 | 24 | 2026-06-11 | `host_unfulfilled` event type added to `trust_events.event_type` enum |
 | 25 | 2026-06-11 | `translator_applications` table |
@@ -58,7 +58,7 @@ It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, r
 
 A `schema_migrations` table (section PK, name, applied_at) tracks which sections have run; the migrate tool maintains it, and `schema.sql` seeds it for fresh installs.
 
-Sections 27--29 should be applied together; they have no inter-dependencies beyond the `users` table. Section 26 may produce a harmless "Duplicate column name" error if you already applied it; the rest will complete cleanly.
+Sections 27-29 should be applied together; they have no inter-dependencies beyond the `users` table. Section 26 may produce a harmless "Duplicate column name" error if you already applied it; the rest will complete cleanly.
 
 ### `migrate_tags.sql`
 

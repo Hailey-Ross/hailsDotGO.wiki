@@ -83,10 +83,10 @@ Logged-in users can follow other trainers and manage blocked accounts. Follows a
 
 ### Following and Friends
 
-Follow is one-directional -- following someone means you see their raid notifications, but they do not automatically follow back. When two users both follow each other they become **Friends** (mutual follows).
+Follow is one-directional, following someone means you see their raid notifications, but they do not automatically follow back. When two users both follow each other they become **Friends** (mutual follows).
 
 - **Follow / Unfollow** buttons appear on `/trainer/{username}`
-- View your social connections at `/social/{username}` -- three tabs: Friends (mutual), Followers, Following
+- View your social connections at `/social/{username}`, three tabs: Friends (mutual), Followers, Following
 - The old `/friends` URL redirects to your own Connections page
 - Your own trainer profile shows a Following preview (5 most recent) linking to the full Connections page
 

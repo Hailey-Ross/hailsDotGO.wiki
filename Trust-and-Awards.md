@@ -50,14 +50,14 @@ The displayed score ("effective trust") is the cached score plus a **+5 read-tim
 
 ### What users see
 
-Your trust tier (Trusted, Neutral, or Caution) appears beside your name throughout the site: on your Trainer Directory card, in raid lobby member lists, and in the profile modal. Your raw numeric score is not publicly displayed -- only the tier label is shown. Staff can view the full event log from the admin panel.
+Your trust tier (Trusted, Neutral, or Caution) appears beside your name throughout the site: on your Trainer Directory card, in raid lobby member lists, and in the profile modal. Your raw numeric score is not publicly displayed, only the tier label is shown. Staff can view the full event log from the admin panel.
 
 ### How to build trust
 
 The quickest honest paths:
 
 - Complete raids as a member (each successful raid gives the host a `raid_success` +1; you are boosted indirectly through a healthier community).
-- Show up on time when you are matched -- confirm promptly and do not let the 2-minute window expire. The first two confirm timeouts in any 24 hours are free; repeated timeouts cost trust.
+- Show up on time when you are matched, confirm promptly and do not let the 2-minute window expire. The first two confirm timeouts in any 24 hours are free; repeated timeouts cost trust.
 - As a host: run lobbies you intend to finish. Up to 6 unfulfilled lobbies per 4 hours are free; churning past that incurs a small penalty per lobby.
 - Earn commends from the hosts of raids you join (each commend gives the host +3 trust, building a healthy reputation for them; your own commends and dislikes to others affect your reliability score).
 
@@ -90,7 +90,7 @@ Each award has a configurable **minimum rank required to grant** it, set by an a
 Additional rules:
 
 - **Admins and Super Admins always bypass** the rank requirement and can grant any award to anyone.
-- Community grants at the "Anyone" level are still gated by the global `awards_community_grants_enabled` site setting -- if that setting is off, only staff can grant regardless of individual award settings.
+- Community grants at the "Anyone" level are still gated by the global `awards_community_grants_enabled` site setting, if that setting is off, only staff can grant regardless of individual award settings.
 - You cannot grant an award to yourself.
 
 ### Granting rules
@@ -103,7 +103,7 @@ Additional rules:
 
 Staff and eligible community members grant awards from the **Awards tab** in the admin panel (`/admin`). The tab shows the active catalog and a grant form: type the recipient's username (autocomplete is available), select the award from the catalog dropdown, add an optional note (up to 160 characters), and submit. The award list in the grant modal is automatically filtered to only show awards the current user is eligible to grant based on their rank. Recent grants are listed below for reference. Moderators can revoke any grant from the same tab. Inactive awards do not appear in the catalog picker.
 
-Admins can change the minimum grant rank on any award directly from an **inline dropdown** in the Awards panel -- no separate edit modal is needed.
+Admins can change the minimum grant rank on any award directly from an **inline dropdown** in the Awards panel, no separate edit modal is needed.
 
 ### Where awards show
 

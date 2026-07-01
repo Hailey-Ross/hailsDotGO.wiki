@@ -77,7 +77,7 @@ The supporter store is disabled by default. To run it you need a PayPal REST app
 
 ## Push notification variables (optional)
 
-The mobile companion app can send push notifications for raid events (match found, lobby cancelled, 30-second confirm warning). Android uses Firebase Cloud Messaging (FCM); iOS uses Apple Push Notification Service (APNs). Both are **silently disabled** when their credentials are absent -- no errors are logged and no other features are affected.
+The mobile companion app can send push notifications for raid events (match found, lobby cancelled, 30-second confirm warning). Android uses Firebase Cloud Messaging (FCM); iOS uses Apple Push Notification Service (APNs). Both are **silently disabled** when their credentials are absent, no errors are logged and no other features are affected.
 
 **FCM (Android):**
 

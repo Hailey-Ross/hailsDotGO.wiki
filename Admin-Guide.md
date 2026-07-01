@@ -77,14 +77,14 @@ Moderation tools for [Raid Finder](Raid-Finder) and the [Trust and Awards](Trust
 
 ### Grant rank permissions
 
-Each award has a configurable minimum rank required to grant it. The inline dropdown to change the setting is directly in the Awards panel row -- no separate edit modal needed. Options are:
+Each award has a configurable minimum rank required to grant it. The inline dropdown to change the setting is directly in the Awards panel row, no separate edit modal needed. Options are:
 
-- **Anyone** (default) -- any logged-in user can grant (if community grants are enabled)
-- **Trusted+** -- effective trust tier must be Trusted or above
-- **Content Creator+** -- must hold the Content Creator special rank
-- **Translator+** -- must have the translator flag
-- **Tester+** -- must have the Tester role or above
-- **Moderator only** -- Moderators and above only
+- **Anyone** (default): any logged-in user can grant (if community grants are enabled)
+- **Trusted+**: effective trust tier must be Trusted or above
+- **Content Creator+**: must hold the Content Creator special rank
+- **Translator+**: must have the translator flag
+- **Tester+**: must have the Tester role or above
+- **Moderator only**: Moderators and above only
 
 Admins and Super Admins can always grant any award regardless of the rank setting. The grant award modal shown to users automatically filters to only awards they are eligible to grant.
 
@@ -132,7 +132,9 @@ Reviews edits submitted from the [Translator Workspace](Translator-Workspace):
 
 The tab is visible to moderators and above, but the live stats dashboard requires **Admin+** to load (it fetches `GET /api/admin/stats`): process uptime, goroutine count, heap usage, GC runs, database pool stats (open, in use, idle, waits, wait time), a live DB ping latency, and app counts (total users, active raids, tracked shinies, active sessions).
 
-This tab also contains the **Force data refresh** button, which is visible to all staff but only executes for the superadmin (calls `POST /admin/refresh-data`). It triggers an immediate re-fetch of all game data from upstream sources -- the same effect as `POST /api/refresh` (see [Data Sources](Data-Sources)).
+This tab also contains the **Force data refresh** button, which is visible to all staff but only executes for the superadmin (calls `POST /admin/refresh-data`). It triggers an immediate re-fetch of all game data from upstream sources, the same effect as `POST /api/refresh` (see [Data Sources](Data-Sources)).
+
+Next to it is the superadmin-only **Check/Run Scrapers** button (`POST /admin/check-scrapers`). Where Force data refresh only reloads the PoGoAPI game data and localized Pokémon names in the background, Check/Run Scrapers fetches **every** scraped source synchronously (raids, max battles, events, and all PoGoAPI/PokeAPI data) and renders an inline per-source report: an OK/ERROR badge, item count, payload size, fetch time, and whether each source was already **in sync** or was **updated**. Any source whose data changed is applied immediately. Use it to confirm the scrapers are reachable, parse without errors, and that what the site serves matches the current upstream data. An empty result for a source (for example max battles when no Dynamax event is live) is reported as OK, not an error.
 
 ## Trainer Avatars tab (Admin+)
 
@@ -145,14 +147,14 @@ Each row shows the sprite thumbnail, character label, and group badge.
 
 | Option | min_rank | Who can use this avatar |
 |---|---|---|
-| Unlocked -- all users | 0 | Everyone |
+| Unlocked, all users | 0 | Everyone |
 | Trusted+ | 1 | Trusted tier or above |
 | Content Creator+ | 2 | Content Creator special rank or above |
 | Tester+ | 4 | Tester role or above |
 | Moderator+ | 5 | Moderator role or above |
 | Admin only | 100 | Admin and superadmin only |
 
-Hit **Save** on any row to apply. The change takes effect immediately -- the /settings avatar picker filters its list by the requesting user's effective rank, so ineligible users will not see locked sprites.
+Hit **Save** on any row to apply. The change takes effect immediately, the /settings avatar picker filters its list by the requesting user's effective rank, so ineligible users will not see locked sprites.
 
 ## Bug Reports tab (Mod+)
 

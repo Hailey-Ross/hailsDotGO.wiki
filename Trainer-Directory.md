@@ -6,18 +6,18 @@ The Trainers page at `/trainers` is an opt-in public listing of the community's 
 
 Every listed trainer gets a card in the directory grid. Depending on what the trainer has filled in and made public, a card can include:
 
-- **Trainer name** -- the public profile name (the site username is shown instead when no public profile is set, marked with an asterisk)
-- **Trainer code** -- the friend code, formatted for readability and copyable; codes are only visible to logged in viewers
-- **Avatar** -- a trainer class sprite chosen in Settings, from the full Pokemon Showdown trainer library (every generation group, Let's Go, Masters EX, and Pokemon GO) plus GBA style sprites from the open source Dreamstone Mysteries and pokeemerald-expansion projects. The picker has a keyword search that understands type, role, gender, generation, region, and Pokemon GO faction
+- **Trainer name**: the public profile name (the site username is shown instead when no public profile is set, marked with an asterisk)
+- **Trainer code**: the friend code, formatted for readability and copyable; codes are only visible to logged in viewers
+- **Avatar**: a trainer class sprite chosen in Settings, from the full Pokemon Showdown trainer library (every generation group, Let's Go, Masters EX, and Pokemon GO) plus GBA style sprites from the open source Dreamstone Mysteries and pokeemerald-expansion projects. The picker has a keyword search that understands type, role, gender, generation, region, and Pokemon GO faction
 - **Pronouns** and **location** (region and country, shown only at the precision the trainer chose)
 - **Favorite Pokemon** sprite, including a shadow styling for shadow forms
-- **Raid rank badge** -- earned through Raid Finder XP
-- **Staff badges** -- a crown for the Owner, a gem for Admins, a medal for Moderators, and a test tube for Testers, plus special ranks: a check mark for Trusted users and a clapperboard for Content Creators (see [Trust-and-Awards](Trust-and-Awards))
-- **Tags** -- colored labels assigned by staff
-- **Awards** -- badges awarded by staff for achievements or contributions (see [Trust-and-Awards](Trust-and-Awards))
-- **Supporter indicators** -- a DONATOR badge and a rainbow name for supporters
-- **Online dot** -- shown when the trainer has been active in the last five minutes; online trainers sort first
-- **Shiny count** -- the number of shinies in the trainer's collection is shown on the card when their profile is public and they have not hidden their collection; clicking it opens their shiny collection (see Privacy below)
+- **Raid rank badge**: earned through Raid Finder XP
+- **Staff badges**: a crown for the Owner, a gem for Admins, a medal for Moderators, and a test tube for Testers, plus special ranks: a check mark for Trusted users and a clapperboard for Content Creators (see [Trust-and-Awards](Trust-and-Awards))
+- **Tags**: colored labels assigned by staff
+- **Awards**: badges awarded by staff for achievements or contributions (see [Trust-and-Awards](Trust-and-Awards))
+- **Supporter indicators**: a DONATOR badge and a rainbow name for supporters
+- **Online dot**: shown when the trainer has been active in the last five minutes; online trainers sort first
+- **Shiny count**: the number of shinies in the trainer's collection is shown on the card when their profile is public and they have not hidden their collection; clicking it opens their shiny collection (see Privacy below)
 
 A search box filters the grid live. Clicking a card opens the trainer's dedicated profile page at `/trainer/{username}` (see Trainer Profile Pages below).
 
@@ -27,7 +27,7 @@ A search box filters the grid live. Clicking a card opens the trainer's dedicate
 2. Open **Settings** and set your trainer name and trainer code; pick an avatar, pronouns, location, and favorite Pokemon if you like.
 3. Make your profile public. Until you do, only your username appears, marked with an asterisk, and no profile details are shown.
 
-Privacy is granular: location display precision is your choice, and trainer codes are hidden from logged out visitors. Some fields are always visible on trainer cards and profiles regardless of the privacy toggle: rank badge, donator badge, staff badges, user tags, awards, avatar, and favourite Pokemon sprite. The **Show my full profile** toggle controls a narrower set of fields -- when the profile is private, trainer name, pronouns, location, trainer code, and shiny collection are all hidden. A separate **Hide shiny collection** toggle (also in Settings) prevents your caught shinies from appearing on your trainer card without affecting the rest of your public profile. Staff can hide an account from the directory entirely (a moderation control, see [Admin-Guide](Admin-Guide)); disabled accounts never appear.
+Privacy is granular: location display precision is your choice, and trainer codes are hidden from logged out visitors. Some fields are always visible on trainer cards and profiles regardless of the privacy toggle: rank badge, donator badge, staff badges, user tags, awards, avatar, and favourite Pokemon sprite. The **Show my full profile** toggle controls a narrower set of fields, when the profile is private, trainer name, pronouns, location, trainer code, and shiny collection are all hidden. A separate **Hide shiny collection** toggle (also in Settings) prevents your caught shinies from appearing on your trainer card without affecting the rest of your public profile. Staff can hide an account from the directory entirely (a moderation control, see [Admin-Guide](Admin-Guide)); disabled accounts never appear.
 
 ## Trainer Profile Pages
 
@@ -41,8 +41,8 @@ The profile page also shows follower and following counts. Both counts are click
 
 When logged in, the page also shows **social action buttons** below the profile card (see [Social Features](Social-Features)):
 
-- **Follow** / **Unfollow** -- follow or unfollow this trainer
-- **Block** / **Unblock** -- block or unblock this trainer
+- **Follow** / **Unfollow**: follow or unfollow this trainer
+- **Block** / **Unblock**: block or unblock this trainer
 
 When viewing your **own** profile, the action buttons are hidden and replaced by a **Connections preview** section with a link to your full Connections page at `/social/{username}`.
 

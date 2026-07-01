@@ -9,7 +9,7 @@ The IV Calculator at `/iv` finds every possible individual value (IV) spread for
 3. Select the **Stardust Cost** shown on the Power Up button.
 4. Set your **Trainer Level**. This caps the maximum level the Pokémon can be at (wild catches are capped at trainer level + 2). For logged-in users this is pre-filled from your profile.
 5. Set the **Pokémon Status** if your Pokémon is not Normal: Shadow, Purified, or Lucky. The stardust cost shown in GO reflects the discounted rate; the calculator normalises it back to the standard bracket automatically (Lucky x0.5, Purified x10/9, Shadow x6).
-6. Optionally pick the **Top Stat** shown in the appraisal screen (Attack / Defense / Stamina) and the **Appraisal Rating** (0--3 stars). Both narrow the candidate pool; leaving either on "Unknown / Skip" keeps all possibilities.
+6. Optionally pick the **Top Stat** shown in the appraisal screen (Attack / Defense / Stamina) and the **Appraisal Rating** (0-3 stars). Both narrow the candidate pool; leaving either on "Unknown / Skip" keeps all possibilities.
 7. Hit **Find IVs**.
 
 The results table lists every matching spread sorted by IV percentage (descending), then level (ascending). If only one spread matches the row is highlighted and labelled "Definitive". Each row shows ATK / DEF / STA / Level / IV% / CP / HP.
@@ -46,7 +46,7 @@ Each account can store up to **3000** Pokémon. Attempting to save a 3001st retu
 
 The page is `ts/iv.ts`; the calculation logic lives entirely on the server in `internal/handlers/iv.go`.
 
-**How candidates are found.** `enumerateIVs` walks all 4096 IV combinations (ATK 0--15, DEF 0--15, STA 0--15) and every half-level from the dust bracket's minimum to `min(dust_bracket_max, trainer_level + 2)`. For each combination it computes:
+**How candidates are found.** `enumerateIVs` walks all 4096 IV combinations (ATK 0-15, DEF 0-15, STA 0-15) and every half-level from the dust bracket's minimum to `min(dust_bracket_max, trainer_level + 2)`. For each combination it computes:
 
 ```
 CP = max(10, floor((baseAtk + atkIV) * sqrt(baseDef + defIV) * sqrt(baseSta + staIV) * cpm^2 / 10))
@@ -55,7 +55,7 @@ HP = max(10, floor((baseSta + staIV) * cpm))
 
 A combination is kept when both CP and HP match the input exactly AND the IV sum falls in the appraisal star range AND the top-stat constraint holds. Results are sorted by IV% descending then level ascending.
 
-**Dust brackets.** Each bracket maps to a level range; a Pokémon's stardust upgrade cost tells you which range it falls in. 10 000 dust covers two adjacent ranges; the enumerator tests both. Levels go up in 0.5 steps from 1.0 to 51.0. Purified Pokémon have a dedicated 5 400 dust bracket covering levels 31--32. The maximum CP accepted is 50 000 (to accommodate Mega Pokémon).
+**Dust brackets.** Each bracket maps to a level range; a Pokémon's stardust upgrade cost tells you which range it falls in. 10 000 dust covers two adjacent ranges; the enumerator tests both. Levels go up in 0.5 steps from 1.0 to 51.0. Purified Pokémon have a dedicated 5 400 dust bracket covering levels 31-32. The maximum CP accepted is 50 000 (to accommodate Mega Pokémon).
 
 **Base stats and CP multipliers.** Pulled from the PoGoAPI game data blob that is refreshed in the background (see [Data Sources](Data-Sources)). The same data powers the [DPS Calculator](DPS-Calculator) and the counter rankings on [Raids and Counters](Raids-and-Counters).
 

@@ -6,11 +6,11 @@ hailsDotGO is fully translatable. UI strings live in flat JSON locale files comp
 
 The embedded locales live in `internal/i18n/locales/` and are compiled in via `go:embed`:
 
-- `en.json` -- English, the source of truth
-- `de.json` -- German
-- `es.json` -- Spanish
-- `fr.json` -- French
-- `ja.json` -- Japanese
+- `en.json`, English, the source of truth
+- `de.json`, German
+- `es.json`, Spanish
+- `fr.json`, French
+- `ja.json`, Japanese
 
 Keys are **flat dot notation strings**, namespaced by feature: `nav.raids`, `raids.title`, `events.starts_in`, `admin.tab.settings`, `translate.filter.pending`. There is no nesting; every file is a single JSON object of string to string.
 
@@ -20,11 +20,11 @@ Keys are **flat dot notation strings**, namespaced by feature: `nav.raids`, `rai
 
 `TFunc(lang)` returns a per request translation function. For each key it checks, in order:
 
-1. **Pending edit overrides** -- only in translator preview mode, overlaying the translator's own unreviewed edits
-2. **Disk overlay** -- approved community edits for the locale (see below)
-3. **Embedded locale** -- the compiled in `xx.json`
-4. **Embedded English** -- the compiled in `en.json`
-5. **The key itself** -- a last resort that makes a missing key visible as `some.key` in the UI
+1. **Pending edit overrides**: only in translator preview mode, overlaying the translator's own unreviewed edits
+2. **Disk overlay**: approved community edits for the locale (see below)
+3. **Embedded locale**: the compiled in `xx.json`
+4. **Embedded English**: the compiled in `en.json`
+5. **The key itself**: a last resort that makes a missing key visible as `some.key` in the UI
 
 So a missing translation shows English, and a key missing even from `en.json` shows the raw key name.
 

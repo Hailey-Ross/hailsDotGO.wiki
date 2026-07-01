@@ -6,8 +6,8 @@ The Events page at `/events` tracks every current and upcoming Pokemon GO event:
 
 Events are split into two sections:
 
-- **Current** -- events running right now, sorted by which ends soonest (events with no end time sort last)
-- **Upcoming** -- future events, sorted by which starts soonest
+- **Current**: events running right now, sorted by which ends soonest (events with no end time sort last)
+- **Upcoming**: future events, sorted by which starts soonest
 
 Each card shows the event artwork, a category badge (its heading or event type), the name, the start and end times, and a **countdown chip**: "starts in 2d 5h" for upcoming events or "ends in 3h 41m" for current ones. Countdowns refresh every minute, and past events are filtered out entirely.
 
