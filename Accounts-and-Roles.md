@@ -86,7 +86,7 @@ Wherever usernames appear (directory cards, raid lobbies), the site shows:
 - **Trust tier**: Trusted, Neutral, or Caution, from the trust engine (see [Trust and Awards](Trust-and-Awards)).
 - **Raid rank**: the XP ladder title (Youngster through League Master). Staff get fixed titles instead: PKMN Scientist (tester), PKMN Researcher (moderator), PKMN PROF (admin and superadmin). See [Raid Finder](Raid-Finder).
 - **Tags**: colored label pills assigned by staff or earned through the [Store](Store) custom tag flow.
-- **Awards**: community recognitions visible from the profile modal (see [Trust and Awards](Trust-and-Awards)).
+- **Awards**: community recognitions visible on trainer profile pages (see [Trust and Awards](Trust-and-Awards)).
 
 ## Social relationships
 

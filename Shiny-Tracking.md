@@ -37,7 +37,7 @@ The 9 most recent shiny catches appear on a trainer's public profile page, below
 
 To opt out, open **Settings** and enable **Hide shiny collection** under Privacy. When enabled, the shiny section does not appear on your public profile and the public collection endpoint returns an empty result.
 
-The full collection is still accessible separately. When another trainer's profile is public and they have not hidden their collection, a **My Collection** link appears at the bottom of their profile modal in the Trainer Directory. Clicking it expands the modal inline to show their complete shiny collection. Clicking the link again collapses the section.
+The full collection is still accessible separately. When another trainer's profile is public and they have not hidden their collection, their complete shiny collection is shown on their trainer profile page, reached by clicking their card in the Trainer Directory.
 
 ## Under the hood
 

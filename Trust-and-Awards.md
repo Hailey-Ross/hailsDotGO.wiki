@@ -50,7 +50,7 @@ The displayed score ("effective trust") is the cached score plus a **+5 read-tim
 
 ### What users see
 
-Your trust tier (Trusted, Neutral, or Caution) appears beside your name throughout the site: on your Trainer Directory card, in raid lobby member lists, and in the profile modal. Your raw numeric score is not publicly displayed, only the tier label is shown. Staff can view the full event log from the admin panel.
+Your trust tier (Trusted, Neutral, or Caution) appears beside your name throughout the site: on your Trainer Directory card, in raid lobby member lists, and on your trainer profile page. Your raw numeric score is not publicly displayed, only the tier label is shown. Staff can view the full event log from the admin panel.
 
 ### How to build trust
 
@@ -107,4 +107,4 @@ Admins can change the minimum grant rank on any award directly from an **inline 
 
 ### Where awards show
 
-Awards appear in the profile modal opened from the [Trainer Directory](Trainer-Directory) and raid lobby member lists, listed with their icon, the granter, and the note. The catalog and any user's grants are also publicly readable via the API (see [API Reference](API-Reference)).
+Awards appear on trainer profile pages, reached from [Trainer Directory](Trainer-Directory) cards, listed with their icon, the granter, and the note. The catalog and any user's grants are also publicly readable via the API (see [API Reference](API-Reference)).

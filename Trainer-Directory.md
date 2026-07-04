@@ -50,9 +50,9 @@ The bottom of every profile page shows the **Community Feedback** section: a for
 
 ## Under the hood
 
-The page is the `templates/trainers.html` template, rendered server side by `TrainersPage` in `internal/handlers/trainers.go`. The handler queries all users with `directory_hidden = 0 AND disabled = 0`, resolves each avatar slug to its sprite URL through the trainer class catalog, computes the raid rank from raid XP, and derives online status from `last_seen_at` within the last five minutes. Cards are emitted as HTML with `data-` attributes carrying the profile fields; a small inline script drives the search filter and the profile modal from those attributes, so no extra API call is needed to open a card.
+The page is the `templates/trainers.html` template, rendered server side by `TrainersPage` in `internal/handlers/trainers.go`. The handler queries all users with `directory_hidden = 0 AND disabled = 0`, resolves each avatar slug to its sprite URL through the trainer class catalog, computes the raid rank from raid XP, and derives online status from `last_seen_at` within the last five minutes. Cards are emitted as HTML; a small inline script drives the search filter, and clicking a card navigates to that trainer's full profile page at `/trainer/{username}` (the former in-page profile popup was removed in v0.1.5b).
 
-The shiny collection is loaded lazily: clicking the shiny count on a directory card triggers a `GET /api/shinies/of/{username}` fetch. The endpoint returns an empty array for private profiles or when `shinies_hidden = 1`; it includes pre-resolved shiny sprite URLs so the display does not need a separate data lookup.
+The shiny collection is loaded lazily by the profile page via `GET /api/shinies/of/{username}`. The endpoint returns an empty array for private profiles or when `shinies_hidden = 1`; it includes pre-resolved shiny sprite URLs so the display does not need a separate data lookup.
 
 Trainer profile pages are rendered server-side by `TrainerProfilePage` in `internal/handlers/trainers.go` as the `templates/trainer.html` template. Social state (friend/block relationships) is fetched client-side via `GET /api/social/{username}` after page load so the profile renders immediately for all visitors regardless of login state.
 
