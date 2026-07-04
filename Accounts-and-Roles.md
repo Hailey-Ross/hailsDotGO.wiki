@@ -1,6 +1,6 @@
 # Accounts and Roles
 
-hailsDotGO accounts unlock the community features: shiny tracking, the trainer directory, the raid finder, and the store. Registration is invite-driven by default, sessions last 30 days, and a small role ladder (user, tester, moderator, admin, superadmin) plus a few independent flags control what each account can do. This page covers registration, login, profile settings, the role system, and the weather boost perk.
+hailsDotGO accounts unlock the community features: shiny tracking, the trainer directory, the raid finder, and the store. Registration is invite-driven by default, sessions last 30 days, and a small role ladder (user, tester, moderator, admin, superadmin) plus a few independent flags control what each account can do. This page covers registration, login, email confirmation, password reset, profile settings, the role system, and the weather boost perk.
 
 ## Registration
 
@@ -8,18 +8,29 @@ hailsDotGO accounts unlock the community features: shiny tracking, the trainer d
 - **Invite links** work even while registration is closed: `/register?invite=TOKEN`. Tokens are 8 characters from an unambiguous alphabet (no 0/O or 1/I/L), expire after **7 days**, and can be single-use or multi-use (up to 50 uses).
 - An invite can carry a **granted role**. Multi-use invites can only grant the plain `user` role, and staff invites (moderator, admin) must be single-use. A `tester` invite applies the role immediately; **moderator and admin invites only set a pending role**, which an existing admin must confirm or reject before it takes effect.
 - Registration requires a username, an email address, and a password. Posting to `/register` is rate limited to 5 attempts per minute per IP.
+- Signing up sends a confirmation email to the address (see Email confirmation below). Registration never fails because of mail problems; the email is best-effort.
 
 ### Username and password rules
 
 | Field | Rule |
 |---|---|
 | Username | 2 to 32 characters; letters, digits, `_`, and `-` only; unique |
-| Email | Required, unique |
+| Email | Required, unique; validated server side (bare address form, 254 characters max) |
 | Password | Minimum 8 characters; stored as a bcrypt hash (cost 13) |
 
 ## Login and sessions
 
 Logging in (rate limited to 10 attempts per minute per IP) creates a server-side session: a 64-character hex token in the `sessions` table with a **30-day expiry**, delivered as the `hgo_session` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`). Logging out deletes the session server-side. Disabled accounts cannot log in; the login page shows the suspension reason if staff recorded one, and disabling an account also revokes all of its active sessions.
+
+## Email confirmation
+
+New accounts receive a confirmation email with a link valid for **24 hours**. Until it is clicked, a small banner on every page reminds you to confirm, with a one-click resend button (rate limited to 2 per minute per IP, plus a 5 minute per-account cooldown that quietly reuses the outstanding link instead of issuing a new one). This is a soft verify: nothing is gated on it, and every feature keeps working while unconfirmed. Accounts created before the feature existed are treated as already confirmed. Requesting a new link invalidates older unused ones, and links are single-use.
+
+## Password reset
+
+Lost passwords are self-service. The login page links to `/forgot-password`, where you enter your account email; if it matches an account, a reset link valid for **one hour** arrives by email. Requests are rate limited to 3 per minute per IP, and the page shows the same response whether or not the address matched, so account existence cannot be probed. The link opens a form for the new password (minimum 8 characters, same rule as registration).
+
+Reset links are single-use and stored only as SHA-256 hashes, so a database leak exposes nothing usable. Completing a reset retires every other outstanding reset link for the account and signs it out of **all devices**. Staff can still reset a user's password from the admin panel as before (see [Admin Guide](Admin-Guide)); the transactional email settings live in [Configuration](Configuration).
 
 ## Profile settings
 

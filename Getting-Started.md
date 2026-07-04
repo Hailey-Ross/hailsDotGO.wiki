@@ -46,7 +46,7 @@ Edit `.env` and fill in at least `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`, and
 openssl rand -hex 32
 ```
 
-The app runs without `CSRF_KEY`, but it then generates a random key on every start, which invalidates CSRF tokens across restarts. The full variable reference, including the optional PayPal, GitHub sync, and deploy variables, is on the [Configuration](Configuration) page.
+The app runs without `CSRF_KEY`, but it then generates a random key on every start, which invalidates CSRF tokens across restarts. Transactional email (signup confirmation, password reset) is optional too: set `RESEND_API_KEY` and `MAIL_FROM` to enable it, or leave them unset and those flows quietly skip sending. The full variable reference, including the optional PayPal, transactional email, GitHub sync, and deploy variables, is on the [Configuration](Configuration) page.
 
 ## 3. Create the database
 

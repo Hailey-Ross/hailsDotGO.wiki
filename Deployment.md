@@ -74,7 +74,7 @@ WantedBy=multi-user.target
 Key points:
 
 - **`Restart=always` with `RestartSec=5`**: the app comes back automatically after a crash or an OOM kill.
-- **`EnvironmentFile=/opt/hailsdotgo/app.env`**: all configuration (database credentials, CSRF key, PayPal, GitHub sync) is loaded from this file, which the deploy script generates and uploads with mode `600`. See [Configuration](Configuration).
+- **`EnvironmentFile=/opt/hailsdotgo/app.env`**: all configuration (database credentials, CSRF key, PayPal, transactional email, GitHub sync) is loaded from this file, which the deploy script generates and uploads with mode `600`. See [Configuration](Configuration).
 - **`WorkingDirectory=/opt/hailsdotgo`**: relative defaults like `cache/` and `locales/` resolve under the app directory.
 
 The main deploy script also tracks this unit file: if it changes, the script copies the new version into `/etc/systemd/system/` and runs `daemon-reload` for you.
@@ -90,7 +90,7 @@ Run from the repo root on a Windows machine with Go, Node, and Windows OpenSSH i
 It needs `VPS_HOST`, `VPS_USER`, `DB_HOST`, and `SUPERADMIN_USER` in your `.env` (it throws immediately if any is missing) and the SSH key described above. The full cycle:
 
 1. **Build**: `npm run build` for the TypeScript bundles, then a linux/amd64 cross-compile with `CGO_ENABLED=0` and `-ldflags "-s -w"`.
-2. **Generate `app.env`** from your `.env` values (database, superadmin, CSRF, PayPal, GitHub), written as UTF-8 without BOM.
+2. **Generate `app.env`** from your `.env` values (database, superadmin, CSRF, PayPal, transactional email, GitHub, push notifications), written as UTF-8 without BOM.
 3. **Diff against the manifest**: every tracked file is hashed with SHA256 and compared to `deploy-manifest.json` from the last successful deploy, so only changed files upload. Tracked files include the binary, `static/css/main.css`, `static/maintenance.html`, every template, the systemd unit, every `*.js` bundle found in `static/js/` (discovered dynamically), and the bundled sprite directory. If nothing changed, the script just refreshes `app.env` and exits without touching the service.
 4. **Stop the service** (`systemctl stop hailsdotgo`), only when there is something to upload.
 5. **Upload**: regular files go over `scp` with up to 3 attempts across 3 rounds with randomized waits; the large binary is streamed over SSH stdin (`cat > dst`) with compression and keepalives, retried up to 5 rounds, because plain scp proved unreliable for it; directories are tarred and piped through SSH.

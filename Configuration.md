@@ -19,6 +19,9 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `PAYPAL_CLIENT_SECRET` | Store only | | app | PayPal REST API client secret |
 | `PAYPAL_WEBHOOK_ID` | Store only | | app | PayPal webhook ID for payment confirmation |
 | `PAYPAL_MODE` | Store only | `sandbox` | app | `sandbox` or `live` |
+| `RESEND_API_KEY` | Email only | | app | Resend API key for transactional email (signup confirmation, password reset); unset disables all sending |
+| `MAIL_FROM` | No | `hailsDotGO <noreply@hails.cc>` | app | From address for transactional email; must use a Resend-verified domain |
+| `BASE_URL` | No | `https://pogo.hails.live` | app | Absolute origin used in emailed links (never derived from the request Host header) |
 | `GITHUB_TOKEN` | Translation sync only | | app | Fine-grained PAT for the repo |
 | `GITHUB_REPO` | Translation sync only | | app | Sync target in `owner/repo` form |
 | `VPS_HOST` | Deploy only | | deploy.ps1 | Server hostname or IP, e.g. `your.server.com` |
@@ -34,7 +37,7 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `APNS_BUNDLE_ID` | Push only | | app | App bundle identifier, e.g. `live.hails.pogo` |
 | `APNS_PRODUCTION` | No | sandbox | app | Set to `"true"` for production APNs endpoint |
 
-Note: `.env.example` lists the database, superadmin, CSRF, PayPal, VPS, and push notification variables (push entries are commented out). The others (`PORT`, `CACHE_DIR`, `LOCALES_DIR`, `GITHUB_TOKEN`, `GITHUB_REPO`, `OCR_SERVICE_URL`, `RAID_FAST_TIMERS`) all have safe defaults and can simply be added to your `.env` when needed.
+Note: `.env.example` lists the database, superadmin, CSRF, PayPal, transactional email, VPS, and push notification variables (push entries are commented out). The others (`PORT`, `CACHE_DIR`, `LOCALES_DIR`, `BASE_URL`, `GITHUB_TOKEN`, `GITHUB_REPO`, `OCR_SERVICE_URL`, `RAID_FAST_TIMERS`) all have safe defaults and can simply be added to your `.env` when needed.
 
 ## Core variables
 
@@ -74,6 +77,10 @@ Directory for approved translation override files, default `locales` under the w
 ## Store variables (optional)
 
 The supporter store is disabled by default. To run it you need a PayPal REST app and all of `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and `PAYPAL_WEBHOOK_ID`. `PAYPAL_MODE` selects the PayPal environment: anything other than `live` means sandbox. Setup steps are on the [Store](Store) page.
+
+## Transactional email variables (optional)
+
+The app sends signup confirmation and password reset emails through the [Resend](https://resend.com) HTTP API. With `RESEND_API_KEY` unset the mailer is **silently disabled**: the flows still render normally, sends are logged and skipped, and nothing else is affected, which is the expected state in local development. `MAIL_FROM` must use a domain verified in Resend (create the key with sending access only). `BASE_URL` sets the absolute origin used in the emailed links; it defaults to the production site and is never derived from the request Host header, so a forged Host cannot poison a link.
 
 ## Push notification variables (optional)
 
