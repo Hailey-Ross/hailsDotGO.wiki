@@ -38,8 +38,12 @@ The Trainer Directory tab of `/trainers` and pages like settings, admin, transla
 - **`tabs.ts`**: `buildTabs()`, the lazy tab bar: each panel's `render()` runs only on first activation, so heavy panels (like a PvP league) cost nothing until opened.
 - **`pokedex.ts`**: on demand PokeAPI fetches: `fetchSpeciesData()` (flavor text, genus, legendary and mythical flags, alternate varieties), `fetchCryUrl()`, and `fetchFormSprites()` (normal and shiny pair). Every function caches in a `Map` and resolves to safe empty values on failure, so PokeAPI being down degrades the page rather than breaking it.
 - **`typecolors.ts`**: the `TYPE_COLORS` palette and `typeBadge()` factory for the colored type pills.
-- **`costumes.ts`**: static lookup table mapping Pokemon species names to their available costumed sprite asset codes (e.g. Party Hat Pikachu maps to `pikachu_party`); used by the shiny collection page and the Pokemon box to display costumed variants.
+- **`costumes.ts`**: static lookup table mapping Pokemon species names to their available costumed sprite asset codes (e.g. Party Hat Pikachu maps to `pikachu_party`), combining curated per-species overrides with a shared-costume table; used by the shiny collection page and the Pokemon box to display costumed variants. It is mirrored server-side by the generated `internal/handlers/costumes_data.go`, so both sides resolve the same sprite.
+- **`regionalForms.ts`**: the per-species regional and battle-forme table (Alolan, Galarian, Hisuian, Paldean, and other formes) with the PokeAPI variant sprite ids each one uses; drives the region picker on the shiny features and is mirrored server-side by `internal/handlers/regional.go`.
+- **`evolutions.ts`**: the evolution-target data for the shiny tracker's evolve action; it gained a `REGIONAL_EVOLUTION_NEXT` map so region-aware evolution lines resolve to the correct regional target.
 - **`types.ts`**: the shared interfaces (`GameData`, `PokemonStat`, `RaidBoss`, move types, and so on).
+
+These shiny data modules (`regionalForms.ts`, `costumes.ts`, `evolutions.ts`) each have a Go counterpart the server uses to validate and render the same choices. The mirrors must stay in sync: when you change one of these tables, update its server-side pair (`regional.go`, the regenerated `costumes_data.go`) in the same change, or the browser and server will disagree on what is valid.
 
 ## Template conventions
 

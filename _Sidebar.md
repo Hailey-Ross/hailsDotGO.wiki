@@ -3,6 +3,7 @@
 - [Home](Home)
 - [Getting Started](Getting-Started)
 - [Configuration](Configuration)
+- [Releases and Upgrading](Releases-and-Upgrading)
 
 **Features**
 

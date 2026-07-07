@@ -39,6 +39,10 @@ go build -o hailsDotGO .
 
 The binary embeds (via `go:embed`) the locale JSON under `internal/i18n/locales/` and the game data fallback snapshots, so those travel inside the executable. Templates under `templates/` and assets under `static/` are read from disk at runtime and must be shipped alongside the binary.
 
+### Generated code: `costumes_data.go`
+
+`internal/handlers/costumes_data.go` is a **generated** file (its header says do not edit by hand) produced by `node scripts/gen-costumes.mjs`. The script bundles and evaluates `ts/shared/costumes.ts` and emits the resulting lookup as Go, so the server resolves costume sprites identically to the browser from a single source of truth. It sits with the other generated build artifacts: regenerate it (and rebuild) whenever the costume data in `ts/shared/costumes.ts` changes, then commit the regenerated file.
+
 ### Cross-compiling for Linux
 
 Production servers run linux/amd64, and the app needs no cgo, so cross-compiling from Windows or macOS is trivial:

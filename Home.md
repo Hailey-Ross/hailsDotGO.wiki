@@ -7,6 +7,9 @@ hailsDotGO is a fan-made Pokemon GO companion web app built in Go, with a TypeSc
 - Live raid bosses and Max Battles with counter recommendations
 - DPS calculator, PvP IV ranker, and a full events page sourced from LeekDuck
 - Personal shiny collection tracker with costume, event, and duplicate tracking
+- Regional shiny forms (Alolan, Galarian, Hisuian, Paldean) tracked as their own collection cards
+- Data-driven costume system that renders costumed shinies on public trainer profiles
+- IV Calculator screenshot scanning that reads the level arc and identifies nicknamed Pokemon by their candy
 - Raid Finder with matchmaking queues, lobbies, and a behavioral trust system
 - In-app bug reports and player (bad-actor) reports with a threaded reporter and staff messenger
 - Multi-language UI with a built-in translator workspace and GitHub sync
@@ -20,7 +23,7 @@ Curious what each feature does? Start with [Raids and Counters](Raids-and-Counte
 
 ### For self-hosters
 
-Run your own instance: [Getting Started](Getting-Started) walks through the first install, [Configuration](Configuration) covers every environment variable, the [Database Guide](Database-Guide) explains the schema and migrations, [Deployment](Deployment) covers putting it on a Linux server, and [Operations](Operations) covers day-2 upkeep.
+Run your own instance: [Releases and Upgrading](Releases-and-Upgrading) is the recommended starting point for installing a stable tagged version (and for moving an existing install up), [Getting Started](Getting-Started) walks through the first install in detail, [Configuration](Configuration) covers every environment variable, the [Database Guide](Database-Guide) explains the schema and migrations, [Deployment](Deployment) covers putting it on a Linux server, and [Operations](Operations) covers day-2 upkeep.
 
 ### For contributors
 

@@ -27,7 +27,7 @@ go run ./cmd/migrate                 # every upgrade after that
 go run ./cmd/migrate -status         # show applied vs pending
 ```
 
-It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, refuses to run on a fresh database (use `schema.sql` for those), and refuses an untracked database until you pass `-from <version>` so it never blasts every section at a partway-upgraded install. Fresh installs created from `schema.sql` already have a fully-recorded `schema_migrations` table.
+It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, refuses to run on a fresh database (use `schema.sql` for those), and refuses an untracked database until you pass `-from <version>` so it never blasts every section at a partway-upgraded install. Fresh installs created from `schema.sql` already have a fully-recorded `schema_migrations` table. The `-from` flag accepts any recognized baseline version; `v0.1.6a` is now among them (use the version you actually installed from).
 
 **Manual fallback.** You can still apply sections by hand: the `ALTER TABLE` statements are not idempotent, so run only the sections added since your last update, in order. The section headers carry dates where available.
 
@@ -56,6 +56,7 @@ It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, r
 | 40 | 2026-06-28 | Bug report triage: `priority`, `assignee_id`, `rating`, `rating_comment`, `rated_at` columns on `bug_reports`; `bug_report_macros` table |
 | 41 | 2026-06-28 | Player reports: `type`, `reported_user_id`, `reason` columns on `bug_reports` (shared ticket tables) |
 | 42 | 2026-07-03 | Transactional email: `email_verified_at` column on `users` (existing accounts grandfathered as verified); `email_tokens` table |
+| 43 | 2026-07-05 | Regional form support in shiny collection: `region VARCHAR(16) NOT NULL DEFAULT ''` column on `user_shinies`, positioned after `form`. Kept separate from `form` so combinations like a Shadow Alolan catch stay representable |
 
 A `schema_migrations` table (section PK, name, applied_at) tracks which sections have run; the migrate tool maintains it, and `schema.sql` seeds it for fresh installs.
 
@@ -88,7 +89,7 @@ Note that superadmin is **not** a role value in the database; it is matched by u
 
 | Table | Purpose |
 |---|---|
-| `user_shinies` | One row per caught shiny per user: PoGoAPI name key, form (empty string for default variant), costume, event_tag, method, caught_at. `evolved_at` is set when the user evolves the entry through the app (changes pokemon_id to the evolved form). Unique per (user, pokemon, form) via non-unique index (migration 33) |
+| `user_shinies` | One row per caught shiny per user: PoGoAPI name key, form (empty string for default variant), region (regional form: `alolan`, `galarian`, `hisuian`, `paldean`, or empty), costume, event_tag, method, caught_at. `region` is stored separately from `form` so combinations like a Shadow Alolan catch stay representable. `evolved_at` is set when the user evolves the entry through the app (changes pokemon_id to the evolved form). Unique per (user, pokemon, form) via non-unique index (migration 33) |
 
 ### Site settings
 

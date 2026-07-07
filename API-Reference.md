@@ -36,7 +36,9 @@ These are the endpoints the site frontend uses. Authentication is the `hgo_sessi
 | `/api/shinies` | POST | Add a shiny |
 | `/api/shinies/{id}` | PUT | Update a shiny entry |
 | `/api/shinies/{id}` | DELETE | Remove a shiny entry |
-| `/api/shinies/{id}/evolve` | POST | Evolve a caught shiny: changes its pokemon_id to the target form and stamps evolved_at; body `{"into": "PokemonName"}` |
+| `/api/shinies/{id}/evolve` | POST | Evolve a caught shiny: changes its pokemon_id to the target form and stamps evolved_at; body `{"into": "PokemonName"}`, plus an optional target `region` so regional evolution lines stay consistent |
+
+The shiny write endpoints (POST, PUT, and the public `GET /api/shinies/of/{username}` reader) carry a `region` field alongside the entry. The POST body fields are `pokemon_id`, `form`, `region`, `method`, `costume`, and `event_tag`. `region` is one of the four geographic forms (`alolan`, `galarian`, `hisuian`, `paldean`), one of the battle formes that reuse the same field (`therian`, `origin`, `attack`, `defense`, `speed`, `sky`), or empty for the original form; any unrecognized value is rejected. It is kept separate from `form` so a regional or battle forme variant and a status such as Shadow can coexist on one entry.
 
 ### Social and feedback endpoints
 
@@ -145,6 +147,16 @@ See [IV Calculator](IV-Calculator) for the user-facing description.
 | `/api/iv/calculate` | POST | none | Enumerate all matching IV spreads. Body: `{pokemon_name, cp, hp, dust_cost, trainer_level, top_stat, appraisal_bars}`. Returns `{candidates, count, definitive, pokemon}` |
 | `/api/iv/ocr` | POST | session | Upload a screenshot (multipart `image` field, JPEG/PNG) and receive the same response shape as `/api/iv/calculate` after OCR extraction. Rate-limited to 10 per minute per IP |
 | `/api/iv/pokemon` | GET | session | Paginated Pokémon box: `?limit=N&offset=N`. Returns `{pokemon: [...], total}` |
+
+The OCR response carries several extra fields on top of the shared calculate shape:
+
+- `arc_level`: the level read from the level arc (when the arc scan succeeds, `cp_source` is reported as `arc-level`).
+- `best_buddy_assumed`: set when the CP was interpreted as a best-buddy boosted value.
+- `arc_rescue`: set when the arc reading rescued a spread the CP alone could not pin down.
+- `iv_summary`: the min and max IV percent across the returned candidates.
+- `truncated_from`: present when the candidate list was capped, giving the pre-cap count.
+- `species_candidates`: present when the species is ambiguous, listing the plausible matches.
+- `name_source`: how the species was identified, now including `candy` (read from the candy line, for nicknamed Pokemon) and `fulltext`.
 | `/api/iv/pokemon` | POST | session + CSRF | Save a Pokémon to the box. Returns HTTP 409 when the 3000-entry limit is reached |
 | `/api/iv/pokemon/{id}` | DELETE | session + CSRF | Remove a box entry by ID |
 

@@ -18,9 +18,17 @@ hailsDotGO does not invent any game data: everything on the site is aggregated f
 
 ## PoGoAPI
 
-The core game data set comes from nine PoGoAPI endpoints: `pokemon_stats`, `current_pokemon_moves`, `fast_moves`, `charged_moves`, `shiny_pokemon`, `shadow_pokemon`, `type_effectiveness`, `cp_multiplier`, and `pokemon_types`. They are fetched **sequentially with a 400 ms delay between requests** to stay polite, every 6 hours, plus once at startup. Each successful response is written to the disk cache. A superadmin can force an immediate refresh from the admin panel, and private API consumers can trigger one via `POST /api/refresh` (see [API Reference](API-Reference)).
+The core game data set comes from ten PoGoAPI endpoints: `pokemon_stats`, `current_pokemon_moves`, `fast_moves`, `charged_moves`, `shiny_pokemon`, `shadow_pokemon`, `type_effectiveness`, `cp_multiplier`, `pokemon_types`, and `pokemon_evolutions`. They are fetched **sequentially with a 400 ms delay between requests** to stay polite, every 6 hours, plus once at startup. Each successful response is written to the disk cache. A superadmin can force an immediate refresh from the admin panel, and private API consumers can trigger one via `POST /api/refresh` (see [API Reference](API-Reference)).
 
 Localized Pokemon names used to come from PoGoAPI's `pokemon_names` endpoint, but that endpoint stopped including language data; they now come from PokeAPI (see below). The legacy parser is kept so an old cached `pokemon_names.json` in any of the historical response shapes still loads.
+
+### pokemon_evolutions.json
+
+`pogoapi.net/api/v1/pokemon_evolutions.json` is a full evolution-family and candy-cost dataset (roughly 1,098 entries) fetched on the same server-side schedule as the rest of PoGoAPI, with an embedded snapshot compiled into the binary as a fallback. It powers the candy-line species identification used by the IV Calculator screenshot OCR: when a Pokemon is nicknamed, the visible candy name plus the evolution family narrows down which species the screenshot shows.
+
+### Shiny supplement (locally curated)
+
+`internal/pogodata/fallback/shinies_supplement.json` is a small hand-maintained list that fills gaps where PoGoAPI stopped tracking some newer shiny releases (about 21 Pokemon, for example the Scorbunny and Sobble lines, the Honedge line, Mr. Rime, and Ursaluna). It is merged over the upstream shiny data in memory, always wins on conflict, and survives every refresh, so a shiny the upstream feed is missing still shows as available. It is bundled in the repository, never fetched over the network.
 
 ## pokemon-go-api (raid bosses and Max Battles)
 
