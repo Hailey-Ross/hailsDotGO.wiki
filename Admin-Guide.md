@@ -1,6 +1,6 @@
 # Admin Guide
 
-This is the practical handbook for hailsDotGO staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs (Settings, Users, Raids, Awards, Tags, Tag Requests, Translator Apps, Translations, Pages, Donations, Site Stats) and note the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
+This is the practical handbook for hailsDotGO staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs (Settings, Users, Raids, Awards, Tags, Tag Requests, Translator Apps, Translations, Pages, Costumes, Donations, Site Stats) and note the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
 
 Role shorthand used below: **Mod+** means moderator, admin, or superadmin; **Admin+** means admin or superadmin; **Superadmin** means only the account named by `SUPERADMIN_USER`.
 
@@ -155,6 +155,18 @@ Each row shows the sprite thumbnail, character label, and group badge.
 | Admin only | 100 | Admin and superadmin only |
 
 Hit **Save** on any row to apply. The change takes effect immediately, the /settings avatar picker filters its list by the requesting user's effective rank, so ineligible users will not see locked sprites.
+
+## Costumes tab (Admin+)
+
+The backlog of costumes the game has that nobody has named yet. A costume with no label cannot appear in the shiny picker, so this list is exactly what trainers cannot record yet. Each is shown with its **real shiny artwork**, which matters: the game's internal code names are misleading (the code "May 2019" is actually a straw hat, not the Detective Pikachu hat), and that is how four costumes historically ended up pointing at the wrong picture. Look at the art before you name it.
+
+- **Name a costume**: type the label trainers will see and type. It is available in the shiny checklist **immediately, with no deploy** (the name lands in a server-side overlay merged over the embedded `labels.json`, the same mechanism as approved translations). Naming is **add-only**: a code that already has a label cannot be renamed, because labels are user data and renaming one would orphan every saved entry that used it. A confirmation prompt fires if the label shares no word with the art's known name.
+- **Not a costume**: dismiss a code the game flags as a costume but no trainer would ever record, such as the Gimmighoul coins.
+- **Zoom the art**: clicking a costume's thumbnail opens it at full size on **every species that can wear it**, since most costumes are shared across a whole family and the small preview only shows the first one, which is not much to name from.
+- **Fetch new costumes**: checks the mined-asset data for costume codes the compiled catalog does not know about yet, and reports the asset commit the catalog was built from so you can see how old it is. This is **read-only**: it cannot pull a new costume in. Picking one up requires regenerating the catalog (`make costumes`) and deploying, see [Building and Development](Building-and-Development).
+- The **data-health panel** now reports how many costumes are waiting to be named, rather than reporting "in sync" while costumes sat unusable.
+
+Undoing a name is possible only while no saved `user_shinies` row uses that label; otherwise it is refused, because removing it would blank the costume art on those entries. Names added here also auto-sync back into `internal/costumes/labels.json` through an auto-opened PR on the `costume-labels` branch (debounced, on startup and a 12 hour backstop) when `GITHUB_TOKEN` and `GITHUB_REPO` are configured, so a name is never stranded only on the server's disk. For how costume data is structured and generated, see [Data Sources](Data-Sources) and [Shiny Tracking](Shiny-Tracking).
 
 ## Bug Reports tab (Mod+)
 

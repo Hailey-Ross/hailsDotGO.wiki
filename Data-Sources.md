@@ -12,6 +12,8 @@ hailsDotGO does not invent any game data: everything on the site is aggregated f
 | [LeekDuck](https://leekduck.com) event pages | Per-event detail HTML (scraped and sanitized) | Server | Re-fetched when older than 12 hours |
 | [PokeAPI](https://pokeapi.co) | Pokemon sprites, species flavor text, genus, cries, form sprites (browser); official localized Pokemon names (server) | Browser and server | On demand; names every 6 hours |
 | [Open-Meteo](https://open-meteo.com) | Geocoding plus current weather for the weather boost feature; no API key needed | Server | Cached until the next half-hour boundary |
+| [PokeMiners / pogo_assets](https://github.com/PokeMiners/pogo_assets) | Mined Pokemon GO assets: which costume codes and shiny art exist, and the sprite images themselves | Build tool (catalog) and server (sprite proxy) | Catalog regenerated on demand; sprites fetched once, cached |
+| [WatWowMap Game Master](https://github.com/WatWowMap/Masterfile-Generator) | Costume pretty names and the `isCostume` flag, cross-checked against the mined assets | Build tool (`cmd/synccostumes`) | On demand, when regenerating the catalog |
 | [Pokemon Showdown](https://play.pokemonshowdown.com) | Full trainer sprite library for avatars (all generation groups) | Server (proxied) | Fetched once, cached in memory |
 | [Dreamstone Mysteries](https://github.com/dsmyst/dreamstone-mysteries) | GBA-style trainer sprites | Bundled in the repo | Never fetched |
 | [pokeemerald-expansion (RHH)](https://github.com/rh-hideout/pokeemerald-expansion) | FRLG-style trainer sprites | Bundled in the repo | Never fetched |
@@ -64,6 +66,12 @@ The weather boost feature resolves a user's saved city to coordinates with Open-
 - **Dreamstone Mysteries**: GBA-style trainer sprites from the open-source pokeemerald ROM hack Pokemon Dreamstone Mysteries are bundled in the repository under `static/sprites/dreamstone/` and served as ordinary static files.
 - **pokeemerald-expansion (Rom Hacking Hideout)**: FRLG-style trainer sprites from the open-source pokeemerald-expansion ROM hack are bundled in the repository under `static/sprites/pex/` and served as ordinary static files.
 
+## Costume assets (mined data)
+
+Costume sprites and the list of which Pokemon can wear which costume come from mined Pokemon GO assets, not from PokeAPI. The build-time tool `cmd/synccostumes` (`make costumes`) reads the **PokeMiners/pogo_assets** tree, where the filename grammar itself is the data: the presence of a `pm{dex}.{code}.s.icon.png` file proves both that a species can wear a costume and that its shiny art exists. The **WatWowMap Game Master** supplies the pretty names and an `isCostume` flag, cross-checked against the mined assets to catch codes whose internal name is misleading. The tool writes `internal/costumes/catalog.json`, which is compiled into the binary; see [Building and Development](Building-and-Development) for the regeneration workflow and [Shiny Tracking](Shiny-Tracking) for how the catalog drives the picker.
+
+At runtime the sprite images are not hotlinked. Each is pulled from the mined-asset CDN exactly once by the proxy at `GET /api/costume-sprite/{file}`, cached, and re-served immutably (the origin URL is pinned to an asset commit), so browsing the shiny dex never sends a per-costume request to a third party.
+
 ## Caching and offline resilience
 
 The app survives every source being down:
@@ -76,4 +84,4 @@ Public consumers read the same in-memory store through the endpoints in the [API
 
 ## Attribution
 
-hailsDotGO exists because of the people maintaining these projects: PoGoAPI, pokemon-go-api, ScrapedDuck, LeekDuck, PokeAPI, Open-Meteo, Pokemon Showdown, Pokemon Dreamstone Mysteries, and pokeemerald-expansion (Rom Hacking Hideout). The in-app credits page (https://pogo.hails.live/credits) carries the canonical attribution list, split by how each source is used. If you operate one of these sources and have concerns about how your data is used, please open an issue on the repository.
+hailsDotGO exists because of the people maintaining these projects: PoGoAPI, pokemon-go-api, ScrapedDuck, LeekDuck, PokeAPI, Open-Meteo, PokeMiners, WatWowMap, Pokemon Showdown, Pokemon Dreamstone Mysteries, and pokeemerald-expansion (Rom Hacking Hideout). The in-app credits page (https://pogo.hails.live/credits) carries the canonical attribution list, split by how each source is used. If you operate one of these sources and have concerns about how your data is used, please open an issue on the repository.

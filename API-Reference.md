@@ -38,7 +38,7 @@ These are the endpoints the site frontend uses. Authentication is the `hgo_sessi
 | `/api/shinies/{id}` | DELETE | Remove a shiny entry |
 | `/api/shinies/{id}/evolve` | POST | Evolve a caught shiny: changes its pokemon_id to the target form and stamps evolved_at; body `{"into": "PokemonName"}`, plus an optional target `region` so regional evolution lines stay consistent |
 
-The shiny write endpoints (POST, PUT, and the public `GET /api/shinies/of/{username}` reader) carry a `region` field alongside the entry. The POST body fields are `pokemon_id`, `form`, `region`, `method`, `costume`, and `event_tag`. `region` is one of the four geographic forms (`alolan`, `galarian`, `hisuian`, `paldean`), one of the battle formes that reuse the same field (`therian`, `origin`, `attack`, `defense`, `speed`, `sky`), or empty for the original form; any unrecognized value is rejected. It is kept separate from `form` so a regional or battle forme variant and a status such as Shadow can coexist on one entry.
+The shiny write endpoints (POST, PUT, and the public `GET /api/shinies/of/{username}` reader) carry a `region` field alongside the entry. The POST body fields are `pokemon_id`, `form`, `region`, `method`, `costume`, `event_tag`, and an optional `caught_at` date (`YYYY-MM-DD`). `region` is one of the four geographic forms (`alolan`, `galarian`, `hisuian`, `paldean`), one of the battle formes that reuse the same field (`therian`, `origin`, `attack`, `defense`, `speed`, `sky`), a Vivillon pattern code or Unown letter code for those species, or empty for the original form; any unrecognized value is rejected. It is kept separate from `form` so a regional or battle forme variant and a status such as Shadow can coexist on one entry. `caught_at` is accepted on both POST and PUT, validated to fall between Pokemon GO's launch (2016-07-06) and tomorrow; omitting it on an update leaves the stored date unchanged.
 
 ### Social and feedback endpoints
 
@@ -73,6 +73,21 @@ Admin-only sprite lock management (Admin role required):
 | `/api/admin/sprite-locks` | GET | List all trainer sprites with slug, label, group, and current min_rank |
 | `/api/admin/sprite-lock/{slug}` | POST | Set min_rank for a sprite; body `{"min_rank": N}` where N is one of {0, 1, 2, 4, 5, 100}. Returns 400 if the sprite is a professor (auto-locked server-side) |
 | `/api/admin/sprite-lock/{slug}` | DELETE | Remove the lock row, returning the sprite to rank 0 (unlocked) |
+
+Admin-only costume management (Admin role required). See the [Admin Guide](Admin-Guide) Costumes tab for the workflow:
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/admin/costumes/name` | POST | Give an unlabelled costume code a display label; lands in a server-side overlay so it is live in the picker immediately (add-only, cannot rename) |
+| `/api/admin/costumes/name` | DELETE | Remove a label (un-name), refused when any saved `user_shinies` row uses that label |
+| `/api/admin/costumes/hide` | POST | Dismiss a code the game flags as a costume but no trainer would record (e.g. the Gimmighoul coins) |
+| `/admin/check-costumes` | POST | Read-only drift check: reports mined-asset costume codes not yet in the compiled catalog and the asset commit it was built from. Rate limited 5 per minute |
+
+The costumed sprites those labels resolve to are served by a public proxy:
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/costume-sprite/{file}` | GET | Serves a shiny costume sprite from the app's own origin (pulled from the mined-asset CDN once, cached, served immutably). Only filenames the catalog can produce are allowed |
 
 ### Bug and player report endpoints
 
@@ -214,6 +229,19 @@ Stable versioned mirrors of the public data endpoints, same responses, same cach
 | `/api/mobile/v1/events` | GET | Current and upcoming events |
 | `/api/mobile/v1/data` | GET | Full data bundle |
 | `/api/mobile/v1/raid/overview` | GET | Per-boss lobby and queue counts (public) |
+
+### Shiny Collection (mobile)
+
+The same collection as the web `/api/shinies` endpoints, under the versioned path. Every entry the app receives carries a server-resolved `sprite_url` (costume, regional, or base variant) so the app never duplicates the sprite tables.
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/mobile/v1/shinies` | GET | List the caller's collection, each entry with `sprite_url` |
+| `/api/mobile/v1/shinies` | POST | Add a catch; returns `{id, sprite_url}` for immediate render |
+| `/api/mobile/v1/shinies/{id}` | PUT | Update an entry (shared with the web handler) |
+| `/api/mobile/v1/shinies/{id}` | DELETE | Remove an entry |
+| `/api/mobile/v1/shinies/{id}/evolve` | POST | Evolve a caught shiny (accepts the target `region`) |
+| `/api/mobile/v1/shinies/reference` | GET | The region and catch-method choices with translated labels, so the app's pickers track the site without an app update |
 
 ### IV Calculator (mobile)
 
