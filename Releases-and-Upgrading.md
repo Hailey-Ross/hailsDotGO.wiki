@@ -22,7 +22,7 @@ A fresh install from a release tag, rather than tracking `main`.
 ```bash
 git clone https://github.com/Hailey-Ross/hailsDotGO.git
 cd hailsDotGO
-git checkout v0.1.6a
+git checkout v0.1.7b
 ```
 
 Alternatively, download the release tarball from the [Releases](https://github.com/Hailey-Ross/hailsDotGO/releases) page and extract it.
@@ -63,7 +63,7 @@ Moving an existing install up to a newer version.
 
 ```bash
 git fetch --tags
-git checkout v0.1.6a
+git checkout v0.1.7b
 make build            # rebuilds the TypeScript bundles and the Go binary
 ```
 
@@ -71,12 +71,14 @@ make build            # rebuilds the TypeScript bundles and the Go binary
 
 Use the migrate tool. It reads `migrate.sql`, records applied sections in a `schema_migrations` table, and applies only what is still pending, so it is safe to run repeatedly. Fresh installs created from `schema.sql` never need it; it is only for upgrades.
 
-**First run on an install with no migration history yet.** Baseline at your currently installed version (so the tool records everything up to that point as already applied), then apply the rest:
+**First run on an install with no migration history yet.** Baseline at v0.1.7b (so the tool records everything through section 43 as already applied), then apply the rest:
 
 ```bash
-go run ./cmd/migrate -from v0.1.5b   # use YOUR installed version
+go run ./cmd/migrate -from v0.1.7b
 go run ./cmd/migrate
 ```
+
+v0.1.7b is the only baseline the tool now recognises (see the note below). If your install predates v0.1.7b, do a fresh install from `schema.sql` instead of baselining in place.
 
 **Every upgrade after the first.** The history is already tracked, so just run:
 
@@ -95,23 +97,16 @@ Useful flags:
 
 #### Supported versions and their migration baseline
 
-Each version maps to the highest `migrate.sql` section it includes. Use this to pick the `-from` value that matches your installed version.
+v0.1.7b is the migration baseline floor. The migrate tool recognises this single version as a `-from` target; older version strings report `unknown version`, and migrations run forward from here only.
 
 | Version | Highest applied section |
 |---|---|
-| v0.1.1a | 22 |
-| v0.1.2a | 22 |
-| v0.1.2b | 23 |
-| v0.1.2c | 25 |
-| v0.1.2d | 29 |
-| v0.1.3a | 38 |
-| v0.1.4a | 41 |
-| v0.1.5a | 42 |
-| v0.1.5b | 42 |
-| v0.1.6a | 43 |
+| v0.1.7b | 43 |
 
-#### What v0.1.6a adds
+If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 43), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
 
-This release adds migration 43, "Regional form support in shiny collection". It adds a `region VARCHAR(16) NOT NULL DEFAULT ''` column to the `user_shinies` table (values: empty for the original form, or `alolan`, `galarian`, `hisuian`, `paldean`). The change is additive with a safe default, so there is no data loss and existing shiny rows keep working as original-form entries.
+#### What v0.1.7b adds
+
+v0.1.7b is a release milestone rather than a schema change: it bundles the pogo.hails.app move, per-form shiny tracking, the subscribable events calendar, costume label sync, and related work into a tagged, buildable version, and it resets the migration baseline to this release. There is **no database change** in v0.1.7b; the highest `migrate.sql` section stays at 43 ("Regional form support in shiny collection", the `region` column on `user_shinies`).
 
 For the full migration system, section history, and backups, see [Database Guide](Database-Guide). To redeploy the upgrade to a server, see [Deployment](Deployment).

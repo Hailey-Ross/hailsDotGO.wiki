@@ -21,7 +21,7 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `PAYPAL_MODE` | Store only | `sandbox` | app | `sandbox` or `live` |
 | `RESEND_API_KEY` | Email only | | app | Resend API key for transactional email (signup confirmation, password reset); unset disables all sending |
 | `MAIL_FROM` | No | `hailsDotGO <noreply@hails.cc>` | app | From address for transactional email; must use a Resend-verified domain |
-| `BASE_URL` | No | `https://pogo.hails.live` | app | Absolute origin used in emailed links (never derived from the request Host header) |
+| `BASE_URL` | No | `https://pogo.hails.app` | app | Absolute origin used in emailed links (never derived from the request Host header) |
 | `GITHUB_TOKEN` | Translation sync only | | app | Fine-grained PAT for the repo |
 | `GITHUB_REPO` | Translation sync only | | app | Sync target in `owner/repo` form |
 | `VPS_HOST` | Deploy only | | deploy.ps1 | Server hostname or IP, e.g. `your.server.com` |
@@ -37,7 +37,7 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `APNS_BUNDLE_ID` | Push only | | app | App bundle identifier, e.g. `live.hails.pogo` |
 | `APNS_PRODUCTION` | No | sandbox | app | Set to `"true"` for production APNs endpoint |
 
-Note: `.env.example` lists the database, superadmin, CSRF, PayPal, transactional email, VPS, and push notification variables (push entries are commented out). The others (`PORT`, `CACHE_DIR`, `LOCALES_DIR`, `BASE_URL`, `GITHUB_TOKEN`, `GITHUB_REPO`, `OCR_SERVICE_URL`, `RAID_FAST_TIMERS`) all have safe defaults and can simply be added to your `.env` when needed.
+Note: `.env.example` lists the database, superadmin, CSRF, PayPal, transactional email, GitHub sync, OCR, VPS, and push notification variables (push entries are commented out). The rest (`PORT`, `CACHE_DIR`, `LOCALES_DIR`, `RAID_FAST_TIMERS`) all have safe defaults and can simply be added to your `.env` when needed.
 
 ## Core variables
 

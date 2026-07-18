@@ -16,7 +16,7 @@ The Go module builds with `CGO_ENABLED=0`, so no C toolchain is required. Tesser
 
 > **OCR note:** Screenshot scanning calls a neural OCR microservice (`ocr-service/`, RapidOCR) over HTTP at `OCR_SERVICE_URL` (default `http://127.0.0.1:18265/ocr`). It is a separate Python service, not part of the Go build, so local development of the main app does not require it; the Screenshot tab simply returns empty fields when the service is unreachable. See [Deployment](Deployment) to run it on a server.
 
-> **Upgrading an existing install?** Do not run `schema.sql`. Use the migrate tool: `go run ./cmd/migrate -from <your version>` the first time, then `go run ./cmd/migrate` on every later upgrade. See [Database-Guide](Database-Guide).
+> **Upgrading an existing install?** Do not run `schema.sql`. Use the migrate tool: `go run ./cmd/migrate -from v0.1.7b` the first time (v0.1.7b is the supported baseline floor), then `go run ./cmd/migrate` on every later upgrade. Installs older than v0.1.7b should do a fresh install from `schema.sql`. See [Database-Guide](Database-Guide).
 
 > Prefer a tagged [release](https://github.com/Hailey-Ross/hailsDotGO/releases) over `main` if you want a known-good state. `main` is the active development branch.
 

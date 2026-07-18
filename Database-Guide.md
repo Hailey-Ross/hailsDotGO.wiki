@@ -22,12 +22,14 @@ There are two migration files:
 **Recommended: use the migrate tool.** Rather than tracking sections by hand, let `cmd/migrate` apply the right ones for you. It reads `migrate.sql`, records applied sections in a `schema_migrations` table, and runs only what is pending, tolerating sections you already applied manually:
 
 ```bash
-go run ./cmd/migrate -from v0.1.4a   # first run: baseline at your installed version, then apply the rest
+go run ./cmd/migrate -from v0.1.7b   # first run: baseline at v0.1.7b (the supported floor), then apply the rest
 go run ./cmd/migrate                 # every upgrade after that
 go run ./cmd/migrate -status         # show applied vs pending
 ```
 
-It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, refuses to run on a fresh database (use `schema.sql` for those), and refuses an untracked database until you pass `-from <version>` so it never blasts every section at a partway-upgraded install. Fresh installs created from `schema.sql` already have a fully-recorded `schema_migrations` table. The `-from` flag accepts any recognized baseline version; `v0.1.6a` is now among them (use the version you actually installed from).
+It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, refuses to run on a fresh database (use `schema.sql` for those), and refuses an untracked database until you pass `-from <version>` so it never blasts every section at a partway-upgraded install. Fresh installs created from `schema.sql` already have a fully-recorded `schema_migrations` table.
+
+**v0.1.7b is the migration baseline floor.** As of this release the `-from` flag only recognises `v0.1.7b`; older version strings (`v0.1.6a` and earlier) are no longer accepted and will report `unknown version`. Migrations move forward from v0.1.7b only. If you are on a release older than v0.1.7b, do a fresh install from `schema.sql` (which seeds the full history through section 43) rather than trying to baseline in place. An install already tracked in `schema_migrations`, including the live site, is unaffected: it just runs `go run ./cmd/migrate` with no `-from` needed.
 
 **Manual fallback.** You can still apply sections by hand: the `ALTER TABLE` statements are not idempotent, so run only the sections added since your last update, in order. The section headers carry dates where available.
 
