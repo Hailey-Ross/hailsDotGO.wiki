@@ -4,11 +4,14 @@
 
 ## My Collection (`/shinies`)
 
-Log in and open the Collection page to track your own shinies. Three tabs split the view:
+Log in and open the Collection page to track your own shinies. Four tabs split the view, and all four render the same grid of cards:
 
 - **All Shinies**: the full dex with your caught entries highlighted
-- **Caught**: only what you own, with catch dates shown as "time ago", inline editing, and a remove button
+- **Caught**: one card per entry you own, showing how you caught it and how long ago
+- **Evolved**: the entries that came from evolving another entry
 - **Missing**: everything you have not caught in any form yet
+
+The two checklist tabs (All Shinies, Missing) show one card per species and region pair, and clicking a card opens the add dialog. The two collection tabs (Caught, Evolved) show one card per recorded entry, and clicking a card opens a compact editor for that entry.
 
 Regional forms (Alolan, Galarian, Hisuian, Paldean) whose shiny is released in GO appear as **their own cards**, sorted right after their base species: Growlithe and Hisuian Growlithe are separate checklist items with independent caught state, counts, and sprites. Searching a region word ("hisuian") filters to those cards. The unique counter counts species and region pairs, so both Growlithes count separately.
 
@@ -40,13 +43,19 @@ True duplicates are allowed, you can record the same species, form, costume, and
 
 ### Grid view
 
-The shiny grid shows one card per species you own. When you own more than one entry for a species, a blue **xN** badge appears in the top-left corner of that card (for example, x3 if you have three records for Pikachu). Costumed entries show the actual costumed sprite, Party Hat Pikachu displays with its hat, Nightcap Snorlax displays with the cap, rather than the plain base shiny sprite. Costumed sprites now render for every eligible Pokemon rather than a handful, including Party Hat Venusaur, the GO Fest Sun Crown and Moon Crown Eevee and Pikachu, and a large batch of the real Pikachu costumes; a few sprites that pointed at the wrong art were corrected in the process.
+The checklist grid (All Shinies and Missing) shows one card per species and region pair. When you own more than one entry for a species, a blue **xN** badge appears in the top-left corner of that card (for example, x3 if you have three records for Pikachu). The Caught and Evolved grids work the other way round, one card per entry, so those same three Pikachu appear as three separate cards and carry no count badge. Costumed entries show the actual costumed sprite, Party Hat Pikachu displays with its hat, Nightcap Snorlax displays with the cap, rather than the plain base shiny sprite. Costumed sprites now render for every eligible Pokemon rather than a handful, including Party Hat Venusaur, the GO Fest Sun Crown and Moon Crown Eevee and Pikachu, and a large batch of the real Pikachu costumes; a few sprites that pointed at the wrong art were corrected in the process.
 
-### Caught list
+### Caught and Evolved cards
 
-Entries in the Caught tab show a subtitle line below the Pokemon name when any extra fields are set. The subtitle joins the set fields with a middle dot (`form · costume · event`), so an entry might read "Shadow · Party Hat · GO Fest 2025". The form badge is omitted when it is Normal; costume and event are omitted when blank.
+An entry card is laid out as a display case. The sprite sits on a lit pedestal, tinted warm gold for an ordinary catch and violet once the entry has been evolved, so evolved entries are separable from the rest of the grid at a glance without reading anything. The catch method is a small icon badge in the top left corner, named in a tooltip on hover, and is left off entirely for an entry with no method recorded. The evolved marker sits in the opposite corner.
 
-Each entry can be edited inline: click the edit button to update the form (dropdown), region (dropdown, shown only for species that have shiny regional forms in GO), method (dropdown), costume (autocomplete dropdown filtered to costumes available for that species, Pikachu shows its regional caps and Lucha Libre; Snorlax shows Night Cap; etc.), or event (autocomplete dropdown). The region selector exists precisely so entries logged before regional support can be retroactively marked with their form; saving swaps the row to the correct regional sprite and moves the caught badge to the right card. A remove button deletes the entry entirely. A counter in the tab header tracks how many unique species and region pairs you have collected.
+Below the sprite comes the name, then the catch date, which every entry has and which is therefore the one line always present. Extra fields render as coloured pills: **Shadow** in violet and **Purified** in pale blue (the same two colours the [IV Calculator](IV-Calculator) uses for those states), the costume in gold, and the event tag in a quiet slate. A card shows at most two pills followed by a `+N` counter naming the rest on hover, so a heavily documented catch never towers over a plain one, and a long costume name is truncated with an ellipsis rather than widening the card. An entry with no form, costume, or event shows no pill row at all.
+
+Click a card to open the editor for that one entry. It holds the form (dropdown), region (dropdown, shown only for species that have shiny regional forms in GO), costume (autocomplete filtered to costumes available for that species, Pikachu shows its regional caps and Lucha Libre; Snorlax shows Night Cap; etc.), event (autocomplete), method (dropdown), and catch date, plus the **Evolve** and **Remove** buttons. Each field saves as you change it. Typing a costume name previews the sprite in the editor immediately, and the card underneath updates once the save succeeds.
+
+Editing one field never rewrites another. In particular the catch date is only sent when you actually change it, so renaming a costume or correcting a method leaves the date exactly as it was. The region selector exists precisely so entries logged before regional support can be retroactively marked with their form; saving swaps the card to the correct regional sprite and moves the caught badge to the right checklist card. A counter in the page header tracks how many unique species and region pairs you have collected.
+
+Because each card is one entry, duplicates are edited independently: changing the costume on one of your three Pikachu leaves the other two alone.
 
 The **Evolve** button is region aware: a Galarian Meowth offers Perrserker (not Persian), an Alolan Rattata evolves into an Alolan Raticate, Galarian Slowpoke offers Galarian Slowbro or Slowking, and species whose base form cannot evolve in GO (base Qwilfish, base Linoone, base Mr. Mime) offer nothing until their entry is marked with the right region.
 

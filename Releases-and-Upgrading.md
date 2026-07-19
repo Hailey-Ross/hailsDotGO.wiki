@@ -22,7 +22,7 @@ A fresh install from a release tag, rather than tracking `main`.
 ```bash
 git clone https://github.com/Hailey-Ross/hailsDotGO.git
 cd hailsDotGO
-git checkout v0.1.7b
+git checkout v0.1.7c
 ```
 
 Alternatively, download the release tarball from the [Releases](https://github.com/Hailey-Ross/hailsDotGO/releases) page and extract it.
@@ -63,7 +63,7 @@ Moving an existing install up to a newer version.
 
 ```bash
 git fetch --tags
-git checkout v0.1.7b
+git checkout v0.1.7c
 make build            # rebuilds the TypeScript bundles and the Go binary
 ```
 
@@ -102,8 +102,19 @@ v0.1.7b is the migration baseline floor. The migrate tool recognises this single
 | Version | Highest applied section |
 |---|---|
 | v0.1.7b | 43 |
+| v0.1.7c | 43 |
 
 If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 43), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
+
+#### What v0.1.7c adds
+
+v0.1.7c is a hotfix release with **no database change**; the highest `migrate.sql` section stays at 43. Upgrading from v0.1.7b therefore needs no migration: step 2 above is a no-op for this release and `go run ./cmd/migrate` will report nothing pending. Rebuild and restart is the whole upgrade.
+
+It contains three things:
+
+- **Catch dates no longer drift.** A stored catch date is a calendar day at UTC midnight, but it was read back using the browser's local clock, so anyone west of UTC saw the day before. Because the collection editor saved whatever it was displaying, every edit to an unrelated field (renaming a costume, correcting a method) wrote that shifted day back, walking the date one day earlier each time. Reads and writes now agree on UTC, and the date is sent only when it actually changes. **Rows already affected keep their drifted value**: there is no repair step, so it is worth checking entries edited before this release and setting the day back once, after which it holds.
+- **Shiny collections sort by Pokedex number correctly.** The dex now comes from the server rather than being scraped out of the sprite filename, which had no number to find for costumed art (every costumed shiny sorted as 0) and found the variant id for regional forms (an Alolan Raticate sorted past 1000).
+- **My Collection reads as one page.** All four tabs render the same card grid, and clicking a caught entry opens a compact editor for it. See [Shiny Tracking](Shiny-Tracking).
 
 #### What v0.1.7b adds
 
