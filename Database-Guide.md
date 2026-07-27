@@ -29,7 +29,7 @@ go run ./cmd/migrate -status         # show applied vs pending
 
 It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, refuses to run on a fresh database (use `schema.sql` for those), and refuses an untracked database until you pass `-from <version>` so it never blasts every section at a partway-upgraded install. Fresh installs created from `schema.sql` already have a fully-recorded `schema_migrations` table.
 
-**v0.1.7b is the migration baseline floor.** As of this release the `-from` flag only recognises `v0.1.7b`; older version strings (`v0.1.6a` and earlier) are no longer accepted and will report `unknown version`. Migrations move forward from v0.1.7b only. If you are on a release older than v0.1.7b, do a fresh install from `schema.sql` (which seeds the full history through section 43) rather than trying to baseline in place. An install already tracked in `schema_migrations`, including the live site, is unaffected: it just runs `go run ./cmd/migrate` with no `-from` needed.
+**v0.1.7b is the migration baseline floor.** As of this release the `-from` flag only recognises `v0.1.7b`; older version strings (`v0.1.6a` and earlier) are no longer accepted and will report `unknown version`. Migrations move forward from v0.1.7b only. If you are on a release older than v0.1.7b, do a fresh install from `schema.sql` (which seeds the full history through section 44) rather than trying to baseline in place. An install already tracked in `schema_migrations`, including the live site, is unaffected: it just runs `go run ./cmd/migrate` with no `-from` needed.
 
 **Manual fallback.** You can still apply sections by hand: the `ALTER TABLE` statements are not idempotent, so run only the sections added since your last update, in order. The section headers carry dates where available.
 
@@ -59,6 +59,7 @@ It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, r
 | 41 | 2026-06-28 | Player reports: `type`, `reported_user_id`, `reason` columns on `bug_reports` (shared ticket tables) |
 | 42 | 2026-07-03 | Transactional email: `email_verified_at` column on `users` (existing accounts grandfathered as verified); `email_tokens` table |
 | 43 | 2026-07-05 | Regional form support in shiny collection: `region VARCHAR(16) NOT NULL DEFAULT ''` column on `user_shinies`, positioned after `form`. Kept separate from `form` so combinations like a Shadow Alolan catch stay representable |
+| 44 | 2026-07-25 | Shiny dex availability overrides: `shiny_dex_overrides` table, holding only admin corrections to the embedded National Dex baseline (`(dex, region)` primary key, nullable `in_go` and `shiny_released`, `note`, `updated_by`, `updated_at`) |
 
 A `schema_migrations` table (section PK, name, applied_at) tracks which sections have run; the migrate tool maintains it, and `schema.sql` seeds it for fresh installs.
 
@@ -92,6 +93,17 @@ Note that superadmin is **not** a role value in the database; it is matched by u
 | Table | Purpose |
 |---|---|
 | `user_shinies` | One row per caught shiny per user: PoGoAPI name key, form (empty string for default variant), region (regional form: `alolan`, `galarian`, `hisuian`, `paldean`, or empty), costume, event_tag, method, caught_at. `region` is stored separately from `form` so combinations like a Shadow Alolan catch stay representable. `evolved_at` is set when the user evolves the entry through the app (changes pokemon_id to the evolved form). Unique per (user, pokemon, form) via non-unique index (migration 33) |
+| `shiny_dex_overrides` | Admin corrections to the embedded shiny dex baseline: `(dex, region)` primary key, nullable `in_go` and `shiny_released`, a 255-char `note`, `updated_by` (FK to `users(id)`, `ON DELETE SET NULL`) and an auto-updating `updated_at`. Only rows that actually differ from the baseline are stored (migration 44) |
+
+The availability data itself is **not** in the database. The app embeds the full National Dex as `internal/pogodata/fallback/shiny_baseline.json`, carrying `in_go` and `shiny_released` for every species and for every regional or alternate form, and `shiny_dex_overrides` holds only the admin's corrections on top of it. That keeps the table sparse and means a corrected baseline shipped in a later release takes effect rather than losing to a stale override nobody remembers setting.
+
+Three rules follow from that design:
+
+- `region` is keyed exactly the way `user_shinies.region` is: an empty string is the species row, any other value is a regional or alternate form row.
+- `in_go` and `shiny_released` are NULLable, and NULL means "no opinion, use the baseline default". A row therefore states only what the admin actually changed.
+- A row that matches the baseline default in every column is `DELETE`d rather than stored, the same way `sprite_locks` treats `min_rank` 0.
+
+Rows are written from the admin panel's Shiny Dex tab, never by hand; see [API Reference](API-Reference) for the endpoints and [Admin Guide](Admin-Guide) for the workflow.
 
 ### Site settings
 

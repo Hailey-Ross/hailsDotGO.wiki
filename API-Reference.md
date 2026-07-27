@@ -1,8 +1,8 @@
 # API Reference
 
-hailsDotGO exposes a read-only JSON API for the game data it aggregates, a set of session-authenticated endpoints used by the site frontend, and a private API tier for trusted consumers. This page documents the endpoints, rate limits, and authentication rules. A live, always-current version of the public and private API tables is on the site itself: open https://pogo.hails.live/credits and switch to the **API** tab.
+hailsDotGO exposes a read-only JSON API for the game data it aggregates, a set of session-authenticated endpoints used by the site frontend, and a private API tier for trusted consumers. This page documents the endpoints, rate limits, and authentication rules. A live, always-current version of the public and private API tables is on the site itself: open https://pogo.hails.app/credits and switch to the **API** tab.
 
-All endpoints are relative to the site root (for the production instance, `https://pogo.hails.live`). Errors are returned as JSON objects of the form `{"error": "message"}` with an appropriate HTTP status.
+All endpoints are relative to the site root (for the production instance, `https://pogo.hails.app`). Errors are returned as JSON objects of the form `{"error": "message"}` with an appropriate HTTP status.
 
 ## Public data endpoints
 
@@ -17,6 +17,13 @@ No authentication required. All responses carry `Cache-Control: public, max-age=
 | `/api/events/{id}` | GET | Sanitized HTML detail for one event; `id` must match `^[a-z0-9-]{1,128}$` | 30 per 2 minutes |
 | `/api/pokemon` | GET | Pokemon base stats | 10 per 2 minutes |
 | `/api/moves` | GET | `{"fast": [...], "charged": [...]}` move data | 10 per 2 minutes |
+
+The combined bundle carries two optional keys alongside the long-standing `shinies` map (`/api/data`, `/api/app/data`, `/api/private/data`, and `/api/mobile/v1/data` all serve the same blob):
+
+- `shinyDex`: the full National Dex keyed by Pokedex number as a string, exactly the way `shinies` is keyed, each entry `{id, name, in_go, shiny_released}`. `shinies` stays the released-only view, so this is the superset that also carries species whose shiny is not catchable yet.
+- `regionalShinyOverrides`: admin corrections for regional and alternate forms, a species name to region tag to `shiny_released` map.
+
+Both keys are omitted entirely when no baseline is embedded and `regionalShinyOverrides` is omitted when no form override exists, so a client must degrade to `shinies` alone rather than render an empty page.
 
 ### Bandwidth cap
 
@@ -88,6 +95,24 @@ The costumed sprites those labels resolve to are served by a public proxy:
 | Endpoint | Method | Purpose |
 |---|---|---|
 | `/api/costume-sprite/{file}` | GET | Serves a shiny costume sprite from the app's own origin (pulled from the mined-asset CDN once, cached, served immutably). Only filenames the catalog can produce are allowed |
+
+Admin-only shiny dex availability (Admin role required): which species are in Pokemon GO and which have a shiny released. These write corrections on top of the embedded National Dex baseline, so a shiny release is a checkbox rather than a deploy. See the [Admin Guide](Admin-Guide) Shiny Dex tab and [Database Guide](Database-Guide) for the storage model:
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/admin/shiny-dex` | GET | Every species and every regional form with its effective flags, the baseline defaults behind them, and who overrode what. Returns `{"species": [...], "regional": [...]}`. Species rows carry `dex`, `name`, `gen`, the effective `in_go` and `shiny_released`, their `default_*` values, `upstream_shiny` and `overridden`; regional rows carry `dex`, `name`, `region`, `sprite_url`, `shiny_released`, `default_shiny_released` and `overridden`. Both add `note`, `updated_by` and `updated_at` where an override exists, so the panel can answer "why is this on?" without a second request. Answers 500 if migration 44 has not run |
+| `/api/admin/shiny-dex/{dex}` | PUT | Set the flags for one species or one regional form; body `{"region": "", "in_go": true, "shiny_released": true, "note": "..."}`. Returns `{"ok": true, "overridden": bool}` |
+| `/api/admin/shiny-dex/{dex}` | DELETE | Reset the row back to the baseline default by dropping the override; the row is selected with `?region=` (omit it for the species row) |
+| `/api/admin/shiny-dex/bulk` | POST | Set many rows at once, for multi-select and "accept all suggestions"; body `{"items": [{"dex": N, "region": "", "in_go": bool, "shiny_released": bool, "note": "..."}]}`, capped at 200 items. Returns `{"ok": true, "applied": N, "errors": [...]}`, so a partially valid batch still applies the rows it can |
+
+Semantics shared by all three write endpoints:
+
+- `region` is empty for the species row, or one of the regional and alternate form codes `/api/shinies` accepts (`alolan`, `galarian`, `therian`, and friends).
+- `in_go` and `shiny_released` are nullable. Omitting one, or sending `null`, leaves that column's default in place. A `null` `note` leaves the stored note alone, which is what the row editor sends when only a checkbox moved; a string replaces it (255 chars max).
+- `in_go` cannot be set on a regional form (400): the game either has the form or it does not, and that is the species' business. `shiny_released: true` together with `in_go: false` is also rejected (400).
+- An unknown Pokedex number, or a regional form the species does not have, returns 404.
+- Writes store only what differs. A request whose result matches the effective default in every column deletes the row instead of storing it, so a corrected baseline shipped later takes over.
+- Every write reloads the in-memory override set and recomputes the served data blobs, so `shinyDex` and `regionalShinyOverrides` are current on the next data fetch without a restart.
 
 ### Bug and player report endpoints
 

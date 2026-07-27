@@ -1,6 +1,6 @@
 # Admin Guide
 
-This is the practical handbook for hailsDotGO staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs (Settings, Users, Raids, Awards, Tags, Tag Requests, Translator Apps, Translations, Pages, Costumes, Donations, Site Stats) and note the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
+This is the practical handbook for hailsDotGO staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs (Settings, Users, Raids, Awards, Tags, Tag Requests, Translator Apps, Translations, Pages, Costumes, Shiny Dex, Donations, Site Stats) and note the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
 
 Role shorthand used below: **Mod+** means moderator, admin, or superadmin; **Admin+** means admin or superadmin; **Superadmin** means only the account named by `SUPERADMIN_USER`.
 
@@ -161,12 +161,55 @@ Hit **Save** on any row to apply. The change takes effect immediately, the /sett
 The backlog of costumes the game has that nobody has named yet. A costume with no label cannot appear in the shiny picker, so this list is exactly what trainers cannot record yet. Each is shown with its **real shiny artwork**, which matters: the game's internal code names are misleading (the code "May 2019" is actually a straw hat, not the Detective Pikachu hat), and that is how four costumes historically ended up pointing at the wrong picture. Look at the art before you name it.
 
 - **Name a costume**: type the label trainers will see and type. It is available in the shiny checklist **immediately, with no deploy** (the name lands in a server-side overlay merged over the embedded `labels.json`, the same mechanism as approved translations). Naming is **add-only**: a code that already has a label cannot be renamed, because labels are user data and renaming one would orphan every saved entry that used it. A confirmation prompt fires if the label shares no word with the art's known name.
+- **Aliases** are the answer when a costume is findable only under the wrong name. A label can carry alternate spellings in `labels.json`, so the costume field finds it by the name the game uses as well as the one the site shows: searching "Professor Willow's assistant" turns up "Willow's Lab Coat". Matching is on substrings, so a fragment such as "lab coat" is enough. Aliases are a repository edit rather than a panel action, and they exist precisely so a badly named costume can be made findable **without** renaming it, which would blank the sprite on every catch already saved under the old label.
 - **Not a costume**: dismiss a code the game flags as a costume but no trainer would ever record, such as the Gimmighoul coins.
 - **Zoom the art**: clicking a costume's thumbnail opens it at full size on **every species that can wear it**, since most costumes are shared across a whole family and the small preview only shows the first one, which is not much to name from.
-- **Fetch new costumes**: checks the mined-asset data for costume codes the compiled catalog does not know about yet, and reports the asset commit the catalog was built from so you can see how old it is. This is **read-only**: it cannot pull a new costume in. Picking one up requires regenerating the catalog (`make costumes`) and deploying, see [Building and Development](Building-and-Development).
+- **Fetch new costumes**: asks the game's mined asset files whether any costume codes exist that the compiled catalog has not picked up yet, and reports the asset commit the catalog was built from so you can see how old it is. This is **read-only**: it cannot pull a new costume in. Picking one up requires regenerating the catalog (`make costumes`) and deploying, see [Building and Development](Building-and-Development).
 - The **data-health panel** now reports how many costumes are waiting to be named, rather than reporting "in sync" while costumes sat unusable.
 
+**Fetch new costumes** was broken for a long time, which is worth knowing if you ever trusted its answer. Mined costume art comes in two filename shapes, and the check recognised only one of them; every costume released since roughly 2024 uses the other, so it reported "nothing new" no matter what had shipped. It now applies exactly the test `make costumes` applies (the game's own costume flag from the masterfile, plus any code an existing label already vouches for), while still ignoring regional, Mega and Gigantamax forms, which share that filename shape but are not costumes. Two things about the answer also changed: it says **"no new codes upstream"** out loud instead of rendering nothing when there is nothing to report, and the result now stays on screen instead of being wiped a moment later by the list refresh behind it. A working check that went silent and then blank was indistinguishable from a dead button. If the masterfile itself is unreachable, the check still reports what it could confirm and says how many codes it could not judge, rather than turning red.
+
 Undoing a name is possible only while no saved `user_shinies` row uses that label; otherwise it is refused, because removing it would blank the costume art on those entries. Names added here also auto-sync back into `internal/costumes/labels.json` through an auto-opened PR on the `costume-labels` branch (debounced, on startup and a 12 hour backstop) when `GITHUB_TOKEN` and `GITHUB_REPO` are configured, so a name is never stranded only on the server's disk. For how costume data is structured and generated, see [Data Sources](Data-Sources) and [Shiny Tracking](Shiny-Tracking).
+
+## Shiny Dex tab (Admin+)
+
+Which species exist in Pokemon GO, and which of those have a shiny that is actually catchable. The full National Dex (1,025 species plus the regional and alternate forms) ships compiled into the app as a baseline; this tab records only where staff disagree with it. The point of the tab is that when Niantic releases a shiny, an admin ticks a box here and the site serves it **immediately**: no code change, no rebuild, no deploy. What the flags do out on the site is covered in [Shiny Tracking](Shiny-Tracking); unreleased species are hidden on My Collection unless a trainer asks to see what is coming.
+
+The tab is two separate tables, species and forms, because they are not editable in the same way.
+
+### Species table
+
+One row per National Dex entry, showing its dex number, name, generation and two checkboxes:
+
+- **in_go**: the species exists in Pokemon GO at all.
+- **shiny_released**: its shiny is catchable.
+
+Ticking the shiny on a species that is not in the game is refused, since that is not a state the game can be in. Each checkbox's tooltip states the shipped default for that flag, so you can always tell a staff decision from the baseline's. A row somebody has changed carries an **overridden** pill (hover it for who changed it, when, and the reason if one was recorded) and gains a **Reset** button. A row that upstream lists as shiny while the site does not gets an **upstream says shiny** pill.
+
+Above the table:
+
+- **Search** by name or by dex number.
+- **Generation filter**, Gen 1 (Kanto) through Gen 9 (Paldea).
+- **Status filter**: Needs attention, All species, Shiny released, In GO shiny not released, Not in Pokemon GO, Overridden only. **Needs attention is the default view**, and it means the rows worth acting on: anything upstream disagrees with, plus every existing override, so an override never quietly becomes invisible policy.
+- **Accept N upstream suggestions**: appears only when upstream lists shinies the site is not serving, and turns them all on in one request. Capped at 200 species per press; press it again for the rest.
+
+Rendering is capped at 300 rows. When a filter matches more than that, the table says so explicitly ("Showing 300 of 1025. Narrow the filters to see the rest.") rather than truncating silently, so a species is never missing just because it fell off the end. The form table caps the same way.
+
+Edits save the moment a checkbox moves and the row reports **Saved**; there is no separate save button.
+
+### Regional and alternate forms table
+
+Regional variants, alternate battle formes, the Unown letters and the Vivillon patterns, each with its shiny sprite, under its own search box. Only **shiny_released** is editable here: the game either has a form or it does not, and that is the species' business, so a form inherits `in_go` from its species and the API rejects any attempt to set it on a form. Scatterbug and Spewpa are absent on purpose, since they carry Vivillon's patterns rather than owning them and follow whatever Vivillon says.
+
+### Overrides against the shipped baseline
+
+Worth understanding before editing anything here:
+
+- The app embeds the entire National Dex baseline. The `shiny_dex_overrides` table stores **only the rows that differ from it**, so it stays sparse. A save whose result matches the shipped default in every column deletes the row instead of storing it.
+- **Reset** deletes the override outright, returning the row to the baseline value, including whatever a later release ships for it.
+- Because only genuine disagreements are stored, a corrected baseline in a future version simply takes effect. It never has to fight a stale override nobody remembers setting, and an admin's real corrections are never overwritten by one.
+
+For the table itself see [Database Guide](Database-Guide), and for the endpoints see [API Reference](API-Reference). All four of them (read, set, reset, and the bulk write) are behind the same **Admin+** check as the rest of this tab, and moderators do not see the tab at all.
 
 ## Bug Reports tab (Mod+)
 

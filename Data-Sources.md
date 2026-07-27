@@ -1,22 +1,23 @@
 # Data Sources
 
-hailsDotGO does not invent any game data: everything on the site is aggregated from community-maintained sources, cached aggressively, and served from memory. This page lists every external source, what it provides, how often it is fetched, and how the app stays up even when all of them are unreachable.
+hailsDotGO does not invent any game data: everything on the site is aggregated from community-maintained sources, cached aggressively, and served from memory. The one exception is shiny availability, which the app now owns as a curated, embedded data set after the upstream source stopped updating (see below). This page lists every external source, what it provides, how often it is fetched, and how the app stays up even when all of them are unreachable.
 
 ## Source overview
 
 | Source | Provides | Fetched by | Cadence |
 |---|---|---|---|
-| [PoGoAPI](https://pogoapi.net) | Base stats, current movesets, fast/charged moves, CP multipliers, shiny availability, shadow list, type effectiveness, Pokemon types | Server | Every 6 hours |
+| [PoGoAPI](https://pogoapi.net) | Base stats, current movesets, fast/charged moves, CP multipliers, shiny releases (additive only, see below), shadow list, type effectiveness, Pokemon types | Server | Every 6 hours |
 | [pokemon-go-api](https://github.com/pokemon-go-api/pokemon-go-api) (GitHub Pages) | Current raid bosses (`raidboss.json`) and Max Battles (`maxbattles.json`) | Server | Six scheduled refreshes per day |
 | [ScrapedDuck](https://github.com/bigfoott/ScrapedDuck) | LeekDuck events feed (`events.min.json`) | Server | Every 30 minutes |
 | [LeekDuck](https://leekduck.com) event pages | Per-event detail HTML (scraped and sanitized) | Server | Re-fetched when older than 12 hours |
 | [PokeAPI](https://pokeapi.co) | Pokemon sprites, species flavor text, genus, cries, form sprites (browser); official localized Pokemon names (server) | Browser and server | On demand; names every 6 hours |
 | [Open-Meteo](https://open-meteo.com) | Geocoding plus current weather for the weather boost feature; no API key needed | Server | Cached until the next half-hour boundary |
 | [PokeMiners / pogo_assets](https://github.com/PokeMiners/pogo_assets) | Mined Pokemon GO assets: which costume codes and shiny art exist, and the sprite images themselves | Build tool (catalog) and server (sprite proxy) | Catalog regenerated on demand; sprites fetched once, cached |
-| [WatWowMap Game Master](https://github.com/WatWowMap/Masterfile-Generator) | Costume pretty names and the `isCostume` flag, cross-checked against the mined assets | Build tool (`cmd/synccostumes`) | On demand, when regenerating the catalog |
+| [WatWowMap Game Master](https://github.com/WatWowMap/Masterfile-Generator) | Costume pretty names and the `isCostume` flag, cross-checked against the mined assets | Build tool (`cmd/synccostumes`) and server (admin costume drift check), both through `internal/masterfile` | On demand: regenerating the catalog, or an admin running the costume check |
 | [Pokemon Showdown](https://play.pokemonshowdown.com) | Full trainer sprite library for avatars (all generation groups) | Server (proxied) | Fetched once, cached in memory |
 | [Dreamstone Mysteries](https://github.com/dsmyst/dreamstone-mysteries) | GBA-style trainer sprites | Bundled in the repo | Never fetched |
 | [pokeemerald-expansion (RHH)](https://github.com/rh-hideout/pokeemerald-expansion) | FRLG-style trainer sprites | Bundled in the repo | Never fetched |
+| [Pokemon GO Fandom wiki](https://pokemongo.fandom.com) | Cross-check only for shiny availability, never used by the running app | Audit script (`npm run check:fandom`) | Manually, before a release |
 
 ## PoGoAPI
 
@@ -28,9 +29,61 @@ Localized Pokemon names used to come from PoGoAPI's `pokemon_names` endpoint, bu
 
 `pogoapi.net/api/v1/pokemon_evolutions.json` is a full evolution-family and candy-cost dataset (roughly 1,098 entries) fetched on the same server-side schedule as the rest of PoGoAPI, with an embedded snapshot compiled into the binary as a fallback. It powers the candy-line species identification used by the IV Calculator screenshot OCR: when a Pokemon is nicknamed, the visible candy name plus the evolution family narrows down which species the screenshot shows.
 
+## Shiny availability (owned locally)
+
+Which species exist in Pokemon GO, and which of them have a shiny released, is the one data set the app no longer outsources.
+
+### Why it moved
+
+Availability used to be answered by a single question: is this dex number a key in the PoGoAPI `shiny_pokemon` map? Absence was the signal for "not released yet", so when PoGoAPI stopped adding new releases in early 2026 nothing broke loudly. The list simply fell **141 species behind**, Shiny Solgaleo (released 22 July 2026) among them, while the site went on insisting those shinies did not exist. A source that quietly stops updating is indistinguishable, from the outside, from a source that keeps saying no.
+
+### The embedded baseline
+
+`internal/pogodata/fallback/shiny_baseline.json` now carries the whole National Dex, one row per species (1025 rows as shipped: 951 in Pokemon GO, 885 with a shiny released). Each row is `{id, name, in_go, shiny_released}`, where `in_go` says the species exists in Pokemon GO and `shiny_released` says its shiny is catchable. The file is `go:embed`ed and read once at startup by `internal/pogodata/shinydex.go`.
+
+Merging happens in exactly one function, `rebuildShinyLocked`, which every path runs through (embedded fallback, disk cache, the 6 hour refresh, and the admin scraper check), so no refresh can drop a correction. The precedence is:
+
+```
+admin override  >  (baseline OR upstream presence)
+```
+
+Upstream is **additive**. A species PoGoAPI lists can turn `shiny_released` on; a species it omits can never turn it off. An audit on 2026-07-04 found zero false positives across 863 upstream entries and 21 false negatives, so what upstream affirms is trustworthy and what it leaves out proves nothing. The union also means that if PoGoAPI ever resumes, new releases heal themselves with no admin action, and a species upstream knows about that the baseline has never heard of (a new generation landing there first) is still served rather than dropped.
+
+Two shapes reach the client. `shinies` stays released-only, because `/api/data`, `/api/app/data`, `/api/private/data` and the mobile app all read it already; the new sibling key `shinyDex` carries all 1025 rows with their flags. Both are optional, so a client that gets neither degrades to the old released-only behaviour. A missing or unparseable baseline is a supported state as well: the store then serves the upstream shiny list unchanged instead of taking the page down.
+
+### Regional and alternate forms
+
+The baseline is species level. Form availability (Alolan, Galarian, Hisuian, the three Paldean Tauros, Vivillon patterns, and the rest) lives in `ts/shared/regionalForms.ts` for the client and `internal/handlers/regional.go` for the server, with a parity script keeping the two in step (see [Building and Development](Building-and-Development)). Admin corrections for forms reach the client as a sparse `regionalShinyOverrides` map, species name to region tag to `shiny_released`, overlaid on the compiled-in defaults.
+
+### Admin corrections
+
+Anything the baseline gets wrong is fixed at runtime rather than in a release. The `shiny_dex_overrides` table (migration 44) holds admin corrections only, keyed by `(dex, region)`, with `NULL` meaning "use the baseline default". A row that agrees with the effective default in every column is deleted rather than stored, so the table stays sparse and a corrected baseline shipped later takes effect instead of losing to a stale override nobody remembers setting. A shiny release is therefore a checkbox, not a data edit plus a rebuild plus a deploy. See [Admin Guide](Admin-Guide) for the editor and [Database Guide](Database-Guide) for the columns.
+
+One asymmetry is worth knowing: an override wins in both directions for `shiny_released`, but not for `in_go`. A released shiny forces `in_go` true, because a species you can catch a shiny of is self evidently in the game.
+
+### Regenerating the baseline
+
+`node scripts/build-shiny-baseline.mjs` rewrites the file, and `node scripts/build-shiny-baseline.mjs --check` verifies that the committed copy still matches a rebuild. Flags and names deliberately come from different places:
+
+- **Flags** (`in_go`, `shiny_released`) come from curated research fragments under `.claude/tmp/`, split by dex range. That directory is not committed, so a fresh clone cannot rebuild; `--check` then degrades to validating the committed file on its own terms (present, no BOM, 1025 species).
+- **Names** are derived mechanically from the stats feed the app already ships, `internal/pogodata/fallback/pokemon.json`. Nobody types a name by hand: `user_shinies.pokemon_id` stores the species **name**, so one hand-typed "Farfetch'd" with the wrong apostrophe would orphan real collection rows. Basculegion is the single documented exception, since the stats feed carries no row for it.
+
+The script refuses to write if a fragment is missing or carries a BOM, if two fragments cover the same dex, if any dex in 1 to 1025 is uncovered, if a row is `shiny_released` without `in_go`, or if the result would drop a species that `shinies.json` or `shinies_supplement.json` already lists as shiny.
+
+Because a fresh clone cannot re-run the generator, the load-bearing guard is `TestShinyBaselineIntegrity` in `internal/pogodata/shinydex_test.go`, which runs on every `go test` and re-checks all of the above against the embedded file, including name-for-name equality with the stats feed.
+
+### Auditing against the wiki source
+
+`npm run check:fandom` (`scripts/check-shiny-dex-vs-fandom.mjs`) is the answer to "how do we avoid falling behind again". It compares our data against a live third source, Fandom's List of Shiny Pokemon, read through the MediaWiki API (`action=parse`), because the normal page URL returns 403 to anything that is not a browser and the rendered HTML is required: hundreds of entries resolve availability through template conditionals that the wikitext does not show. It checks two levels:
+
+- **Species**: every row of the baseline against the page. The page is form level, roughly 1,400 entries for 1025 species, so a species counts as released if **any** of its forms is not greyed out.
+- **Forms**: every entry in `ts/shared/regionalForms.ts`, matched to the page by image filename through an explicit key table (the visible name is useless, since every Vivillon row just reads "Vivillon"). A form with no entry in that table is reported as unmatched rather than skipped, and the one known gap in Fandom's own data (Vivillon Archipelago) is a documented note that turns back into a failure if Fandom ever fills it in.
+
+It is deliberately **not** part of `npm run check`. That chain has to stay offline and deterministic, and a network fetch inside it would make an unrelated change fail whenever Fandom is slow or its markup shifts. Run this before a release, or when a trainer reports a missing shiny. Fandom is a third source and not gospel: confirm against Serebii and a dated announcement before changing anything, and use the admin tab for anything urgent.
+
 ### Shiny supplement (locally curated)
 
-`internal/pogodata/fallback/shinies_supplement.json` is a small hand-maintained list that fills gaps where PoGoAPI stopped tracking some newer shiny releases (about 21 Pokemon, for example the Scorbunny and Sobble lines, the Honedge line, Mr. Rime, and Ursaluna). It is merged over the upstream shiny data in memory, always wins on conflict, and survives every refresh, so a shiny the upstream feed is missing still shows as available. It is bundled in the repository, never fetched over the network.
+`internal/pogodata/fallback/shinies_supplement.json` is a small hand-maintained list of about 21 Pokemon (for example the Scorbunny and Sobble lines, the Honedge line, Mr. Rime, and Ursaluna) that the upstream feed missed. It is merged over the upstream shiny blob in memory before the baseline union, always wins on conflict, and survives every refresh. The disk cache keeps a pristine upstream mirror so the admin drift detection still works. It is bundled in the repository and never fetched over the network. The baseline has made it largely redundant, but it is kept because it is what the released set is checked against: neither a regeneration nor a refresh may drop a species it lists.
 
 ## pokemon-go-api (raid bosses and Max Battles)
 
@@ -70,13 +123,15 @@ The weather boost feature resolves a user's saved city to coordinates with Open-
 
 Costume sprites and the list of which Pokemon can wear which costume come from mined Pokemon GO assets, not from PokeAPI. The build-time tool `cmd/synccostumes` (`make costumes`) reads the **PokeMiners/pogo_assets** tree, where the filename grammar itself is the data: the presence of a `pm{dex}.{code}.s.icon.png` file proves both that a species can wear a costume and that its shiny art exists. The **WatWowMap Game Master** supplies the pretty names and an `isCostume` flag, cross-checked against the mined assets to catch codes whose internal name is misleading. The tool writes `internal/costumes/catalog.json`, which is compiled into the binary; see [Building and Development](Building-and-Development) for the regeneration workflow and [Shiny Tracking](Shiny-Tracking) for how the catalog drives the picker.
 
+Reading that masterfile is its own package, `internal/masterfile`, because two callers must not disagree about it: `cmd/synccostumes` when it derives the catalog, and `internal/costumes` when the admin panel asks whether upstream has a costume that has not been synced yet. When the drift check carried its own cheaper rule (keep `.c` codes, discard every `.f` code) it could not see a single costume the game had shipped since roughly 2024, because they are all `.f`, and it reported "nothing new" every time. The package deliberately sits outside `internal/costumes`, which `go:embed`s `catalog.json`, so the tool that regenerates that file cannot be broken by the file being mid-write. The masterfile URL is unpinned, unlike the pinned asset CDN: it supplies names and flags only, so a bad fetch degrades a label instead of breaking a sprite, and an unreachable masterfile makes the admin check report how many codes it could not judge rather than turning red.
+
 At runtime the sprite images are not hotlinked. Each is pulled from the mined-asset CDN exactly once by the proxy at `GET /api/costume-sprite/{file}`, cached, and re-served immutably (the origin URL is pinned to an asset commit), so browsing the shiny dex never sends a per-costume request to a third party.
 
 ## Caching and offline resilience
 
 The app survives every source being down:
 
-1. **Embedded fallback**: baseline JSON for the core PoGoAPI data sets is compiled into the binary from `internal/pogodata/fallback/`, so a fresh install boots with working data and no network at all.
+1. **Embedded fallback**: baseline JSON for the core PoGoAPI data sets is compiled into the binary from `internal/pogodata/fallback/`, so a fresh install boots with working data and no network at all. Shiny availability is not merely a fallback there: `shiny_baseline.json` is the primary source, and the network can only add to it.
 2. **Disk cache**: every successful fetch is written to the cache directory (`CACHE_DIR`, default `./cache`); at startup anything on disk overlays the embedded fallback.
 3. **Network**: background refreshers then overlay live data as it arrives. A failed refresh keeps the last good payload.
 
@@ -84,4 +139,4 @@ Public consumers read the same in-memory store through the endpoints in the [API
 
 ## Attribution
 
-hailsDotGO exists because of the people maintaining these projects: PoGoAPI, pokemon-go-api, ScrapedDuck, LeekDuck, PokeAPI, Open-Meteo, PokeMiners, WatWowMap, Pokemon Showdown, Pokemon Dreamstone Mysteries, and pokeemerald-expansion (Rom Hacking Hideout). The in-app credits page (https://pogo.hails.live/credits) carries the canonical attribution list, split by how each source is used. If you operate one of these sources and have concerns about how your data is used, please open an issue on the repository.
+hailsDotGO exists because of the people maintaining these projects: PoGoAPI, pokemon-go-api, ScrapedDuck, LeekDuck, PokeAPI, Open-Meteo, PokeMiners, WatWowMap, Pokemon Showdown, Pokemon Dreamstone Mysteries, and pokeemerald-expansion (Rom Hacking Hideout). The in-app credits page (https://pogo.hails.app/credits) carries the canonical attribution list, split by how each source is used. If you operate one of these sources and have concerns about how your data is used, please open an issue on the repository.
