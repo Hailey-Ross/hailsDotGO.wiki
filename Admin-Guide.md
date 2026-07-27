@@ -1,6 +1,6 @@
 # Admin Guide
 
-This is the practical handbook for hailsDotGO staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs (Settings, Users, Raids, Awards, Tags, Tag Requests, Translator Apps, Translations, Pages, Costumes, Shiny Dex, Donations, Site Stats) and note the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
+This is the practical handbook for hailsDotGO staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs, which the nav groups as Site Config (Settings, Pages, Donations), Users and Moderation (Users, Bug Reports, Player Reports), Community (Awards, Tags, Tag Requests, Feedback Options, Trainer Avatars, Costumes, Shiny Dex), Localization (Translator Apps, Translations), Raids, and System (Site Stats). Each section notes the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
 
 Role shorthand used below: **Mod+** means moderator, admin, or superadmin; **Admin+** means admin or superadmin; **Superadmin** means only the account named by `SUPERADMIN_USER`.
 
@@ -173,7 +173,7 @@ Undoing a name is possible only while no saved `user_shinies` row uses that labe
 
 ## Shiny Dex tab (Admin+)
 
-Which species exist in Pokemon GO, and which of those have a shiny that is actually catchable. The full National Dex (1,025 species plus the regional and alternate forms) ships compiled into the app as a baseline; this tab records only where staff disagree with it. The point of the tab is that when Niantic releases a shiny, an admin ticks a box here and the site serves it **immediately**: no code change, no rebuild, no deploy. What the flags do out on the site is covered in [Shiny Tracking](Shiny-Tracking); unreleased species are hidden on My Collection unless a trainer asks to see what is coming.
+Which species exist in Pokemon GO, and which of those have a shiny that is actually catchable. The full National Dex (1,025 species) ships compiled into the app as a baseline; this tab records only where staff disagree with it. Form availability is not in that baseline, it comes from the form tables compiled into the app, and this tab's second table is how you correct it. The point of the tab is that when Niantic releases a shiny, an admin ticks a box here and the site serves it **immediately**: no code change, no rebuild, no deploy. What the flags do out on the site is covered in [Shiny Tracking](Shiny-Tracking); unreleased species are hidden on My Collection unless a trainer asks to see what is coming.
 
 The tab is two separate tables, species and forms, because they are not editable in the same way.
 

@@ -25,7 +25,11 @@ The app is designed as a single instance: raid matchmaking is serialized with an
 | `internal/db/` | MySQL connection setup |
 | `internal/handlers/` | All HTTP handlers: pages, JSON APIs, admin tools, raid lobbies, trust, awards, store, PayPal, weather, sprites, translations |
 | `internal/i18n/` | Embedded locale JSON plus runtime override loading (see [Localization](Localization)) |
-| `internal/pogodata/` | The game data store, external fetchers, disk cache, embedded fallback JSON, event page scraper |
+| `internal/costumes/` | Costume codes, labels and aliases, and the drift check that asks the mined asset list what the site has not picked up yet (see [Data Sources](Data-Sources)) |
+| `internal/masterfile/` | Fetches and parses the game's mined asset filename list, shared by the costume sync tool and the admin drift check |
+| `internal/mail/` | Transactional email through Resend (password reset, email verification) |
+| `internal/migrate/` | The migration engine behind `cmd/migrate`, including the released version to section baseline map (see [Releases and Upgrading](Releases-and-Upgrading)) |
+| `internal/pogodata/` | The game data store, external fetchers, disk cache, embedded fallback JSON (including the shiny availability baseline), event page scraper |
 | `internal/server/` | Router wiring (`server.go`), security headers, the per-IP bandwidth limiter (`bwlimit.go`) |
 | `templates/` | `base.html` layout plus one template per page (`raids.html`, `admin.html`, ...) |
 | `ts/` | TypeScript sources, bundled by esbuild into `static/js/` |

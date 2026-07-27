@@ -7,7 +7,8 @@ The frontend is plain TypeScript bundled with esbuild into one self contained fi
 `package.json` defines the whole build (esbuild ^0.24, TypeScript ^5.6):
 
 ```
-esbuild ts/raids.ts ts/dps.ts ts/pvp.ts ts/events.ts ts/shinies.ts ts/iv.ts ts/raidfinder.ts ts/notifications.ts ts/social.ts
+esbuild ts/raids.ts ts/dps.ts ts/pvp.ts ts/events.ts ts/iv.ts ts/shinies.ts ts/raidfinder.ts
+  ts/trainer.ts ts/social.ts ts/notifications.ts ts/bugreport.ts ts/reports.ts ts/playerreport.ts
   --bundle --outdir=static/js --target=es2020 --minify
 ```
 
@@ -26,8 +27,12 @@ esbuild ts/raids.ts ts/dps.ts ts/pvp.ts ts/events.ts ts/shinies.ts ts/iv.ts ts/r
 | `ts/raidfinder.ts` | `raidfinder.js` | `templates/trainers.html` | `/trainers`, Raid Finder tab ([Raid-Finder](Raid-Finder)) |
 | `ts/notifications.ts` | `notifications.js` | `templates/base.html` | 🔔 badge poller, toast display, and ding sound, loaded on every page for logged-in users |
 | `ts/social.ts` | `social.js` | `templates/trainer.html` | Social action buttons (Add/Remove Friend, Block/Unblock) on trainer profile pages |
+| `ts/trainer.ts` | `trainer.js` | `templates/trainer.html` | Trainer profile page, including the shiny detail modal |
+| `ts/bugreport.ts` | `bugreport.js` | `templates/base.html` | Bug report dialog, loaded on every page ([Bug-Reports](Bug-Reports)) |
+| `ts/playerreport.ts` | `playerreport.js` | `templates/base.html` | Player report dialog, loaded on every page ([Player-Reports](Player-Reports)) |
+| `ts/reports.ts` | `reports.js` | `templates/reports.html` | `/reports`, the report queue ([Bug-Reports](Bug-Reports)) |
 
-The Trainer Directory tab of `/trainers` and pages like settings, admin, translate, friends, and notifications use inline `<script>` blocks in their templates instead of bundles.
+Pages like settings, admin, translate, friends, and notifications use inline `<script>` blocks in their templates instead of bundles.
 
 ## Shared modules (`ts/shared/`)
 

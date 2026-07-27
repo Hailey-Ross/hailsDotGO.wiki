@@ -108,6 +108,9 @@ Admin-only shiny dex availability (Admin role required): which species are in Po
 Semantics shared by all three write endpoints:
 
 - `region` is empty for the species row, or one of the regional and alternate form codes `/api/shinies` accepts (`alolan`, `galarian`, `therian`, and friends).
+
+Semantics of PUT and bulk specifically (DELETE takes no body and validates only that the path parameter is a number, so resetting a row that has no override, or naming a form the species does not have, is a no op that still answers 200):
+
 - `in_go` and `shiny_released` are nullable. Omitting one, or sending `null`, leaves that column's default in place. A `null` `note` leaves the stored note alone, which is what the row editor sends when only a checkbox moved; a string replaces it (255 chars max).
 - `in_go` cannot be set on a regional form (400): the game either has the form or it does not, and that is the species' business. `shiny_released: true` together with `in_go: false` is also rejected (400).
 - An unknown Pokedex number, or a regional form the species does not have, returns 404.
