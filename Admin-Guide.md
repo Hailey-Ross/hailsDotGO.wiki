@@ -53,6 +53,39 @@ Search and manage every account. Required role per action:
 | Toggle API access | Superadmin | Grantable to any account; gates the private API |
 | Toggle translator | Superadmin | Gates the `/translate` workspace |
 | Assign / remove tags | Mod+ | Store-earned custom tags must be managed from Tag Requests instead |
+| Delete account permanently | Superadmin | Irreversible. Requires typing the target username exactly; see below |
+
+### Deleting an account
+
+`POST /admin/users/{id}/delete`, superadmin only, rate limited to 10 per 5 minutes per IP.
+There is no soft-delete tombstone and nothing is archived, so the request must carry a
+`confirm_username` that exactly matches the target's current username. The panel shows a
+warning and a confirmation box behind the **Delete Account** button; the check is repeated
+on the server against the username it just loaded, so a stale panel cannot delete the wrong
+account.
+
+Any account may be deleted except the caller's own. Unlike raid ban and directory hide, staff
+are not shielded: the superadmin outranks moderators and admins and can remove them directly.
+
+The delete removes everything belonging to the account (sessions, shinies, raid history,
+ratings, reports, messages, purchases, device tokens, follows, blocks and feedback), and runs
+in one transaction that first clears the references the database cannot clear on its own:
+`custom_tag_requests.reviewed_by` and `bug_report_participants.added_by` (neither has a foreign
+key), `bug_reports.reporter_email` (a plain string copy of the address), `trust_events.lobby_id`
+(nulled rather than deleted, so surviving trainers' cached `trust_score` stays correct), and
+`raid_ratings` rows left orphaned by the deleted account's raid posts.
+
+Records about *other* trainers survive. Strikes the deleted account issued stay in place with
+their issuer name intact, and rows where it was merely the actor (trust events, bug report
+messages, award grants, translation reviews) survive with the actor field nulled.
+
+Two things deliberately outlive the account: an approved custom tag string, because the `tags`
+table has no owner column and nothing records which request produced which tag, and any
+translations the account contributed, which live in the locale files as site content. One
+thing goes that arguably need not: `invites.created_by` cascades, so invites the account
+generated are removed with it and the provenance of those signups is lost.
+
+There is no audit table in this app, so a deletion is recorded only in the service log.
 
 ## Raids tab (Mod+)
 

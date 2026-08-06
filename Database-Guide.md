@@ -86,7 +86,7 @@ Note that superadmin is **not** a role value in the database; it is matched by u
 
 | Table | Purpose |
 |---|---|
-| `user_strikes` | Staff-issued strikes with reason and issuer |
+| `user_strikes` | Staff-issued strikes with reason and issuer. `issued_by` is nullable and `ON DELETE SET NULL` (migration 46), so deleting the staff account that issued a strike no longer deletes the strike itself; `issued_by_name` holds a snapshot of the issuer's username and is what the panel displays |
 
 ### Shinies
 
