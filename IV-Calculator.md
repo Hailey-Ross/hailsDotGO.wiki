@@ -42,13 +42,19 @@ After extraction, an **editable card** appears above the results showing the ext
 
 For logged-in users the trainer level is loaded automatically from your profile. OCR accuracy depends on screenshot quality; the screenshot should be taken directly from the game (not a photo of the screen). If results are wrong, edit the extracted fields or switch to the Manual tab.
 
-## My Box tab (logged in only)
+## My Box (moved to its own page)
 
-A paginated list of every Pokémon you have saved (most recent first). Displays name, form, level, IV percentage, and CP. Each entry has a **Delete** button; deletion is immediate and permanent. The box header shows your current count against the 3000-entry limit.
+The box used to be a tab here. It now lives at **`/box`**, in the sidebar as **My Pokémon**, because
+it is no longer only a record of a calculation: the [Raids](Raids-and-Counters) page scores the
+Pokémon in your box against whichever boss you open. See [Pokemon Box](Pokemon-Box) for the page
+itself, including adding a Pokémon by hand and the 9000 entry limit.
 
-### Box limit
+The **Save to Box** button on a result row is unchanged, and is still the fastest route for a fresh
+catch whose IVs you do not know yet.
 
-Each account can store up to **3000** Pokémon. Attempting to save a 3001st returns HTTP 409 with `{"error": "box is full (3000 Pokémon limit)"}`. Delete old entries to free up space.
+Saving from here also records whether the Pokémon is shadow or purified, taken from the status you
+picked to read the stardust cost. That matters because shadow is worth +20% attack in the raid
+counter maths.
 
 ## Under the hood
 

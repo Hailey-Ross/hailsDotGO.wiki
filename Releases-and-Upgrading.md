@@ -22,7 +22,7 @@ A fresh install from a release tag, rather than tracking `main`.
 ```bash
 git clone https://github.com/Hailey-Ross/hailsDotGO.git
 cd hailsDotGO
-git checkout v0.1.7e
+git checkout v0.1.7f
 ```
 
 Alternatively, download the release tarball from the [Releases](https://github.com/Hailey-Ross/hailsDotGO/releases) page and extract it.
@@ -44,7 +44,7 @@ Nothing in the codebase parses `.env` for you: the server, and the migrate tool 
 mysql -u your_db_user -p your_db_name < schema.sql
 ```
 
-`schema.sql` is the complete current schema and already seeds the full migration history (through section 44, the `shiny_dex_overrides` table that v0.1.7e adds), so a fresh install does **not** run the migrate tool. (`schema.sql` also creates the database itself if it does not exist.)
+`schema.sql` is the complete current schema and already seeds the full migration history (through section 47, the shadow and purified columns on `user_pokemon_box` that v0.1.7f adds), so a fresh install does **not** run the migrate tool. (`schema.sql` also creates the database itself if it does not exist.)
 
 ### 4. Build and run
 
@@ -65,16 +65,16 @@ Moving an existing install up to a newer version.
 
 ```bash
 git fetch --tags
-git checkout v0.1.7e
+git checkout v0.1.7f
 make setup            # only if you are coming from a tarball, or npm deps changed
 make build            # rebuilds the TypeScript bundles and the Go binary
 ```
 
-Take a database backup before going any further if the release has a schema change (v0.1.7e does). See [Database Guide](Database-Guide) for the `mysqldump` line.
+Take a database backup before going any further if the release has a schema change (v0.1.7f does). See [Database Guide](Database-Guide) for the `mysqldump` line.
 
 ### 2. Run database migrations
 
-> **v0.1.7e needs this step.** Unlike v0.1.7c, this release adds a table, so a rebuild and restart alone is not enough.
+> **v0.1.7f needs this step.** Like v0.1.7e before it, this release changes the schema, in three places, so a rebuild and restart alone is not enough.
 
 Use the migrate tool. It reads `migrate.sql`, records applied sections in a `schema_migrations` table, and applies only what is still pending, so it is safe to run repeatedly. Fresh installs created from `schema.sql` never need it; it is only for upgrades.
 
@@ -87,12 +87,12 @@ go run ./cmd/migrate -status      # lists every section as applied or pending
 go run ./cmd/migrate              # applies the pending ones
 ```
 
-Coming from v0.1.7c, `-status` should show section 44, "Shiny dex availability overrides (2026-07-25)", as the single pending item. The plain run prints the pending list and waits for a `y` before it touches anything; add `-yes` to skip that prompt in a script. When there is nothing to do it prints `Up to date: no pending migrations.` and exits.
+Coming from v0.1.7e, `-status` should show three pending sections: 45, "Announced shiny release dates (2026-07-27)", 46, "Nullable strike issuer (2026-08-05)", and 47, "Shadow and purified status on a boxed Pokemon (2026-08-05)". The plain run prints the pending list and waits for a `y` before it touches anything; add `-yes` to skip that prompt in a script. When there is nothing to do it prints `Up to date: no pending migrations.` and exits.
 
 **First run on an install with no migration history yet.** The tool refuses to guess here: with an empty `schema_migrations` it exits with an error listing the versions it knows, and that applies to `-status` too. Tell it which version you are on with `-from`, which records everything up to that version as already applied, then apply the rest:
 
 ```bash
-go run ./cmd/migrate -from v0.1.7c    # or v0.1.7b, whichever you are actually running
+go run ./cmd/migrate -from v0.1.7e    # or v0.1.7c, whichever you are actually running
 go run ./cmd/migrate
 ```
 
@@ -125,12 +125,27 @@ v0.1.7b is the migration baseline floor. The migrate tool accepts only the versi
 | v0.1.7b | 43 |
 | v0.1.7c | 43 |
 | v0.1.7e | 44 |
+| v0.1.7f | 47 |
 
 (There is no v0.1.7d; the letter was skipped deliberately.)
 
-If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 44), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
+If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 47), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
 
 The map lives in `BaselineVersions` in `internal/migrate/migrate.go`. Every tagged release adds an entry, and v0.1.7b stays as the floor.
+
+#### What v0.1.7f adds
+
+v0.1.7f has a **database change**, three of them in fact: `migrate.sql` section 45, "Announced shiny release dates (2026-07-27)", section 46, "Nullable strike issuer (2026-08-05)", and section 47, "Shadow and purified status on a boxed Pokemon (2026-08-05)". Upgrading from v0.1.7e therefore means step 1 **and** step 2 above, with all three showing as pending. A fresh install still runs `schema.sql` only, because that file already creates everything the three sections build and seeds all of them into `schema_migrations`.
+
+What the release contains:
+
+- **My Pokemon, a page for the box.** The box already held whatever an IV check saved into it, and there was no way to see it except one Pokemon at a time in the calculator that happened to add it. `/box` lists the lot, with adding by hand for a Pokemon whose appraisal is already known (species, form, CP, level, IVs, and shadow or purified) and removing. The calculator still derives IVs from CP, HP and dust for anything unknown, and saving from there fills the box as before.
+- **Rank your own Pokemon against a raid boss.** Opening a boss lists your own Pokemon underneath the top counters, scored against that boss, best five shown and the rest one tap behind them. The box records which Pokemon you own but not which moves they know, so each is scored twice, on its best and its worst moveset, and one whose IVs were never pinned down is marked and scored on the average of the possibilities rather than assumed perfect. This is what section 47 is for: shadow is worth about +20% attack and 20% more damage taken, which routinely decides which of your Pokemon is actually the best pick, so the box records it. The columns are nullable because `NULL` means "never asked", not "not a shadow", so existing rows are untouched and nothing is assumed about them.
+- **Announced shiny release dates.** Section 45 adds `release_date` to `shiny_dex_overrides`. An admin records the day Niantic announced, the checklist shows the species greyed with that day, and the shiny turns itself on when the day arrives instead of waiting for somebody to remember to tick a box. Resolution order is explicit admin flag, then passed release date, then the baseline, so unticking `shiny_released` still holds a delayed release back. A form with no date of its own inherits its species' date.
+- **Superadmin account deletion.** Any account except the caller's own can be removed from the admin panel users tab, with the target's username retyped and checked server side, in one transaction that clears the four references the schema cannot clear itself before letting the cascades do the rest. Section 46 exists because `user_strikes.issued_by` was `NOT NULL` with `ON DELETE CASCADE`, so deleting a moderator would have deleted every strike they ever issued, wiping the moderation record of the trainers they disciplined. It is nullable and `ON DELETE SET NULL` now; `issued_by_name` already carries the display name the panel reads.
+- **An events audit: detail lookups, timing and feed handling.** GO Battle League ids contain underscores, which the pattern guarding the detail endpoint did not allow, so every League rotation answered 400 while its scraped page sat ready in the cache; there is one shared definition now. Event details also vanished partway through an event, because "has this finished" was answered on the server's clock, so an event still running across the Americas looked finished hours early and was evicted; floating times are read at UTC-12 now. A feed payload that is not a non empty array is refused before it reaches disk, the calendar output is filtered so a value carrying a newline cannot add properties of its own, and an event with nothing extra to show says so rather than opening a blank panel.
+- **Event listings, from the feed through to the rendered modal.** Titles arrived with their punctuation already written as HTML entities and were printed as entities; decoding now happens once, in the single writer to the events blob, so the same title reads the same whether the process last fetched or last restarted. Scraped pages lost chrome that could never work here (a dead view switch that arrived as the bare text "DetailedCompact", a store finder flattened into unreadable prose, the advert spacers that opened almost every event with blank lines), every image in an event body now has a deliberate size with a cap behind it, and event bodies reflow for a phone. Cached pages carry the version of the rules that produced them, so a change to the cleanup reaches trainers on the next refresh.
+- **The costume drift check counts growth, and the 2026 costumes are labelled.** A costume that gains species in a later event wave keeps the same code, so the panel answered "nothing new" while the catalog was stale and trainers of the added species saw a plain shiny. Growth is reported per species now, against the same verdict the sync tool applies. The GitHub calls behind the button are authenticated, cached for five minutes and bounded, rather than draining the anonymous hourly budget for the whole box and reporting it as an opaque 403. `catalog.json` pin churn no longer fails `make costumes-check` on its own. A costume named in the admin panel can be renamed again, unless a trainer has already recorded it. The 2026 GO Tour, Spring, Winter, BB and Indonesia costumes are named, and Red's Cap and Ethan's Cap are corrected onto the male variants.
 
 #### What v0.1.7e adds
 
