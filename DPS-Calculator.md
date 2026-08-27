@@ -41,6 +41,8 @@ damage = floor(0.5 * movePower * (attackerAtk / defenderDef) * effectiveness) + 
 
 **Cycle DPS** (`trueDPS`) models a full energy cycle: it computes how many fast moves are needed to pay for one charged move (`ceil(chargedEnergyCost / fastEnergyGain)`), sums the damage of those fast moves plus the charged move, and divides by the total duration of the cycle in seconds.
 
+A fast move that gains no energy has no cycle at all, so `trueDPS` returns 0 for it before doing any arithmetic. Transform is the only such move in the game data and Ditto is the only species that knows it. Without that guard the division reached `Infinity / Infinity` and returned `NaN`, which is far worse than one wrong row: `NaN` compares false against everything, so the ranking comparator on the counters table became inconsistent and the sort was free to misorder whole runs around it. Several of the strongest counters were missing from every boss's list. `scripts/check-dps-zero-energy.mjs` guards it.
+
 **TDO** (`estimateTDO`) multiplies cycle DPS by an estimated survival time: HP is `floor((baseSta + staIV) * cpm)`, and survival time is `HP * defMult / 15` (an assumed incoming 15 damage per second; `defMult` is 5/6 for Shadow Pokemon, 1 otherwise).
 
 **Type effectiveness** multiplies the attack type's chart entry against each of the defender's types, using the PoGoAPI type effectiveness table loaded with the rest of the game data (see [Data-Sources](Data-Sources)). The same shared formulas power the counter rankings on [Raids-and-Counters](Raids-and-Counters).

@@ -257,6 +257,7 @@ Stable versioned mirrors of the public data endpoints, same responses, same cach
 | `/api/mobile/v1/events` | GET | Current and upcoming events |
 | `/api/mobile/v1/data` | GET | Full data bundle |
 | `/api/mobile/v1/raid/overview` | GET | Per-boss lobby and queue counts (public) |
+| `/api/mobile/v1/maintenance` | GET | Which pages and sections are enabled, plus `store`, as a flat map of booleans (public, 20 per minute per IP, never cached) |
 
 ### Shiny Collection (mobile)
 

@@ -78,7 +78,7 @@ The single Pokemon check (`calcSinglePokemon`) uses your configured CP multiplie
 `calcMovesetRange` is the same evaluation keeping both ends of the move pool rather than only the
 best, which is what the box section renders. Shadow form applies a **1.2x attack bonus** and a **5/6 defense multiplier** (Shadows hit harder but take 20 percent more damage, which shrinks the TDO estimate); Purified has no combat modifier.
 
-The damage formulas live in `ts/shared/damage.ts`: per hit damage is `floor(0.5 * power * attack / defense * effectiveness) + 1`, cycle DPS combines fast and charged moves over a full energy cycle, and TDO multiplies DPS by an estimated survival time based on the attacker's HP. Type effectiveness comes from the PoGoAPI type chart. See [DPS-Calculator](DPS-Calculator) for the formulas in full.
+The damage formulas live in `ts/shared/damage.ts`: per hit damage is `floor(0.5 * power * attack / defense * effectiveness) + 1`, cycle DPS combines fast and charged moves over a full energy cycle, and TDO multiplies DPS by an estimated survival time based on the attacker's HP. A fast move that gains no energy scores 0 rather than `NaN`; that guard is load bearing for this table, because a single `NaN` made the ranking comparator inconsistent and reordered the whole list, not just its own row. Type effectiveness comes from the PoGoAPI type chart. See [DPS-Calculator](DPS-Calculator) for the formulas in full.
 
 ## Looking to actually do that raid?
 

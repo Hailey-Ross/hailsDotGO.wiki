@@ -91,10 +91,11 @@ The Go tests live beside the code they cover, across `internal/pogodata`, `inter
 
 ### `npm run check`
 
-`npm run check` runs eleven Node scripts from `scripts/` in sequence. They cover what neither a Go test nor a curl probe can see, because it only happens when a page renders: most of them bundle the real TypeScript with esbuild and drive it against a stub DOM, the rest parse a template or compare two hand-parallel source files. The chain is deliberately offline and deterministic. In order:
+`npm run check` runs twelve Node scripts from `scripts/` in sequence. They cover what neither a Go test nor a curl probe can see, because it only happens when a page renders: most of them bundle the real TypeScript with esbuild and drive it against a stub DOM, the rest parse a template or compare two hand-parallel source files. The chain is deliberately offline and deterministic. In order:
 
 | Script | Guards |
 |---|---|
+| `check-dps-zero-energy.mjs` | A fast move that gains no energy scores a finite 0 rather than `NaN`, and the counters ranking stays finite and in descending order with such a Pokemon in it |
 | `check-costume-parity.mjs` | The TypeScript and Go costume resolvers agree, sprite URL for sprite URL |
 | `check-costume-picker.mjs` | The costume field opens its list on focus with no typing, every row carries its shiny sprite, searching the game's name finds our label, and it never regresses to a `<datalist>` (which showed nothing at all on mobile) |
 | `check-admin-costumes-tab.mjs` | The admin Costumes tab actually renders, rather than dying on a helper declared in a different IIFE |
