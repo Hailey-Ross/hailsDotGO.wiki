@@ -1,6 +1,6 @@
 # Raids and Counters
 
-The Raids page at `/raids` shows every Pokemon GO raid boss currently in rotation, plus the separate Max Battles rotation, and tells you which attackers beat them. Click any boss card to see its top counters ranked by damage per second, or use the lookup picker to check how one of your own Pokemon performs against every current boss at once.
+The Raids page at `/raids` shows every Pokemon GO raid boss currently in rotation, plus the separate Max Battles rotation, and tells you which attackers beat them. The list is driven by the event schedule rather than by a static snapshot, so a boss appears when its rotation actually starts and disappears when it actually ends. Click any boss card to see its top counters ranked by damage per second, or use the lookup picker to check how one of your own Pokemon performs against every current boss at once.
 
 ## Browsing the boss list
 
@@ -14,7 +14,46 @@ Each **boss card** shows:
 - The catch CP range (for example "2,217-2,303 CP")
 - The weather boosted catch CP range, marked with a cloud icon
 - A **SHINY** badge if the shiny form can be obtained from the raid
+- A **rotation pill** saying how much longer the boss has, read on your own clock (see below)
 - A Pokedex flavor text blurb, genus line, and a Legendary or Mythical badge once you click the card
+
+## When bosses appear and disappear
+
+A raid rotation runs from 06:00 to 22:00 **in each trainer's own time zone**, not at one moment
+worldwide. The game's clock is your local clock, so a rotation ending at 22:00 has already finished
+in Tokyo while it is still running in Los Angeles, and the next one has already begun in Auckland
+before it starts anywhere in Europe.
+
+The page follows that literally. A boss stays listed for as long as it is live for **anybody on
+Earth**: from the moment its start time arrives in the earliest zone (UTC+14) until its end time
+finally reaches the last one (UTC-12). Around a changeover the outgoing and incoming rotations
+therefore both appear, for roughly 26 hours.
+
+That overlap is real rather than a glitch, and the pill on each card tells you which side of it you
+are standing on:
+
+| Pill | What it means |
+|---|---|
+| Green, "Ends in 3d 4h" | Live for you right now, counting down on your own clock |
+| Green, "Until Tue, Sep 8, 10:00 PM" | Live for you, but far enough out that a date reads better than a countdown |
+| Blue, "Starts in 5h 20m" | Already live in the earliest time zones, not yet in yours |
+| Amber, "Ended in your time zone" | Finished where you are, still running in the latest zones |
+
+Hovering a blue or amber pill spells out the same thing in words. Nothing is ever hidden from you
+early: if a boss is raidable anywhere, it is on the page.
+
+Shadow Raids are covered by this too, and are listed under Tier 5 with the `Shadow ` prefix.
+
+## Up next
+
+Below the boss grid, an **Up next** strip names the rotation following the current one for each
+tier, with a countdown to when it begins.
+
+It also covers one gap. When a Mega rotation has started but the underlying boss list has not caught
+up yet, the incoming Mega is named here and marked live, reading "Full details arriving shortly",
+rather than appearing on the grid as a card with no typing. The Mega tab can therefore be briefly
+empty during a changeover. It fills in by itself, usually within hours. See **Under the hood** for
+why Megas specifically cannot be filled in early.
 
 ## Counters panel
 
@@ -62,7 +101,47 @@ A config panel lets you tune the simulation:
 
 ## Under the hood
 
-Boss data comes from the pokemon-go-api project (github.com/pokemon-go-api/pokemon-go-api), which aggregates the LeekDuck raid boss list and the Max Battles rotation into JSON; the server caches it and ships it to the browser as part of the game data payload (see [Data-Sources](Data-Sources)). Everything else happens client side in `ts/raids.ts` and the shared modules.
+Boss data comes from **two** sources that the server reconciles against each other.
+
+The card itself (artwork, types, shiny availability, CP ranges) comes from the pokemon-go-api project
+(github.com/pokemon-go-api/pokemon-go-api), which aggregates the LeekDuck raid boss list and the Max
+Battles rotation into JSON. The **timing** comes from the [events](Events) feed, which describes
+every 5 star, Mega and Shadow rotation with a real start and end.
+
+The split exists because pokemon-go-api carries no dates whatsoever. On its own it can only mirror
+whatever LeekDuck last published, which meant a finished rotation stayed on the page for days: on
+2026-08-27 it still listed Lunala and Mega Swampert, both of which had ended on the 25th, while the
+events feed already had the Regi trio and Mega Gyarados live.
+
+`internal/pogodata/raidschedule.go` joins the two on every rebuild:
+
+- a boss whose rotation has closed is **dropped**
+- a boss whose rotation has opened but pokemon-go-api has not listed is **added**, with its typing
+  and CP ranges computed locally
+- a boss that no rotation describes is **left exactly as upstream sent it**, so an Elite Raid, or
+  anything the events feed has no vocabulary for yet, stays visible
+- Tier 1, Tier 3 and Max Battles pass through untouched, since no feed anywhere carries timing for
+  them
+- if the events feed is missing or unreadable, the raw list is served unchanged, so the page is
+  never worse off than before the schedule existed
+
+Reconciliation reruns on every events refresh, so every 30 minutes, and on a five minute boundary
+check, meaning a rotation change lands within half an hour instead of waiting on the raid feed's six
+refreshes a day. The [Raid Finder](Raid-Finder) reads the same reconciled list, so a lobby cannot be
+opened for a boss whose rotation has already ended.
+
+**Locally computed cards.** Raid catch CP is fixed by the game at level 20, or level 25 when the
+weather is boosted, with IVs floored at 10, which reproduces the published ranges exactly. Megas are
+the deliberate exception and are never computed: the app's species data carries no Mega forms at all,
+and a Mega's typing differs from its base species (Mega Gyarados is Water and Dark where Gyarados is
+Water and Flying), so guessing would hand the counter table a wrong answer. That is why an incoming
+Mega waits in the Up next strip instead.
+
+The server decides **which** bosses are listed, using the widest reading of each window; the browser
+decides **what the timing says to you**, by reading the schedule's floating timestamps on your own
+clock. The countdown pills therefore need no timezone setting, and there is none to configure.
+
+Everything else happens client side in `ts/raids.ts` and the shared modules.
 
 Counter rankings are computed in `ts/shared/counters.ts` (`calcCounters`). It iterates every Pokemon in the game data, looks up its full move pool (including elite moves, with Shadow, Mega, and Primal variants falling back to their base form's moveset), evaluates every fast plus charged move combination with the damage model, keeps each Pokemon's best pairing, and returns the top 20 by DPS. The default assumption is **level 40 (CP multiplier 0.7903) with 15/15/15 IVs**; the boss's effective defense is its base defense plus 15, scaled by the same multiplier.
 

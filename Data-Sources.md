@@ -7,7 +7,7 @@ hailsDotGO does not invent any game data: everything on the site is aggregated f
 | Source | Provides | Fetched by | Cadence |
 |---|---|---|---|
 | [PoGoAPI](https://pogoapi.net) | Base stats, current movesets, fast/charged moves, CP multipliers, shiny releases (additive only, see below), shadow list, type effectiveness, Pokemon types | Server | Every 6 hours |
-| [pokemon-go-api](https://github.com/pokemon-go-api/pokemon-go-api) (GitHub Pages) | Current raid bosses (`raidboss.json`) and Max Battles (`maxbattles.json`) | Server | Six scheduled refreshes per day |
+| [pokemon-go-api](https://github.com/pokemon-go-api/pokemon-go-api) (GitHub Pages) | Raid boss cards (`raidboss.json`) and Max Battles (`maxbattles.json`), reconciled against the event schedule | Server | Six scheduled refreshes per day |
 | [ScrapedDuck](https://github.com/bigfoott/ScrapedDuck) | LeekDuck events feed (`events.min.json`) | Server | Every 30 minutes |
 | [LeekDuck](https://leekduck.com) event pages | Per-event detail HTML (scraped and sanitized) | Server | Re-fetched when older than 12 hours |
 | [PokeAPI](https://pokeapi.co) | Pokemon sprites, species flavor text, genus, cries, form sprites (browser); official localized Pokemon names (server) | Browser and server | On demand; names every 6 hours |
@@ -89,7 +89,11 @@ It is deliberately **not** part of `npm run check`. That chain has to stay offli
 
 Current raid bosses come from `https://pokemon-go-api.github.io/pokemon-go-api/api/raidboss.json` and Max Battles from `.../api/maxbattles.json`. The app regroups them under its own tier keys: raids use `1`, `3`, `5`, and `6` (Mega), with the shadow tiers folded into their numeric tier and a `Shadow ` prefix added to the name; Max Battles use tiers `1` to `3`. Each boss carries its image, types, shiny availability, and normal plus weather-boosted CP ranges.
 
-Both endpoints refresh on a fixed schedule in Mountain Time (DST-aware): **12:01 AM, 4:00 AM, 8:00 AM, 12:01 PM, 4:00 PM, and 8:00 PM**, matching when raid rotations actually change. They are also fetched once at startup. These bosses power the [Raids and Counters](Raids-and-Counters) page and define which bosses can be queued in the [Raid Finder](Raid-Finder).
+Both endpoints refresh on a fixed schedule in Mountain Time (DST-aware): **12:01 AM, 4:00 AM, 8:00 AM, 12:01 PM, 4:00 PM, and 8:00 PM**. They are also fetched once at startup.
+
+**These endpoints carry no dates.** `raidboss.json` is a snapshot of whatever the LeekDuck raid page said when it was last built, with nothing in it to say when a rotation began or ends, so on its own it kept serving a finished rotation for days at a time. The served boss list is therefore **reconciled against the [events](Events) feed**, which does describe every 5 star, Mega and Shadow rotation with a real start and end: a boss whose window has closed is dropped, one whose window has opened is added and its card computed locally, and anything no rotation describes is passed through untouched. Tier 1, Tier 3 and Max Battles are never governed by the schedule, because no feed carries timing for them.
+
+The reconciled list is what powers the [Raids and Counters](Raids-and-Counters) page and what defines which bosses can be queued in the [Raid Finder](Raid-Finder). The rules, and why Megas are deliberately never computed locally, live in `internal/pogodata/raidschedule.go` and are described on the [Raids and Counters](Raids-and-Counters) page.
 
 ## ScrapedDuck and LeekDuck event details
 
