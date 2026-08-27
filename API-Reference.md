@@ -271,6 +271,9 @@ The same collection as the web `/api/shinies` endpoints, under the versioned pat
 | `/api/mobile/v1/shinies/{id}` | DELETE | Remove an entry |
 | `/api/mobile/v1/shinies/{id}/evolve` | POST | Evolve a caught shiny (accepts the target `region`) |
 | `/api/mobile/v1/shinies/reference` | GET | The region and catch-method choices with translated labels, so the app's pickers track the site without an app update |
+| `/api/mobile/v1/costumes` | GET | The costume catalogue precomputed per species, so the app offers the same picker rows the site does without carrying a resolver |
+
+`/api/mobile/v1/costumes` answers `{sprite_base, species}`, where `species` maps a species name to its costume rows, each `{label, sprite, aliases}`. It is keyed by species **name** rather than dex because curated overrides are keyed that way, and `sprite` is fully resolved because the mined asset filename form (`pm25.cANNIVERSARY.s.icon.png`) is a private detail of the asset tree that has changed before. `aliases` carries the other spellings that match a label, so the app can match on the name the game uses while showing ours. Only species with at least one costume are emitted, currently 108 of them across 271 rows. A **404 means the server predates the endpoint**, and the app degrades to a plain free-text costume field; the response is never an empty species map, because an empty catalogue could not be told apart from a broken deploy. See [Shiny Tracking](Shiny-Tracking) for how the catalogue itself is built.
 
 ### IV Calculator (mobile)
 
@@ -301,6 +304,16 @@ Same logic as the web raid endpoints; see [Raid Finder](Raid-Finder) for the sta
 | `/api/mobile/v1/raid/lobbies/{id}/invited` | POST | Host confirms in-game invites were sent |
 | `/api/mobile/v1/raid/lobbies/{id}/report` | POST | Host's post-raid attendance report |
 | `/api/mobile/v1/raid/lobbies/{id}/feedback` | POST | Member's post-raid feedback |
+
+### Player reports (mobile)
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/mobile/v1/player-reports` | POST | File a player report; body `{username, reason, details}`. Rate limited 6 per minute per IP |
+
+This mirrors the web `/api/player-reports` route and reuses the same handler unchanged. It exists because a Bearer client cannot reach the web one: that route sits inside the CSRF group, and CSRF is checked **before** authentication, so the request is rejected as `text/plain` "Forbidden" before the token is ever read. The mobile tree is deliberately outside that group. The tighter 6 per minute limit is carried on the route itself rather than inheriting the mobile group's 120 baseline, which is far too loose for a moderation endpoint.
+
+Two parts of the contract are easy to get wrong from a client. `details` is **required**, so a reason-only submission always answers 400. A duplicate of an open or pending report from the same reporter answers **200** with `{"ok":true,"id":N,"duplicate":true}` and silently reuses the existing report: that is a success, not an error, so check `ok` rather than the status alone. See [Player Reports](Player-Reports).
 
 ## Webhook
 

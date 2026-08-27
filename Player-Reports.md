@@ -11,6 +11,8 @@ A **Report** action appears wherever you encounter another trainer: their [train
 
 You cannot report yourself. If you already have an open or pending report against the same user, filing again reuses that existing report instead of creating a duplicate.
 
+The companion app can file a report too, through `POST /api/mobile/v1/player-reports`. It reuses the same handler and the same rules, so the two clients cannot drift. The app needs its own route rather than the web one because the web route sits behind CSRF, which rejects a Bearer request before authentication is ever consulted.
+
 ## What happens next
 
 - The report is filed with subject `Player report: @username (reason)` and routed to a **shared moderator bucket**: every moderator can see it. If there are no moderators it falls to admins, and failing that to the superadmin.
