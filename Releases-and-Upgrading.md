@@ -22,7 +22,7 @@ A fresh install from a release tag, rather than tracking `main`.
 ```bash
 git clone https://github.com/Hailey-Ross/hailsDotGO.git
 cd hailsDotGO
-git checkout v0.1.7f
+git checkout v0.1.8a
 ```
 
 Alternatively, download the release tarball from the [Releases](https://github.com/Hailey-Ross/hailsDotGO/releases) page and extract it.
@@ -65,16 +65,16 @@ Moving an existing install up to a newer version.
 
 ```bash
 git fetch --tags
-git checkout v0.1.7f
+git checkout v0.1.8a
 make setup            # only if you are coming from a tarball, or npm deps changed
 make build            # rebuilds the TypeScript bundles and the Go binary
 ```
 
-Take a database backup before going any further if the release has a schema change (v0.1.7f does). See [Database Guide](Database-Guide) for the `mysqldump` line.
+Take a database backup before going any further if the release has a schema change (v0.1.8a does not, v0.1.7f did). See [Database Guide](Database-Guide) for the `mysqldump` line.
 
 ### 2. Run database migrations
 
-> **v0.1.7f needs this step.** Like v0.1.7e before it, this release changes the schema, in three places, so a rebuild and restart alone is not enough.
+> **v0.1.8a does not need this step.** It makes no schema change, so upgrading from v0.1.7f is a rebuild and a restart. Coming from v0.1.7e or older you still need it, because v0.1.7f changed the schema in three places.
 
 Use the migrate tool. It reads `migrate.sql`, records applied sections in a `schema_migrations` table, and applies only what is still pending, so it is safe to run repeatedly. Fresh installs created from `schema.sql` never need it; it is only for upgrades.
 
@@ -126,12 +126,29 @@ v0.1.7b is the migration baseline floor. The migrate tool accepts only the versi
 | v0.1.7c | 43 |
 | v0.1.7e | 44 |
 | v0.1.7f | 47 |
+| v0.1.8a | 47 |
 
 (There is no v0.1.7d; the letter was skipped deliberately.)
 
 If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 47), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
 
 The map lives in `BaselineVersions` in `internal/migrate/migrate.go`. Every tagged release adds an entry, and v0.1.7b stays as the floor.
+
+#### What v0.1.8a adds
+
+v0.1.8a has **no database change**: `migrate.sql` still ends at section 47, so upgrading from v0.1.7f is step 1 only, a rebuild and a restart. Its baseline entry therefore reuses 47.
+
+What the release contains:
+
+- **Costumes in the companion app, picked rather than typed.** The costume catalogue was compiled into the site's TypeScript bundle and embedded in the server binary, but reachable only by a page, so the app shipped a free-text costume field and a trainer had to know a label exactly. `GET /api/mobile/v1/costumes` serves the catalogue precomputed per species: every label the picker offers, each with its resolved sprite and its alternate spellings. The app carries no resolver of its own, deliberately, since a third copy of the resolution rules would be a third thing to keep in step. See [API Reference](API-Reference).
+- **Filing a player report from the app.** `POST /api/mobile/v1/player-reports` reuses the web handler unchanged. The web route was unreachable to a Bearer client because it sits inside the CSRF group, which rejects before authentication is consulted, so the app could not file a report at all. The tighter 6 per minute limit follows the route rather than the mobile group's much looser baseline. See [Player Reports](Player-Reports).
+- **Raid counters were naming the wrong Pokemon.** Ditto's only fast move never charges an attack, so its score came out as not a number, and one such value was enough to unsettle the ordering of the whole counters table for every boss. Several of the strongest attackers were missing entirely. The DPS Compare tab and scoring your own box against a boss went wrong the same way. See [DPS Calculator](DPS-Calculator).
+- **The app can see which sections are switched off.** `GET /api/mobile/v1/maintenance` reports which pages and sections are enabled, the store included, so the app greys out anything the site has turned off instead of opening a screen that will not load. It needs no login, matching the website, where a disabled section is already missing from the menu.
+- **Site links can open in the Android app.** The site now serves `/.well-known/assetlinks.json`, which Android requires before it will let the app claim `pogo.hails.app` links. Only applies to app builds signed with a listed key, and Android checks it at install time, so an existing install needs a reinstall.
+- **The 2026 costumes are named, and the drift check counts growth.** A costume that gains species in a later event wave keeps the same code, so the panel answered "nothing new" while the catalogue was stale and trainers of the added species saw a plain shiny. Growth is reported per species now. The GO Tour, Spring, Winter, BB and Indonesia costumes are labelled, and Red's Cap and Ethan's Cap are corrected onto the male variants.
+- **Delibird's duplicate costume label is retired.** It carried two labels on one costume code, so the picker offered the same sprite twice under two names. The retired spelling moved into the alias map, which keeps anything already saved under it resolving. See [Shiny Tracking](Shiny-Tracking).
+
+Also in this release, not user facing: a generator that writes the mobile app's evolution table from `ts/shared/evolutions.ts` so that table is never transcribed by hand (see [Building and Development](Building-and-Development)), and a deploy fix for a stray GNU `tar` on `PATH` reading a Windows path as `host:path` and breaking directory uploads.
 
 #### What v0.1.7f adds
 
