@@ -244,7 +244,37 @@ The session token is the same value used by the web cookie (`hgo_session`); it i
 | `/api/mobile/v1/push/token` | POST | Bearer | Register a device push token. Body: `{token, platform, device_name}` where `platform` is `"android"` or `"ios"` |
 | `/api/mobile/v1/push/token` | DELETE | Bearer | Unregister the device push token |
 
-Push notifications are sent by the server for raid events (match found, host kicked you, lobby cancelled, 30-second confirm warning). Android uses FCM; iOS uses APNs. Both are silently disabled when the required environment variables are absent. See [Configuration](Configuration) for the env var names.
+Push notifications are sent by the server for raid events (match found, host kicked you, lobby cancelled, 30-second confirm warning) and for event reminders. Android uses FCM; iOS uses APNs. Both are silently disabled when the required environment variables are absent. See [Configuration](Configuration) for the env var names.
+
+Every Android push carries a `data.type` the app switches on. Raid types are unchanged; event reminders add `event_reminder` and `event_starting`, both with `data.event_id`, and both are sent with an explicit `android.notification.channel_id` of `events`. That block is set only for these two: the app's manifest pins FCM's default channel to raids, so naming a channel on every push would move raid alerts onto the wrong one.
+
+### Event reminders
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/mobile/v1/events/subscriptions` | GET | Bearer | The caller's reminders, as an array (`[]` when there are none, never `null`) |
+| `/api/mobile/v1/events/subscriptions/{eventId}` | PUT | Bearer | Upsert one. Body `{lead_minutes, timezone}`; returns the stored subscription |
+| `/api/mobile/v1/events/subscriptions/{eventId}` | DELETE | Bearer | Remove one. Always 204, whether or not a row existed |
+
+```json
+{
+  "event_id": "pokemonspotlighthour2026-08-27",
+  "lead_minutes": 30,
+  "timezone": "Europe/London",
+  "remind_at": "2026-08-27T16:30:00Z",
+  "starts_at": "2026-08-27T17:00:00Z"
+}
+```
+
+`remind_at` and `starts_at` are the absolute instants the **server** resolved, returned for display only; the app schedules nothing itself. `remind_at` is `null` when `lead_minutes` is 0, which means "no advance warning, just tell me when it starts".
+
+`timezone` is an IANA id and is required on every write, because nothing in the schema records a trainer's zone and most of the events feed carries a floating wall clock: a Spotlight Hour is 6pm wherever the trainer is standing. An unknown or unusable zone is a **400** rather than a fall back to the server's own, and the app re-sends every subscription when the device moves. GO Battle League rotations carry a real instant instead and ignore the zone.
+
+`lead_minutes` is range checked from 0 to 10080 rather than enumerated, so the app can add a step to its picker without a server release. `{eventId}` is validated against the same pattern the ICS exporter uses, underscores included, so GO Battle League ids are accepted.
+
+The list is never served with a shared cache header, and PUT answers **404** for an event that is not in the current feed.
+
+Subscriptions are re-resolved after every events feed refresh (every 30 minutes, plus at boot): a start that upstream moves takes its reminder with it, and an event that leaves the feed loses its subscriptions. An upstream time change can therefore be up to half an hour stale, which matters only for the shortest lead times.
 
 ### Game data aliases
 
@@ -255,6 +285,7 @@ Stable versioned mirrors of the public data endpoints, same responses, same cach
 | `/api/mobile/v1/pokemon` | GET | Pokémon base stats |
 | `/api/mobile/v1/raids` | GET | Current raid bosses |
 | `/api/mobile/v1/events` | GET | Current and upcoming events |
+| `/api/mobile/v1/events/{id}` | GET | One event's scraped detail page, the versioned alias of `/api/events/{id}` |
 | `/api/mobile/v1/data` | GET | Full data bundle |
 | `/api/mobile/v1/raid/overview` | GET | Per-boss lobby and queue counts (public) |
 | `/api/mobile/v1/maintenance` | GET | Which pages and sections are enabled, plus `store`, as a flat map of booleans (public, 20 per minute per IP, never cached) |

@@ -49,6 +49,13 @@ The app receives push notifications for the raid lifecycle: a match found, a lob
 the thirty second confirm warning, a cancellation, and post raid feedback. Android uses
 Firebase Cloud Messaging.
 
+It also receives **event reminders**. Tapping the bell on an upcoming event subscribes to
+it with a lead time; the server resolves that against the trainer's own timezone, sends one
+push when the lead time arrives and another when the event starts, and re-resolves the lot
+whenever the feed moves an event or drops it. Raid alerts and event reminders arrive on
+separate Android notification channels, so the importance of one can be turned down without
+touching the other.
+
 The server speaks both FCM and Apple's APNs, and each is silently disabled when its
 credentials are absent, so a self hosted instance without push configured simply never
 sends one. The environment variables are listed in [Configuration](Configuration), and the

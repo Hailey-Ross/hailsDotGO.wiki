@@ -204,6 +204,7 @@ The bug report system ([Bug Reports](Bug-Reports)) and player reports ([Player R
 |---|---|
 | `user_pokemon_box` | Per-user Pokémon storage: Pokémon name, form, CP, level, IV values (nullable for ambiguous spreads), full `iv_candidates` JSON blob, optional caught date and 160-char note. Capped at 3000 rows per user by the application layer |
 | `mobile_device_tokens` | FCM (Android) and APNs (iOS) push token registry: `platform`, `push_token` (unique), optional `device_name`. Replaced on re-register via UPSERT so one token is always current per device |
+| `event_subscriptions` | One row per trainer per event they have belled: `event_id`, `lead_minutes`, IANA `timezone`, and the resolved `starts_at` / `remind_at` instants, plus `reminded_at` and `started_at_sent` flag columns so each push goes out once. Unique on `(user_id, event_id)`, so the PUT that creates one and the PUT that changes its lead time are the same call. There is deliberately **no foreign key on `event_id`**: the events feed is an in-memory blob, not a table, so a background reconcile cancels rows whose event has left the feed. `event_start` holds the feed's own start reading parsed as UTC, which is what tells a rescheduled event apart from a different occurrence reusing the same slug |
 
 See [IV Calculator](IV-Calculator) for how the box is used and [API Reference](API-Reference) for the mobile API endpoints.
 
