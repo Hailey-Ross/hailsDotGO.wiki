@@ -7,7 +7,7 @@ hailsDotGO does not invent any game data: everything on the site is aggregated f
 | Source | Provides | Fetched by | Cadence |
 |---|---|---|---|
 | [PoGoAPI](https://pogoapi.net) | Base stats, current movesets, fast/charged moves, CP multipliers, shiny releases (additive only, see below), shadow list, type effectiveness, Pokemon types | Server | Every 6 hours |
-| [pokemon-go-api](https://github.com/pokemon-go-api/pokemon-go-api) (GitHub Pages) | Raid boss cards (`raidboss.json`) and Max Battles (`maxbattles.json`), reconciled against the event schedule | Server | Six scheduled refreshes per day |
+| [pokemon-go-api](https://github.com/pokemon-go-api/pokemon-go-api) (GitHub Pages) | Raid boss cards (`raidboss.json`), Max Battles (`maxbattles.json`) and Mega stats and typings (`pokedex/mega.json`), reconciled against the event schedule | Server | Six scheduled refreshes per day |
 | [ScrapedDuck](https://github.com/bigfoott/ScrapedDuck) | LeekDuck events feed (`events.min.json`) | Server | Every 30 minutes |
 | [LeekDuck](https://leekduck.com) event pages | Per-event detail HTML (scraped and sanitized) | Server | Re-fetched when older than 12 hours |
 | [PokeAPI](https://pokeapi.co) | Pokemon sprites, species flavor text, genus, cries, form sprites (browser); official localized Pokemon names (server) | Browser and server | On demand; names every 6 hours |
@@ -92,6 +92,14 @@ Current raid bosses come from `https://pokemon-go-api.github.io/pokemon-go-api/a
 Both endpoints refresh on a fixed schedule in Mountain Time (DST-aware): **12:01 AM, 4:00 AM, 8:00 AM, 12:01 PM, 4:00 PM, and 8:00 PM**. They are also fetched once at startup.
 
 **These endpoints carry no dates.** `raidboss.json` is a snapshot of whatever the LeekDuck raid page said when it was last built, with nothing in it to say when a rotation began or ends, so on its own it kept serving a finished rotation for days at a time. The served boss list is therefore **reconciled against the [events](Events) feed**, which does describe every 5 star, Mega and Shadow rotation with a real start and end: a boss whose window has closed is dropped, one whose window has opened is added and its card computed locally, and anything no rotation describes is passed through untouched. Tier 1, Tier 3 and Max Battles are never governed by the schedule, because no feed carries timing for them.
+
+**Mega stats come from the same project**, at `.../api/pokedex/mega.json`, trimmed on arrival to a
+name, a stat line, a typing and an image per Mega form (61 species, 67 forms, about 1 MB raw on
+disk). They are fetched on the raid schedule rather than the six hour data refresh, because Mega base
+stats change only when Niantic ships a new Mega: the point is to have them present when a rotation
+flips, not to keep them fresh. Nothing else the app carries describes a Mega, and one cannot be
+derived from its base species, so without this a Mega rotation the raid list had not caught up to
+could not be shown at all.
 
 The reconciled list is what powers the [Raids and Counters](Raids-and-Counters) page and what defines which bosses can be queued in the [Raid Finder](Raid-Finder). The rules, and why Megas are deliberately never computed locally, live in `internal/pogodata/raidschedule.go` and are described on the [Raids and Counters](Raids-and-Counters) page.
 

@@ -315,6 +315,91 @@ This mirrors the web `/api/player-reports` route and reuses the same handler unc
 
 Two parts of the contract are easy to get wrong from a client. `details` is **required**, so a reason-only submission always answers 400. A duplicate of an open or pending report from the same reporter answers **200** with `{"ok":true,"id":N,"duplicate":true}` and silently reuses the existing report: that is a success, not an error, so check `ok` rather than the status alone. See [Player Reports](Player-Reports).
 
+### Account creation and recovery (mobile)
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/mobile/v1/auth/register` | POST | none | Create an account and receive a Bearer token straight away. Invite codes work here too. 10 per minute per IP |
+| `/api/mobile/v1/auth/forgot-password` | POST | none | Request a password reset link. 8 per minute per IP |
+
+The reset answer is deliberately identical whether or not the address has an account, so
+the endpoint cannot be used to test which addresses are registered. Registration honours
+the same closed-registration and invite rules as the website; see
+[Accounts and Roles](Accounts-and-Roles).
+
+### Settings and avatars (mobile)
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/mobile/v1/settings` | GET | Bearer | Read the caller's own trainer settings |
+| `/api/mobile/v1/settings` | PUT | Bearer | Update them. **Every field is optional**, so the app can change one without sending the rest |
+| `/api/mobile/v1/settings/avatars` | GET | Bearer | The avatar picker's catalogue, filtered to the sprites the caller's rank unlocks, cached with an ETag |
+
+The optional-field rule matters: a full-object PUT from a client holding stale values would
+quietly revert whatever changed elsewhere in the meantime. This is the same settable set as
+the web settings page, and `/api/mobile/v1/profile` above remains the narrower older route.
+
+### Trainer directory and profiles (mobile)
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/mobile/v1/trainers` | GET | Bearer | The opted-in trainer directory |
+| `/api/mobile/v1/trainer/{username}` | GET | Bearer | One trainer's profile |
+| `/api/mobile/v1/social/{username}/lists` | GET | Bearer | That trainer's friends, followers and following |
+
+A **private profile returns only its username**, rather than 404ing, so the app can render
+"this profile is private" instead of an error. See [Trainer Directory](Trainer-Directory).
+
+### Social (mobile)
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/mobile/v1/social/{username}/friend` | POST | Bearer | Follow a trainer |
+| `/api/mobile/v1/social/{username}/friend` | DELETE | Bearer | Unfollow |
+| `/api/mobile/v1/social/{username}/block` | POST | Bearer | Block a trainer |
+| `/api/mobile/v1/social/{username}/block` | DELETE | Bearer | Unblock |
+
+Both handlers switch on the method internally rather than being separate functions, so each
+path is registered for **both** verbs. A DELETE reaching a POST-only registration falls out
+of the handler's switch as a plain-text 405. See [Social Features](Social-Features).
+
+### Feedback and awards (mobile)
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/mobile/v1/feedback/{username}` | POST | Bearer | Leave feedback on a trainer |
+| `/api/mobile/v1/feedback/entry/{id}` | DELETE | Bearer | Remove your own feedback |
+| `/api/mobile/v1/awards/{id}/grant` | POST | Bearer | Grant a community award |
+
+Registered bare here rather than wrapped in the web's `RequireAuth`, which answers a 303
+redirect to `/login` instead of JSON. The mobile group already gates the tree. See
+[Trust and Awards](Trust-and-Awards).
+
+### Bug reports (mobile)
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/mobile/v1/bug-reports` | POST | Bearer | Open a bug or support thread. 6 per minute per IP |
+| `/api/mobile/v1/bug-reports` | GET | Bearer | List the caller's threads |
+| `/api/mobile/v1/bug-reports/{id}` | GET | Bearer | Read one thread back |
+| `/api/mobile/v1/bug-reports/{id}/messages` | POST | Bearer | Reply in the thread |
+| `/api/mobile/v1/bug-reports/{id}/invite` | POST | Bearer | Invite another trainer into it |
+| `/api/mobile/v1/bug-reports/{id}/status` | POST | Bearer | Change its status |
+| `/api/mobile/v1/bug-reports/{id}/rating` | POST | Bearer | Rate how it was handled |
+
+See [Bug Reports](Bug-Reports) for the thread model and who may see what.
+
+### Store (mobile)
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/mobile/v1/store/tag-request` | POST | Bearer | Request a supporter tag |
+| `/api/mobile/v1/store/tag-color` | POST | Bearer | Change its colour |
+| `/api/mobile/v1/store/purchases/cancel` | POST | Bearer | Cancel a subscription |
+
+**Checkout itself stays on the website.** Only the account-side actions are exposed here.
+See [Store](Store).
+
 ## Webhook
 
 | Endpoint | Method | Notes |

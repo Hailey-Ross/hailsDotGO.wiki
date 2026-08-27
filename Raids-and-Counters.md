@@ -49,11 +49,11 @@ Shadow Raids are covered by this too, and are listed under Tier 5 with the `Shad
 Below the boss grid, an **Up next** strip names the rotation following the current one for each
 tier, with a countdown to when it begins.
 
-It also covers one gap. When a Mega rotation has started but the underlying boss list has not caught
-up yet, the incoming Mega is named here and marked live, reading "Full details arriving shortly",
-rather than appearing on the grid as a card with no typing. The Mega tab can therefore be briefly
-empty during a changeover. It fills in by itself, usually within hours. See **Under the hood** for
-why Megas specifically cannot be filled in early.
+It also has a fallback role. If a Mega rotation has started and the server has no Mega data to build
+its card from, the incoming Mega is named here and marked live, reading "Full details arriving
+shortly", rather than appearing on the grid as a card with no typing. That only happens on a fresh
+install, or if the Mega data fetch has failed; normally a Mega is built like anything else. See
+**Under the hood**.
 
 ## Counters panel
 
@@ -131,11 +131,15 @@ refreshes a day. The [Raid Finder](Raid-Finder) reads the same reconciled list, 
 opened for a boss whose rotation has already ended.
 
 **Locally computed cards.** Raid catch CP is fixed by the game at level 20, or level 25 when the
-weather is boosted, with IVs floored at 10, which reproduces the published ranges exactly. Megas are
-the deliberate exception and are never computed: the app's species data carries no Mega forms at all,
-and a Mega's typing differs from its base species (Mega Gyarados is Water and Dark where Gyarados is
-Water and Flying), so guessing would hand the counter table a wrong answer. That is why an incoming
-Mega waits in the Up next strip instead.
+weather is boosted, with IVs floored at 10, which reproduces the published ranges exactly.
+
+Megas need a third source, because nothing else the app carries describes them: `pokemon.json` and
+`pokemon_types.json` have no Mega rows, and a Mega cannot be derived from its base species either. It
+keeps the base stamina, but its attack, defense and typing all change. Mega Gyarados is 292/247/216
+and Water plus Dark, where Gyarados is 237/186/216 and Water plus Flying, so borrowing the base
+species would rank the counter table against the wrong weaknesses entirely. Those stats come from
+pokemon-go-api's Mega pokedex slice, fetched on the same schedule as the raid list, and a Mega with
+no entry in it produces no card at all rather than one built on a guess.
 
 The server decides **which** bosses are listed, using the widest reading of each window; the browser
 decides **what the timing says to you**, by reading the schedule's floating timestamps on your own
