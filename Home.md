@@ -14,12 +14,13 @@ hailsDotGO is a fan-made Pokemon GO companion web app built in Go, with a TypeSc
 - In-app bug reports and player (bad-actor) reports with a threaded reporter and staff messenger
 - Multi-language UI with a built-in translator workspace and GitHub sync
 - Public JSON API with rate limits and an unthrottled private mirror
+- **FlexDex**, an Android companion app on the same account and database, with a scanner that reads a Pokemon straight off your screen
 
 ## Find your path
 
 ### For players
 
-Curious what each feature does? Start with [Raids and Counters](Raids-and-Counters), [DPS Calculator](DPS-Calculator), [IV Calculator](IV-Calculator), [PvP IV Ranker](PvP-IV-Ranker), [Events](Events), [Shiny Tracking](Shiny-Tracking), [Trainer Directory](Trainer-Directory), [Raid Finder](Raid-Finder), [Trust and Awards](Trust-and-Awards), [Bug Reports](Bug-Reports), [Player Reports](Player-Reports), and the [Store](Store).
+Curious what each feature does? Start with [Raids and Counters](Raids-and-Counters), [DPS Calculator](DPS-Calculator), [IV Calculator](IV-Calculator), [PvP IV Ranker](PvP-IV-Ranker), [Events](Events), [Shiny Tracking](Shiny-Tracking), [Trainer Directory](Trainer-Directory), [Raid Finder](Raid-Finder), [Trust and Awards](Trust-and-Awards), [Bug Reports](Bug-Reports), [Player Reports](Player-Reports), and the [Store](Store). On a phone, see the [Companion App](Companion-App).
 
 ### For self-hosters
 

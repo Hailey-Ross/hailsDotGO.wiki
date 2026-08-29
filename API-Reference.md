@@ -253,28 +253,39 @@ Every Android push carries a `data.type` the app switches on. Raid types are unc
 | Endpoint | Method | Auth | Purpose |
 |---|---|---|---|
 | `/api/mobile/v1/events/subscriptions` | GET | Bearer | The caller's reminders, as an array (`[]` when there are none, never `null`) |
-| `/api/mobile/v1/events/subscriptions/{eventId}` | PUT | Bearer | Upsert one. Body `{lead_minutes, timezone}`; returns the stored subscription |
-| `/api/mobile/v1/events/subscriptions/{eventId}` | DELETE | Bearer | Remove one. Always 204, whether or not a row existed |
+| `/api/mobile/v1/events/subscriptions/{eventId}` | PUT | Bearer | Upsert one and **replace** its set of reminders. Body `{lead_minutes, timezone}`; returns the stored subscription |
+| `/api/mobile/v1/events/subscriptions/{eventId}` | DELETE | Bearer | Remove one, reminders and all. Always 204, whether or not a row existed |
+
+A subscription carries a **set** of reminders, not one: a day ahead to plan around and thirty minutes ahead to stop what you are doing are different requests about the same event.
 
 ```json
 {
-  "event_id": "pokemonspotlighthour2026-08-27",
-  "lead_minutes": 30,
+  "event_id": "raidhour20260902",
+  "reminders": [
+    {"lead_minutes": 1440, "remind_at": "2026-09-01T17:00:00Z"},
+    {"lead_minutes": 30,   "remind_at": "2026-09-02T16:30:00Z"}
+  ],
   "timezone": "Europe/London",
-  "remind_at": "2026-08-27T16:30:00Z",
-  "starts_at": "2026-08-27T17:00:00Z"
+  "starts_at": "2026-09-02T17:00:00Z",
+
+  "lead_minutes": 1440,
+  "remind_at": "2026-09-01T17:00:00Z"
 }
 ```
 
-`remind_at` and `starts_at` are the absolute instants the **server** resolved, returned for display only; the app schedules nothing itself. `remind_at` is `null` when `lead_minutes` is 0, which means "no advance warning, just tell me when it starts".
+`reminders` is ordered **longest lead first**, which is also chronological, so the head is the one that arrives next. The top-level `lead_minutes` and `remind_at` repeat that first entry and exist only for app builds that predate the array; nothing newer reads them and they come out once those installs are gone.
+
+`remind_at` and `starts_at` are the absolute instants the **server** resolved, returned for display only; the app schedules nothing itself. A reminder's `remind_at` is `null` when its `lead_minutes` is 0, which means "no advance warning, just tell me when it starts".
+
+On the way in, `lead_minutes` accepts **either a bare int or an array of them**, and the two are the same request: `30` and `[30]` store identically. The set is de-duplicated and range checked per entry, capped at **5** (400 past it), and an empty array is a **400** rather than an unsubscribe, since clearing every reminder is what `DELETE` is for. The write replaces the whole set in one transaction, so a reminder the trainer removed does not survive as a merge artefact.
 
 `timezone` is an IANA id and is required on every write, because nothing in the schema records a trainer's zone and most of the events feed carries a floating wall clock: a Spotlight Hour is 6pm wherever the trainer is standing. An unknown or unusable zone is a **400** rather than a fall back to the server's own, and the app re-sends every subscription when the device moves. GO Battle League rotations carry a real instant instead and ignore the zone.
 
-`lead_minutes` is range checked from 0 to 10080 rather than enumerated, so the app can add a step to its picker without a server release. `{eventId}` is validated against the same pattern the ICS exporter uses, underscores included, so GO Battle League ids are accepted.
+Each entry is range checked from 0 to 10080 rather than enumerated, so the app can add a step to its picker without a server release. `{eventId}` is validated against the same pattern the ICS exporter uses, underscores included, so GO Battle League ids are accepted.
 
 The list is never served with a shared cache header, and PUT answers **404** for an event that is not in the current feed.
 
-Subscriptions are re-resolved after every events feed refresh (every 30 minutes, plus at boot): a start that upstream moves takes its reminder with it, and an event that leaves the feed loses its subscriptions. An upstream time change can therefore be up to half an hour stale, which matters only for the shortest lead times.
+Subscriptions are re-resolved after every events feed refresh (every 30 minutes, plus at boot): a start that upstream moves takes every reminder on it with it, and an event that leaves the feed loses its subscriptions. Each reminder fires independently, so one arriving never suppresses another; the at-start notification is per subscription and fires once however many reminders hang off it. An upstream time change can therefore be up to half an hour stale, which matters only for the shortest lead times.
 
 ### Game data aliases
 

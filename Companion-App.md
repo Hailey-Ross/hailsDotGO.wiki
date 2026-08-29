@@ -1,8 +1,13 @@
 # Companion App
 
-> **Coming soon to Android users.** The app is in alpha (0.0.1) and is not published yet.
-> This page describes what it does and how it talks to the site. There is no download
-> link to give out at the moment.
+> **In alpha, with testers.** The app is **FlexDex**, currently v0.1.0 alpha (build 32).
+> It goes out through Firebase App Distribution to an invited `early-access` group rather
+> than a store listing, so there is no public download link yet. This page describes what
+> it does and how it talks to the site.
+>
+> **FlexDex is coming soon to an Android device near you.**
+>
+> **[Watch a short tour of build 32](https://youtube.com/shorts/N03vO9PLuy8)**
 
 hailsDotGO has an Android companion app: a native client for
 [pogo.hails.app](https://pogo.hails.app) that also scans Pokemon straight off your screen
@@ -12,36 +17,165 @@ you put it down.
 
 It is a separate repository from the site itself.
 
+## Getting around
+
+Five tabs across the bottom, or a rail down the side on a wide screen: **Home**, **Events**,
+**Raids**, **Shinies** and **More**. Everything else the app can reach is a row in **More**,
+including the pages that are still the website.
+
+The site's own starfield is drawn natively behind every screen, so the app looks like the
+site rather than like a browser pointed at it.
+
 ## What it does
 
+**Home.** A dashboard: a button to start the scanner, your shiny count, where you stand in
+the raid finder, and the current boss rotation as a scrolling row, hardest first. A weather
+chip names the in game weather and the types it is boosting, which needs a location saved on
+your profile.
+
 **IV Scanner.** Tap a floating bubble while looking at any Pokemon in Pokemon GO. The app
-captures a single frame and reads it twice: on the device with Google ML Kit for an
-instant answer, and against the site's own recognizer, which additionally reads the level
-arc, recovers a nicknamed Pokemon from its candy label, and corrects a CP the game has
-partly covered. The server reading replaces the local one when it arrives, and leaves any
-field you have already corrected by hand alone. A screenshot shared into the app from
-anywhere else takes the same path. See [IV Calculator](IV-Calculator).
+captures a single frame and reads it twice: on the device with Google ML Kit for an instant
+answer, and against the site's own recognizer, which reads more of the card. The server
+reading replaces the local one when it arrives, and leaves any field you have already
+corrected by hand alone. The result card is drawn inside the floating window, so a scan can
+be finished without leaving the game. Long press the bubble for its menu, and note that it
+has two modes, scanning for IVs and scanning a shiny into your collection, with the mode you
+picked staying picked. A screenshot shared into the app from anywhere else takes the same
+path. See [IV Calculator](IV-Calculator).
 
-**Pokemon Box.** Saves a scan, exact spread or approximate, and pages through everything
-stored against your account. See [Pokemon Box](Pokemon-Box).
+**Reading a card the game half covers.** Beyond plain text recognition, the app recovers a
+nicknamed Pokemon from its candy label, revises the species when the name and the numbers
+disagree, labels an Alolan, Galarian, Hisuian or Paldean form when the card settles it and
+asks you when it does not, reads max HP rather than current HP, infers shadow, purified and
+lucky from the power up cost, and lifts the caught on date off the appraisal bubble. Two
+custom pixel readers do the parts text recognition cannot: one traces the curved level arc
+when the CP is covered, the other reads the appraisal bars.
 
-**Raids.** Bosses by tier with CP ranges, weather boosted ranges and shiny availability,
-filterable by tier and type, each expanding to its top twenty counters. The counter maths
-is ported from the website and unit tested for parity, so the ranking on the phone matches
-the ranking in the browser. See [Raids and Counters](Raids-and-Counters).
+**Telling a reading from a guess.** Any field the scanner worked out rather than read is
+washed in yellow with a plain sentence saying where the value came from, and the wash clears
+the moment you correct or confirm it. The reason is in the accessibility tree too, so it is
+not carried by colour alone.
 
-**Raid Finder.** Join the matchmaking queue or host a lobby, with confirm, invite,
-attendance reporting and post raid rating, the full state machine described in
-[Raid Finder](Raid-Finder).
+**IV Calculator.** The card a scan lands on, and openable by hand: name, form, CP, HP, dust
+cost, trainer level, lucky and shadow and purified, caught date, best stat and the appraisal
+stars. It answers with a circular gauge, per stat ranges and the full candidate list. A
+missing dust cost no longer stops it: the app works out every bracket the CP and HP allow,
+solves each, and gives you the merged answer marked as approximate.
 
-**Shinies.** Your collection, plus the whole shiny dex as a checklist with search and
-caught or missing filters. Works offline. See [Shiny Tracking](Shiny-Tracking).
+**Pokemon Box.** A grid of everything saved against your account that pages in as you
+scroll, with the capacity counter and delete. A plus button adds a Pokemon by hand when you
+already know its appraisal, picking one entry per form so a Kantonian Marowak is actually
+reachable. The first page is cached, so the box opens without a signal.
+See [Pokemon Box](Pokemon-Box).
 
-**Events.** Active and upcoming events with full detail pages. See [Events](Events).
+**Raids.** Three tabs. **Bosses** lists the current rotation by tier with sprite, typing,
+shiny availability, CP range, weather boosted range and how long the rotation has left on
+your own clock, filterable by tier and type, each expanding to its top counters with moves
+and DPS. The counter maths is ported from the website and unit tested for parity, so the
+ranking on the phone matches the ranking in the browser, and it runs on the phone rather
+than being fetched. An **Up next** section shows rotations that are scheduled but have no
+boss card yet. **Max Battles** lists Max bosses by tier. **Raid Finder** is the queue and
+the lobby list. See [Raids and Counters](Raids-and-Counters).
 
-**DPS and PvP tools**, the trainer directory, profiles, social, reports, the store and the
-translator workspace. A growing number of these are native screens; the rest open signed
-in inside the app, so nothing on the website is out of reach from the phone.
+**Raid Finder and lobbies.** Join the matchmaking queue or host a lobby, and work through
+the whole state machine on the phone: confirm attendance, mark everyone invited, report the
+outcome, then rate the host out of five. Anyone in a lobby can report anyone else from
+inside it, which files into the same moderator queue the website uses. See
+[Raid Finder](Raid-Finder) and [Player Reports](Player-Reports).
+
+**Notifications.** A polled list of raids your friends are hosting, which is separate from
+push: push covers your own raid, this covers somebody else opening a lobby.
+
+**Shinies.** Your collection as a grid with region, form, catch method and an evolved
+marker, and the whole shiny dex as a checklist with search and caught or missing filters, a
+caught of released counter, and a badge for a shiny that is announced but not out yet.
+Tapping one of yours offers evolve, edit and delete, where evolve only offers targets the
+evolution table actually allows. Adding one uses a species picker rather than free text, on
+purpose, with costume, event tag, catch method and caught date, and a quantity stepper that
+adds up to fifty identical shinies at once. Both tabs work offline.
+See [Shiny Tracking](Shiny-Tracking).
+
+**Events.** Active Now and Upcoming with art, type and dates, re-sorted on a ticking clock
+so an event that begins while you are looking moves section by itself. A bell on each
+upcoming card subscribes in one tap. The detail page renders the event's own body in a
+sandboxed viewer with no scripts and no session, and falls back to native sections built
+from the structured data when there is no body: spotlight, bonuses, raid bosses, shinies,
+Community Day spawns, research steps and the breakthrough. See [Events](Events).
+
+**Event reminders.** A switch per event plus a sheet for choosing lead times, at the start
+or minutes, hours, days or a week ahead, up to five on the same event. Lead times that can
+no longer fire are shown greyed with the reason rather than hidden, and a default for newly
+belled events lives in App settings without ever overwriting an event you configured
+yourself. If notifications are switched off for the app, the sheet says so and offers the
+button to fix it.
+
+**DPS calculator.** Pick an attacker, its two moves, a CP and optionally a target, and get
+cycle DPS, fast DPS and fast energy per second with the type effectiveness multiplier. A
+second tab queues several attackers against one target, adds total damage output, and leads
+its target picker with the current raid bosses. Computed on the phone.
+See [DPS Calculator](DPS-Calculator).
+
+**PvP IV ranker.** Great, Ultra and Master league, a species, and a button that scores all
+4,096 spreads and returns the top 25. It is a button rather than live typing because it is a
+real computation, and it runs on the phone. See [PvP IV Ranker](PvP-IV-Ranker).
+
+**Profile and settings.** A native screen for trainer name, friend code, pronouns, avatar,
+favourite Pokemon and form, location and how much of it to show, the public profile and hide
+my shinies switches, and your supporter tag status. It sends only the fields you changed and
+re-reads the response, because the server corrects several of them. This screen exists
+because trainer name and friend code are what gate the Raid Finder, so the Raids screen
+sends you here rather than out to the website. See
+[Accounts and Roles](Accounts-and-Roles).
+
+**App settings.** Who you are signed in as, the server assisted scan switch, the default
+reminder lead time, how old the downloaded game data is with a button to refresh it, the
+version and backend it is pointed at, and sign out.
+
+**The website, signed in.** The trainer directory, social, reports, the store, the
+translator workspace, credits, privacy and the admin panel open inside the app already
+signed in, so nothing on the site is out of reach from the phone. A site link that has a
+better native screen is intercepted and handed to it instead. See
+[Trainer Directory](Trainer-Directory), [Social Features](Social-Features),
+[Bug Reports](Bug-Reports), [Store](Store) and
+[Translator Workspace](Translator-Workspace).
+
+**Maintenance aware.** The app reads the site's own maintenance switches, so a feature an
+admin has turned off appears greyed with a reason instead of vanishing or failing on tap.
+See [Admin Guide](Admin-Guide).
+
+## What it cannot do yet
+
+The app is in alpha, and it is worth being straight about the edges.
+
+- **Android only.** There is no iOS build.
+- **The trainer directory, social, reports and the store are still the website** inside the
+  app rather than native screens. The reason is structural: only `/api/mobile/v1` sits
+  outside CSRF, so a write with no mobile route cannot be reached with a token. The visible
+  asymmetry is bug reports, where the app can file one natively but reads the thread it
+  created over the web view.
+- **Signing up and resetting a password open the website.** There is no mobile route for
+  either.
+- **The translator workspace, the admin panel, store checkout and the credits page are
+  staying on the web** by decision, not by omission. Checkout in particular is a real money
+  redirect that has to come back to where it left.
+- **A CP read off the level arc reads high**, by nothing at all up to around a tenth,
+  because the arc cannot know the Pokemon's IVs and assumes the best of them. When the app
+  cannot confidently find the end of the arc it leaves the CP blank for you to type rather
+  than inventing one.
+- **A Mega's CP cannot solve the un-Mega'd Pokemon's IVs**, and the card says so rather than
+  quietly answering wrong. Mega bosses also have no counter list, because the game data
+  bundle carries no Mega forms.
+- **Shadow, purified and lucky are read from English words** in the game interface, so a non
+  English game client falls back to the on device reading for those three.
+- **Max Battles is often empty**, which is the live server's normal state rather than a
+  fault.
+- **Everything live is polled, not pushed over a socket**: the lobby every ten seconds, the
+  raid finder, dashboard and friend notifications every thirty.
+- **The app is translated only in part.** A handful of strings exist in German, Spanish,
+  French and Japanese and the rest fall back to English. The floating bubble is English only
+  by design. See [Localization](Localization).
+- **The scanner captures the whole screen**, not just Pokemon GO. On Android 14 and above
+  the system's own "share one app" option is the way to narrow that.
 
 ## Notifications
 
@@ -54,7 +188,12 @@ it with a lead time; the server resolves that against the trainer's own timezone
 push when the lead time arrives and another when the event starts, and re-resolves the lot
 whenever the feed moves an event or drops it. Raid alerts and event reminders arrive on
 separate Android notification channels, so the importance of one can be turned down without
-touching the other.
+touching the other, and a third quiet channel carries the scanner's own ongoing notice
+while a capture is running.
+
+Nothing is scheduled on the phone. There is no alarm and no background worker: the app
+registers a subscription and the server decides when the push goes out, which is what keeps
+a reminder correct after the events feed moves the event.
 
 The server speaks both FCM and Apple's APNs, and each is silently disabled when its
 credentials are absent, so a self hosted instance without push configured simply never
@@ -73,6 +212,21 @@ authentication is consulted, so a Bearer client hitting a web route is rejected 
 text before its token is ever read. Every route the app needs is registered inside the
 mobile group for that reason.
 
+Screens that are still web pages get the same token a second way: the app writes it into
+the WebView's cookie jar as `hgo_session` before navigating, so a page opened in the app is
+a signed in page and its forms post as an ordinary same origin write. That is why the pages
+with real write flows stay in the WebView for now rather than being half ported.
+
+Two smaller details matter when reading a request log. Every call carries an
+`X-HDG-Client` header naming the platform and build, which is what tells an app request
+apart from a browser one. And the app turns a redirect to `/login` into a `401`, because a
+few site routes answer an unauthenticated request with a redirect to an HTML page, which a
+JSON client would otherwise read as a perfectly successful response full of empty fields.
+
+The base URL is `pogo.hails.app` and only that host. The app deliberately does not point at
+the old domain and follow the redirect: an HTTP client drops the `Authorization` header
+when a redirect crosses hosts, so every call would silently arrive signed out.
+
 The full endpoint list, with methods, auth and rate limits, is in the
 [API Reference](API-Reference).
 
@@ -90,7 +244,7 @@ reader is the only one used.
 | `FOREGROUND_SERVICE` | Keeps the capture service alive while scanning |
 | `FOREGROUND_SERVICE_MEDIA_PROJECTION` | Required by Android 10 and above for MediaProjection in a foreground service |
 | `SYSTEM_ALERT_WINDOW` | The floating bubble that sits over Pokemon GO |
-| `POST_NOTIFICATIONS` | Raid alerts on Android 13 and above |
+| `POST_NOTIFICATIONS` | Raid alerts and event reminders on Android 13 and above |
 
 The session token is kept in `EncryptedSharedPreferences`, AES-256-GCM through the Android
 Keystore.
@@ -99,15 +253,19 @@ Keystore.
 
 | | |
 |---|---|
-| Platform | Android only, minSdk 26 (Android 8.0 Oreo) |
-| Language | Kotlin |
-| UI | Jetpack Compose, Material 3 |
+| Platform | Android only, minSdk 26 (Android 8.0 Oreo), compiled and targeted at SDK 35 |
+| Language | Kotlin, no Java sources |
+| UI | Jetpack Compose with Material 3, no XML layouts; the window size class picks a navigation rail or a bottom bar |
+| Navigation | Navigation Compose, with `hailsdotgo://` deep links for a lobby, an event and a scan |
 | On device OCR | Google ML Kit Text Recognition |
 | Pixel detectors | Custom bitmap analysis for the CP arc and the appraisal bars |
 | Server OCR | The site's recognizer, with the on device pass as the offline fallback |
 | Screen capture | MediaProjection, one frame, memory only |
-| Networking | Retrofit 2, OkHttp 4 |
-| Push | Firebase Cloud Messaging |
+| Networking | Retrofit 2 and OkHttp 4, with a 20 MB HTTP cache |
+| Images | Coil, with a disk cache sized for the shiny dex so it renders offline |
+| Push and crash reporting | Firebase Cloud Messaging and Crashlytics |
+| Dependency injection | None, on purpose: the shared pieces are Kotlin objects |
+| Tests | Plain JUnit, around 50 classes, with the decision logic kept free of Android types so it runs on the JVM |
 
 A physical device is recommended over an emulator, because the overlay bubble and
 MediaProjection are what the app is built around.
@@ -118,6 +276,22 @@ The app lives in its own repository and is built in Android Studio rather than t
 this project's `deploy.ps1`. It needs an Android SDK path in `local.properties` and a
 Firebase project for Cloud Messaging, both of which are copied from committed `.example`
 files. Point it at a different backend by changing `BASE_URL` in `api/ApiClient.kt`.
+
+The version lives in `android/version.properties` rather than the Gradle file, and the
+build fails outright if it is missing rather than quietly defaulting. Release builds are
+signed from a keystore named in `local.properties` and fall back to the debug key when it
+is absent, so the minified build stays testable on a machine without the real key.
+
+Shipping is manual, with no CI: bump the build number, run the unit tests and assemble the
+release APK, **install and launch that minified APK** before it goes anywhere, rewrite the
+tester notes, then upload to the `early-access` group. Launching the shrunk build is not
+optional caution: one earlier build shipped and crashed on launch for every tester, and
+only running the minified artefact catches that class of fault.
+
+App Links are what let a `pogo.hails.app` link open in the app instead of a browser. The
+site serves the association file at `static/.well-known/assetlinks.json`, which lists both
+the debug and the release signing fingerprints. Android verifies it at install time, so it
+has to be live on the server **before** a tester installs.
 
 That repository carries its own wiki for the app side: architecture, the OCR system,
 Firebase setup, the build guide, and push notification notes. This page and the
