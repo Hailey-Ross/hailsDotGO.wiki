@@ -22,7 +22,7 @@ A fresh install from a release tag, rather than tracking `main`.
 ```bash
 git clone https://github.com/Hailey-Ross/hailsDotGO.git
 cd hailsDotGO
-git checkout v0.1.8a
+git checkout v0.1.8b
 ```
 
 Alternatively, download the release tarball from the [Releases](https://github.com/Hailey-Ross/hailsDotGO/releases) page and extract it.
@@ -44,7 +44,7 @@ Nothing in the codebase parses `.env` for you: the server, and the migrate tool 
 mysql -u your_db_user -p your_db_name < schema.sql
 ```
 
-`schema.sql` is the complete current schema and already seeds the full migration history (through section 47, the shadow and purified columns on `user_pokemon_box` that v0.1.7f adds), so a fresh install does **not** run the migrate tool. (`schema.sql` also creates the database itself if it does not exist.)
+`schema.sql` is the complete current schema and already seeds the full migration history (through section 52, the raid boss history tables that v0.1.8b adds), so a fresh install does **not** run the migrate tool. (`schema.sql` also creates the database itself if it does not exist.)
 
 ### 4. Build and run
 
@@ -65,16 +65,16 @@ Moving an existing install up to a newer version.
 
 ```bash
 git fetch --tags
-git checkout v0.1.8a
+git checkout v0.1.8b
 make setup            # only if you are coming from a tarball, or npm deps changed
 make build            # rebuilds the TypeScript bundles and the Go binary
 ```
 
-Take a database backup before going any further if the release has a schema change (v0.1.8a does not, v0.1.7f did). See [Database Guide](Database-Guide) for the `mysqldump` line.
+Take a database backup before going any further if the release has a schema change (v0.1.8b does, in five places). See [Database Guide](Database-Guide) for the `mysqldump` line.
 
 ### 2. Run database migrations
 
-> **v0.1.8a does not need this step.** It makes no schema change, so upgrading from v0.1.7f is a rebuild and a restart. Coming from v0.1.7e or older you still need it, because v0.1.7f changed the schema in three places.
+> **v0.1.8b needs this step.** It adds `migrate.sql` sections 48 to 52, so upgrading from v0.1.8a means a rebuild **and** a migration run. Coming from v0.1.7e or older you need it for the earlier sections too.
 
 Use the migrate tool. It reads `migrate.sql`, records applied sections in a `schema_migrations` table, and applies only what is still pending, so it is safe to run repeatedly. Fresh installs created from `schema.sql` never need it; it is only for upgrades.
 
@@ -127,12 +127,40 @@ v0.1.7b is the migration baseline floor. The migrate tool accepts only the versi
 | v0.1.7e | 44 |
 | v0.1.7f | 47 |
 | v0.1.8a | 47 |
+| v0.1.8b | 52 |
 
 (There is no v0.1.7d; the letter was skipped deliberately.)
 
-If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 47), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
+If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 52), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
 
 The map lives in `BaselineVersions` in `internal/migrate/migrate.go`. Every tagged release adds an entry, and v0.1.7b stays as the floor.
+
+#### What v0.1.8b adds
+
+v0.1.8b has a **database change**, five of them: `migrate.sql` sections 48 through 52. Upgrading from v0.1.8a therefore means step 1 **and** step 2 above, with all five showing as pending. A fresh install still runs `schema.sql` only, because that file already creates everything the five sections build and seeds all of them into `schema_migrations`.
+
+| Section | What it adds |
+|---|---|
+| 48 | Room for every language a translator applicant can list |
+| 49 | Event reminder subscriptions |
+| 50 | Several reminders per event subscription |
+| 51 | Where a boxed Pokemon came from |
+| 52 | Raid boss history, as a star schema |
+
+This release brings the companion app and the website to parity. The app's remaining embedded web pages are now native screens, which meant the site had to answer them with finished data rather than with the inputs its own TypeScript reduces in the browser.
+
+What the release contains:
+
+- **The shiny dex arrives as a finished checklist.** The site now hands the app one card per species and forme, with sprites resolved, release state decided and announced dates already worked out. The website derives that in the browser across three TypeScript modules; a native client would otherwise have needed a second copy of all of it. The app renders, filters and counts, and derives nothing. See [Shiny Tracking](Shiny-Tracking).
+- **Pokedex entries come from this site now.** The genus, the flavour text and the legendary and mythical flags for all 1,025 species now come from here. The app previously called pokeapi.co straight from the device, which sent the dex number a trainer had just tapped, from that trainer's own IP, to a third party on every tap. It also fixes a real bug: flavour text was English only, so a trainer reading the site in German saw a German species name with an English entry under it. The text is served per language now, falling back to English field by field. See [Data Sources](Data-Sources).
+- **Approved translations reach the app without an app release.** The app is handed the site's own string bundles, resolved so a locale that has not translated a key falls back to English rather than showing the raw key. See [Localization](Localization).
+- **The admin panel works from the app.** The whole panel is reachable from the app, with the same role gates the website applies. See [Admin Guide](Admin-Guide).
+- **Raid rotations announced only on an event's own page now appear.** Some bosses are named nowhere but the event page itself, so they were simply missed. Those pages are read and reconciled into the raid grid, and events that run a different line up each day show the right bosses for the day. Current Raids also refreshes ten times a day instead of six. See [Raids and Counters](Raids-and-Counters).
+- **Past rotations are kept.** Raid boss history is recorded as a star schema (section 52), so a boss can be looked up by when it was last raidable.
+- **Event reminders can fire more than once.** A subscription can carry several lead times rather than one (sections 49 and 50). See [Events](Events).
+- **A boxed Pokemon records where it came from** (section 51), so an entry can say how it was caught rather than only what it is. See [Pokemon Box](Pokemon-Box).
+- **The IV scanner no longer invents a star rating.** If the appraisal stars cannot be read for certain, your own appraisal is left as you set it instead of being overwritten with a guess. See [IV Calculator](IV-Calculator).
+- **Tag requests sent back for changes no longer jump the queue.** The staff queue ordered by a list that did not name the `revision` status, and MySQL's `FIELD()` answers 0 for a value it was not given, which sorts first. Requests already sent back to their requester therefore sorted above the pending ones staff were meant to work through.
 
 #### What v0.1.8a adds
 
