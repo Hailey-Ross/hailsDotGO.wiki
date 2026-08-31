@@ -101,7 +101,7 @@ A config panel lets you tune the simulation:
 
 ## Under the hood
 
-Boss data comes from **two** sources that the server reconciles against each other.
+Boss data comes from **three** sources that the server reconciles against each other.
 
 The card itself (artwork, types, shiny availability, CP ranges) comes from the pokemon-go-api project
 (github.com/pokemon-go-api/pokemon-go-api), which aggregates the LeekDuck raid boss list and the Max
@@ -130,10 +130,39 @@ check, meaning a rotation change lands within half an hour instead of waiting on
 refreshes a day. The [Raid Finder](Raid-Finder) reads the same reconciled list, so a lobby cannot be
 opened for a boss whose rotation has already ended.
 
+**Rotations announced only on an event page.** The events feed models a rotation as a "raid battles"
+entry with a boss list attached, and a whole class of rotation is invisible to it. Mega Ascension
+(31 August to 4 September 2026) arrived as an ordinary event with no raid data at all, yet its page
+named a different Mega line up for each of five days, and pokemon-go-api had not listed any of them
+either. Nothing in the app knew that Mega Victreebel, Mega Dragonite, Mega Malamar, Mega Latias and
+Mega Latios were live.
+
+The roster was already on disk. The site scrapes and caches each event's LeekDuck page to show in the
+event modal, so `internal/pogodata/eventraids.go` reads the Raids section of that same cached page and
+turns it into rotations. Headings scope them: a dated heading such as "Monday, August 31" gives that
+boss one day, a heading such as "Throughout Mega Ascension" gives it the whole event, and a habitat
+heading inherits the day from the one above it. A bare date has no year on the page, so the year comes
+from the event's own span and the weekday has to agree with it or the heading is ignored.
+
+Two rules keep it safe:
+
+- these rotations are **additive**. They add bosses and can never remove one, because an event page
+  says what is running and not what is not. Mega Ascension's page says seasonal bosses keep appearing
+  alongside its own, so reading it as the authority on the Mega tier would have deleted the Mega
+  Gyarados rotation that was still live
+- a boss is only accepted when its tier is certain, from a "Mega" name or from a heading that names a
+  tier. That is the only filter. There is no cap on how many bosses a page may contribute and no limit
+  on how long an event may run, because the page should always show every raid that is available; the
+  tier tabs and type filter chips are there to narrow a long list
+
+The admin scraper check reports how many live rotations came from event pages and how many bosses they
+supplied, so if LeekDuck reshapes a Raids section the numbers fall to zero visibly rather than the
+page quietly getting shorter.
+
 **Locally computed cards.** Raid catch CP is fixed by the game at level 20, or level 25 when the
 weather is boosted, with IVs floored at 10, which reproduces the published ranges exactly.
 
-Megas need a third source, because nothing else the app carries describes them: `pokemon.json` and
+Megas need their own dataset, because nothing else the app carries describes them: `pokemon.json` and
 `pokemon_types.json` have no Mega rows, and a Mega cannot be derived from its base species either. It
 keeps the base stamina, but its attack, defense and typing all change. Mega Gyarados is 292/247/216
 and Water plus Dark, where Gyarados is 237/186/216 and Water plus Flying, so borrowing the base
