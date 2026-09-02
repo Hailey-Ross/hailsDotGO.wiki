@@ -22,7 +22,7 @@ A fresh install from a release tag, rather than tracking `main`.
 ```bash
 git clone https://github.com/Hailey-Ross/hailsDotGO.git
 cd hailsDotGO
-git checkout v0.1.8b
+git checkout v0.1.8c
 ```
 
 Alternatively, download the release tarball from the [Releases](https://github.com/Hailey-Ross/hailsDotGO/releases) page and extract it.
@@ -44,7 +44,7 @@ Nothing in the codebase parses `.env` for you: the server, and the migrate tool 
 mysql -u your_db_user -p your_db_name < schema.sql
 ```
 
-`schema.sql` is the complete current schema and already seeds the full migration history (through section 52, the raid boss history tables that v0.1.8b adds), so a fresh install does **not** run the migrate tool. (`schema.sql` also creates the database itself if it does not exist.)
+`schema.sql` is the complete current schema and already seeds the full migration history (through section 53, the deletion mark on `users` that v0.1.8c adds), so a fresh install does **not** run the migrate tool. (`schema.sql` also creates the database itself if it does not exist.)
 
 ### 4. Build and run
 
@@ -65,16 +65,16 @@ Moving an existing install up to a newer version.
 
 ```bash
 git fetch --tags
-git checkout v0.1.8b
+git checkout v0.1.8c
 make setup            # only if you are coming from a tarball, or npm deps changed
 make build            # rebuilds the TypeScript bundles and the Go binary
 ```
 
-Take a database backup before going any further if the release has a schema change (v0.1.8b does, in five places). See [Database Guide](Database-Guide) for the `mysqldump` line.
+Take a database backup before going any further if the release has a schema change (v0.1.8c does, in one place). See [Database Guide](Database-Guide) for the `mysqldump` line.
 
 ### 2. Run database migrations
 
-> **v0.1.8b needs this step.** It adds `migrate.sql` sections 48 to 52, so upgrading from v0.1.8a means a rebuild **and** a migration run. Coming from v0.1.7e or older you need it for the earlier sections too.
+> **v0.1.8c needs this step.** It adds `migrate.sql` section 53, so upgrading from v0.1.8b means a rebuild **and** a migration run. Coming from v0.1.8a or older you need it for sections 48 to 52 as well.
 
 Use the migrate tool. It reads `migrate.sql`, records applied sections in a `schema_migrations` table, and applies only what is still pending, so it is safe to run repeatedly. Fresh installs created from `schema.sql` never need it; it is only for upgrades.
 
@@ -128,12 +128,35 @@ v0.1.7b is the migration baseline floor. The migrate tool accepts only the versi
 | v0.1.7f | 47 |
 | v0.1.8a | 47 |
 | v0.1.8b | 52 |
+| v0.1.8c | 53 |
 
 (There is no v0.1.7d; the letter was skipped deliberately.)
 
-If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 52), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
+If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 53), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
 
 The map lives in `BaselineVersions` in `internal/migrate/migrate.go`. Every tagged release adds an entry, and v0.1.7b stays as the floor.
+
+#### What v0.1.8c adds
+
+v0.1.8c has a **database change**, one of them: `migrate.sql` section 53. Upgrading from v0.1.8b therefore means step 1 **and** step 2 above, with that one section showing as pending. A fresh install still runs `schema.sql` only, because that file already adds the column and seeds section 53 into `schema_migrations`.
+
+| Section | What it adds |
+|---|---|
+| 53 | A deletion mark on `users` (`deleted_at`), so deleting an account is reversible |
+
+What the release contains:
+
+- **The whole raid schedule, not just the next rotation.** The site knew far more than it showed: `buildUpcoming` published the soonest rotation per tier and discarded the rest, so on 1 September it served three rotations while the scrapers held sixteen dated ones reaching to 6 October. Every future rotation is published now, and Up next is drawn as a calendar rather than a strip, a month grid from the current week through the last known rotation with each day cell holding what opens on it. A week of Mega Ascension bosses that were parsed, tested and cached had been reaching nobody. See [Raids and Counters](Raids-and-Counters).
+- **A Mega raid card now quotes the CP you will catch.** A Mega is fought as the Mega and caught as the base species, and the card had been quoting the Mega's own stat line. Mega Skarmory read 2049 to 2137 where 1139 to 1204 is right.
+- **A boss on two days is dated correctly.** The rule that decides which window labels a shared card was a ladder of pairwise comparisons that was not transitive, so the answer depended on the order upstream happened to list its events. It is a total order now, led by how many time zones a window is currently true for.
+- **A roster headed with a range of dates keeps its whole range**, instead of collapsing to the first day, and a heading that puts a weekday before the second date is understood rather than ignored.
+- **Raids confined to particular venues are no longer listed as if they ran everywhere.** An event page that says its raids happen at participating store locations, with remote passes disallowed, is read that way.
+- **A boss named only in an event page's prose gets its sprite** from the Mega table, rather than being published with an empty image because a sentence carries no image tag.
+- **Game data responses revalidate instead of sitting in a browser cache.** They now carry an entity tag and `no-cache` rather than a five minute freshness window, so a rotation opening or closing reaches a tab that was left open, and the steady state is a few hundred bytes of `304` rather than a refetch. See [Architecture](Architecture).
+- **Deleting an account is reversible for 90 days.** Deletion was one irreversible `DELETE`. It is a mark on the row now (section 53) plus a sweep that removes the row for real once the retention window has passed. To everyone using the site the mark **is** the deletion: the account stops resolving everywhere, its sessions are dropped, and it cannot be signed into. A superadmin can lift the mark, and can also erase a row immediately for a trainer who asked for erasure rather than for their account to stop working. See [Accounts and Roles](Accounts-and-Roles) and the [Admin Guide](Admin-Guide).
+- **A marked account keeps its username and email** until the purge runs, so nobody can register under a former trainer's name while the window is open.
+
+Also in this release, from an audit of the raid scrapers against every cached event page: the raid archive had been filing every day of a multi day event under the last day's window; `ex` was the one upstream raid level the tier map never read; an upstream shape change could have emptied tiers 1 and 3 with nothing logged; a feed entry losing its link took its cached page's rotations and notes with it; a suppression note could outlive the page it was read from; and event pages are re read four times as often while their event is running, because they are now the only source for a whole class of rotation.
 
 #### What v0.1.8b adds
 

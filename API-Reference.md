@@ -6,7 +6,9 @@ All endpoints are relative to the site root (for the production instance, `https
 
 ## Public data endpoints
 
-No authentication required. All responses carry `Cache-Control: public, max-age=300`.
+No authentication required. Responses carry an `ETag` and `Cache-Control: no-cache`, which means revalidate rather than do not store: send the tag back as `If-None-Match` and an unchanged blob answers `304` with no body. The tag is a hash of the response bytes, so it changes exactly when the data does.
+
+This replaced a five minute `max-age`, which put a five minute floor under how fresh a raid list could be for a client that had already fetched one. A polling consumer should send the tag back rather than sleeping between requests: a `304` is a few hundred bytes and does not count meaningfully against the bandwidth cap below.
 
 | Endpoint | Method | Returns | Rate limit (per IP) |
 |---|---|---|---|
@@ -205,18 +207,11 @@ The OCR response carries several extra fields on top of the shared calculate sha
 
 ## Private API
 
-The private tier mirrors the public data endpoints **without** the public rate limits and bandwidth cap, and adds a refresh trigger. It requires the `api_access` account flag, which only the superadmin can grant and which only takes effect on admin accounts (the superadmin always has access). Requests still authenticate with the session cookie. Contact the site operator to request access.
+There is a private tier that mirrors every public data endpoint above **without** the public rate limits and bandwidth cap, and adds a trigger that forces an immediate background re-fetch of the upstream data (globally limited, across all callers, so it cannot be used as a poll).
 
-| Endpoint | Method | Notes |
-|---|---|---|
-| `/api/private/data` | GET | Mirror of `/api/data` |
-| `/api/private/raids` | GET | Mirror of `/api/raids` |
-| `/api/private/maxbattles` | GET | Mirror of `/api/maxbattles` |
-| `/api/private/events` | GET | Mirror of `/api/events` |
-| `/api/private/events/{id}` | GET | Mirror of `/api/events/{id}` |
-| `/api/private/pokemon` | GET | Mirror of `/api/pokemon` |
-| `/api/private/moves` | GET | Mirror of `/api/moves` |
-| `/api/refresh` | POST | Triggers an immediate background re-fetch of all PoGoAPI data; globally limited to 2 requests per 10 minutes across all callers |
+Access is the `api_access` account flag, which only the superadmin can grant. Requests authenticate with the same session cookie as the rest of the site; there are no API keys.
+
+The routes themselves are not published here. If you are building against an instance and want the private tier, ask the operator: access is granted per person, and the paths come with it.
 
 ## Mobile API (`/api/mobile/v1`)
 
@@ -300,6 +295,10 @@ Stable versioned mirrors of the public data endpoints, same responses, same cach
 | `/api/mobile/v1/data` | GET | Full data bundle |
 | `/api/mobile/v1/raid/overview` | GET | Per-boss lobby and queue counts (public) |
 | `/api/mobile/v1/maintenance` | GET | Which pages and sections are enabled, plus `store`, as a flat map of booleans (public, 20 per minute per IP, never cached) |
+| `/api/mobile/v1/build` | GET | The newest published app build number, as bare digits with no JSON wrapper, so the update check is one request and one integer parse. `0` means no number has been published. Public |
+
+
+The build number is published, not enforced: the site says what the newest build is and the app decides whether to prompt. It is raised either by a superadmin from the admin Settings tab or by the app's own release step, which authenticates with a shared secret rather than an account (see [Configuration](Configuration)). On an instance with no secret configured the write route does not exist at all, rather than existing and refusing.
 
 ### Shiny Collection (mobile)
 

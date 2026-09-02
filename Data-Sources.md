@@ -7,9 +7,9 @@ hailsDotGO does not invent any game data: everything on the site is aggregated f
 | Source | Provides | Fetched by | Cadence |
 |---|---|---|---|
 | [PoGoAPI](https://pogoapi.net) | Base stats, current movesets, fast/charged moves, CP multipliers, shiny releases (additive only, see below), shadow list, type effectiveness, Pokemon types | Server | Every 6 hours |
-| [pokemon-go-api](https://github.com/pokemon-go-api/pokemon-go-api) (GitHub Pages) | Raid boss cards (`raidboss.json`), Max Battles (`maxbattles.json`) and Mega stats and typings (`pokedex/mega.json`), reconciled against the event schedule | Server | Six scheduled refreshes per day |
+| [pokemon-go-api](https://github.com/pokemon-go-api/pokemon-go-api) (GitHub Pages) | Raid boss cards (`raidboss.json`), Max Battles (`maxbattles.json`) and Mega stats and typings (`pokedex/mega.json`), reconciled against the event schedule | Server | Ten scheduled refreshes per day |
 | [ScrapedDuck](https://github.com/bigfoott/ScrapedDuck) | LeekDuck events feed (`events.min.json`) | Server | Every 30 minutes |
-| [LeekDuck](https://leekduck.com) event pages | Per-event detail HTML (scraped and sanitized) | Server | Re-fetched when older than 12 hours |
+| [LeekDuck](https://leekduck.com) event pages | Per-event detail HTML (scraped and sanitized) | Server | Re-fetched when older than 12 hours, or 3 hours for an event that is running now or opens within a day |
 | [PokeAPI](https://pokeapi.co) | Pokemon sprites, species flavor text, genus, cries, form sprites (browser); official localized Pokemon names (server) | Browser and server | On demand; names every 6 hours |
 | [Open-Meteo](https://open-meteo.com) | Geocoding plus current weather for the weather boost feature; no API key needed | Server | Cached until the next half-hour boundary |
 | [PokeMiners / pogo_assets](https://github.com/PokeMiners/pogo_assets) | Mined Pokemon GO assets: which costume codes and shiny art exist, and the sprite images themselves | Build tool (catalog) and server (sprite proxy) | Catalog regenerated on demand; sprites fetched once, cached |
@@ -89,7 +89,7 @@ It is deliberately **not** part of `npm run check`. That chain has to stay offli
 
 Current raid bosses come from `https://pokemon-go-api.github.io/pokemon-go-api/api/raidboss.json` and Max Battles from `.../api/maxbattles.json`. The app regroups them under its own tier keys: raids use `1`, `3`, `5`, and `6` (Mega), with the shadow tiers folded into their numeric tier and a `Shadow ` prefix added to the name; Max Battles use tiers `1` to `3`. Each boss carries its image, types, shiny availability, and normal plus weather-boosted CP ranges.
 
-Both endpoints refresh on a fixed schedule in Mountain Time (DST-aware): **12:01 AM, 4:00 AM, 8:00 AM, 12:01 PM, 4:00 PM, and 8:00 PM**. They are also fetched once at startup.
+Both endpoints refresh on a fixed schedule in Mountain Time (DST-aware), ten times a day: **12:01 AM, 2:24 AM, 4:48 AM, 7:12 AM, 9:36 AM, 12:01 PM, 2:24 PM, 4:48 PM, 7:12 PM, and 9:36 PM**. They are also fetched once at startup. The two slots that would land exactly on a rotation boundary are offset by a minute, which is why they read 12:01 rather than 12:00: rotations flip at midnight and noon Mountain, and fetching on the stroke races the publisher, which can still be serving the outgoing set.
 
 **These endpoints carry no dates.** `raidboss.json` is a snapshot of whatever the LeekDuck raid page said when it was last built, with nothing in it to say when a rotation began or ends, so on its own it kept serving a finished rotation for days at a time. The served boss list is therefore **reconciled against the [events](Events) feed**, which does describe every 5 star, Mega and Shadow rotation with a real start and end: a boss whose window has closed is dropped, one whose window has opened is added and its card computed locally, and anything no rotation describes is passed through untouched. Tier 1, Tier 3 and Max Battles are never governed by the schedule, because no feed carries timing for them.
 
@@ -112,7 +112,7 @@ For the event detail modal, the server scrapes each active event's LeekDuck page
 - Only `https` links on the `leekduck.com` host are ever fetched.
 - Requests are spaced **1500 ms apart** and a fetch pass skips events that already ended.
 - The page's main content block is extracted, navigation, ads, scripts, and the author box are stripped, links are absolutized and forced to `target="_blank" rel="noopener nofollow"`, and the result is sanitized with **bluemonday** (UGC policy plus `class` attributes, https-only URLs) before storage.
-- A scraped page is kept for up to **12 hours** before re-fetching; failures keep the previous copy, and details for events that leave the feed are evicted.
+- A scraped page is kept for up to **12 hours** before re-fetching, cut to **3 hours** while its event is running or is due to open within a day. Those pages are the only source for a whole class of raid rotation, and a 12 hour cycle against a one day window leaves the site half a rotation stale. Failures keep the previous copy, and details for events that leave the feed are evicted.
 - The whole detail cache persists to disk (`event_details.json` in the cache directory).
 
 ## PokeAPI

@@ -10,11 +10,13 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `DB_USER` | Yes | | app | MySQL username |
 | `DB_PASS` | Yes | | app | MySQL password |
 | `DB_NAME` | Yes | | app | MySQL database name (schema default: `hailsdotgo`) |
+| `DB_TLS` | No | `preferred` | app | Overrides the MySQL driver's TLS mode; see below |
 | `SUPERADMIN_USER` | Yes | | app | Username with permanent superadmin privileges |
 | `CSRF_KEY` | Recommended | random per start | app | 64 hex chars (32 bytes) for CSRF token signing |
 | `PORT` | No | `8080` | app | HTTP listen port |
 | `CACHE_DIR` | No | `cache` | app | Disk cache for fetched game data and scraped event pages |
 | `LOCALES_DIR` | No | `locales` | app | Approved translation override files and their backups |
+| `COSTUMES_DIR` | No | `costumes` | app | Costume labels named in the admin panel, kept outside the binary |
 | `PAYPAL_CLIENT_ID` | Store only | | app | PayPal REST API client ID |
 | `PAYPAL_CLIENT_SECRET` | Store only | | app | PayPal REST API client secret |
 | `PAYPAL_WEBHOOK_ID` | Store only | | app | PayPal webhook ID for payment confirmation |
@@ -29,6 +31,7 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `VPS_PASS` | No | | nothing | Reference only; `deploy.ps1` uses key auth, never this |
 | `OCR_SERVICE_URL` | No | `http://127.0.0.1:18265/ocr` | app | Endpoint of the OCR microservice for IV Calculator screenshot scanning |
 | `RAID_FAST_TIMERS` | No | unset | app (dev) | Set to `1` to shrink Raid Finder timers for testing |
+| `MOBILE_BUILD_TOKEN` | Companion app releases only | | app | Shared secret that lets the app's release step publish its build number; unset means the write route does not exist |
 | `FCM_PROJECT_ID` | Push only | | app | Firebase project ID for Android push notifications |
 | `FCM_CREDENTIALS_JSON` | Push only | | app | Path to Firebase service-account credentials JSON |
 | `APNS_KEY_PATH` | Push only | | app | Path to `.p8` key file for iOS push notifications |
@@ -44,6 +47,12 @@ Note: `.env.example` lists the database, superadmin, CSRF, PayPal, transactional
 ### Database (`DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME`)
 
 Standard MySQL connection settings. `DB_HOST` takes a `host:port` address (the driver connects over TCP). The app pings the database at startup and exits if it cannot connect. The connection pool is capped at 10 open and 5 idle connections, and `parseTime` is enabled. See [Database-Guide](Database-Guide).
+
+### `DB_TLS`
+
+The database is usually a different machine from the app, and the session lookup runs on nearly every request, so the connection defaults to `preferred`: encrypt whenever the server offers TLS, fall back to plaintext when it does not. That cannot take the site down on a deploy, and it stops passive sniffing, but it does **not** authenticate the server, so it is no defence against an active machine in the middle.
+
+Set `DB_TLS=true` once your database server has a certificate valid for the `DB_HOST` name, which adds verification. Any value here is passed to the MySQL driver as its TLS mode, so `skip-verify` and a registered custom config name work too.
 
 ### `SUPERADMIN_USER`
 
@@ -73,6 +82,10 @@ Directory for the on-disk cache of fetched game data and scraped event pages, de
 ### `LOCALES_DIR`
 
 Directory for approved translation override files, default `locales` under the working directory. Overrides live outside the binary so they survive redeploys, and every change is backed up to a `backup/` subdirectory first. See [Localization](Localization) and [Translator-Workspace](Translator-Workspace).
+
+### `COSTUMES_DIR`
+
+Directory for costume labels named from the admin panel, default `costumes` under the working directory. Created automatically. Like the locale overrides, these live outside the binary so a deploy does not wipe them; they are also mirrored back into the repository by an auto-opened pull request when the translation sync variables below are configured. See [Shiny Tracking](Shiny-Tracking) and the [Admin Guide](Admin-Guide).
 
 ## Store variables (optional)
 
@@ -118,6 +131,12 @@ The mobile companion app can send push notifications for raid events (match foun
 ## Development variables
 
 `RAID_FAST_TIMERS=1` shrinks the Raid Finder timers so timeout paths are testable without waiting: the confirm window drops from 2 minutes to 15 seconds, the invite window from 4 minutes to 30 seconds, and the background sweeper runs every 3 seconds instead of every 15. Never set this in production.
+
+## Companion app release variable (optional)
+
+`MOBILE_BUILD_TOKEN` is a shared secret that lets the companion app's release step publish its current build number, which is how the app knows a newer build of itself exists. It is a shared secret rather than an account because the release step has no user and should not need one, and it is compared in constant time with the `Bearer ` prefix required rather than merely trimmed.
+
+Leave it unset unless you build the app: with no token configured the write route answers `404` rather than `401`, so an instance that cannot use it does not advertise it. An empty secret never matches, so the empty string cannot be guessed into a write. See [Companion App](Companion-App).
 
 ## About `app.env` on the server
 

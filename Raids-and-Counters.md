@@ -46,11 +46,28 @@ Shadow Raids are covered by this too, and are listed under Tier 5 with the `Shad
 
 ## Up next
 
-Below the boss grid, an **Up next** strip names the rotation following the current one for each
-tier, with a countdown to when it begins.
+Below the boss grid, **Up next** shows every dated rotation the site knows about, drawn as a
+**calendar**: a month grid running from the current week through the week holding the last known
+rotation, with each day cell listing what opens on it. Each entry shows its tier and its bosses'
+sprites; up to three bosses are named outright and past that the cell gives a count instead, because
+seventeen names would make one week row taller than the whole grid. A rotation that runs past the day
+it opens says which date it runs to, since the cell it sits in only marks its first day.
 
-It also has a fallback role. If a Mega rotation has started and the server has no Mega data to build
-its card from, the incoming Mega is named here and marked live, reading "Full details arriving
+That reach is the point. The server publishes every future rotation rather than only the soonest one
+per tier, which on a typical day is something like sixteen rotations running a month out instead of
+three. An event that names a different boss for every day of its week now shows every one of those
+days, where previously only the next one reached the page and the rest were parsed, cached, and then
+dropped.
+
+A calendar rather than a list of cards because these rotations are wildly uneven: one habitat day of
+a GO Fest can name seventeen Megas and the rotation after it names one. In a grid of equal cards the
+seventeen stretch their neighbours into empty boxes; in a calendar an uneven day is simply a fuller
+cell.
+
+Anything already **live** but with no card on the grid sits in a strip above the calendar rather than
+in it, because its start day is behind us and filing it there would bury it. That is the fallback
+role this section has always had: if a Mega rotation has started and the server has no Mega data to
+build its card from, the incoming Mega is named there and marked live, reading "Full details arriving
 shortly", rather than appearing on the grid as a card with no typing. That only happens on a fresh
 install, or if the Mega data fetch has failed; normally a Mega is built like anything else. See
 **Under the hood**.
@@ -125,10 +142,19 @@ events feed already had the Regi trio and Mega Gyarados live.
 - if the events feed is missing or unreadable, the raw list is served unchanged, so the page is
   never worse off than before the schedule existed
 
-Reconciliation reruns on every events refresh, so every 30 minutes, and on a five minute boundary
-check, meaning a rotation change lands within half an hour instead of waiting on the raid feed's six
-refreshes a day. The [Raid Finder](Raid-Finder) reads the same reconciled list, so a lobby cannot be
-opened for a boss whose rotation has already ended.
+Reconciliation reruns on every events refresh, so every 30 minutes, instead of waiting on the raid
+feed's own ten refreshes a day. It also reruns **at the instant a rotation opens or shuts**: the store
+already knows when its own answer changes, so it sleeps until exactly that moment rather than
+polling. A five minute backstop wakeup covers a cold start and an empty feed. The
+[Raid Finder](Raid-Finder) reads the same reconciled list, so a lobby cannot be opened for a boss
+whose rotation has already ended.
+
+That freshness used to stop at the browser. The game data responses carried a five minute
+`max-age`, which put a five minute floor under how current the grid could possibly be, so a tab left
+open through a changeover kept showing the old rotation. They carry an entity tag and `no-cache` now,
+which means revalidate rather than do not store: a rotation opening or closing reaches an open tab,
+and the steady state is a few hundred bytes of `304` rather than a refetch. See
+[Architecture](Architecture).
 
 **Rotations announced only on an event page.** The events feed models a rotation as a "raid battles"
 entry with a boss list attached, and a whole class of rotation is invisible to it. Mega Ascension
@@ -144,7 +170,7 @@ boss one day, a heading such as "Throughout Mega Ascension" gives it the whole e
 heading inherits the day from the one above it. A bare date has no year on the page, so the year comes
 from the event's own span and the weekday has to agree with it or the heading is ignored.
 
-Two rules keep it safe:
+Three rules keep it safe:
 
 - these rotations are **additive**. They add bosses and can never remove one, because an event page
   says what is running and not what is not. Mega Ascension's page says seasonal bosses keep appearing
@@ -154,13 +180,47 @@ Two rules keep it safe:
   tier. That is the only filter. There is no cap on how many bosses a page may contribute and no limit
   on how long an event may run, because the page should always show every raid that is available; the
   tier tabs and type filter chips are there to narrow a long list
+- a rotation confined to **particular venues** is not published as if it ran everywhere. An event page
+  saying its raids happen at participating store locations, with remote passes disallowed, describes
+  something almost nobody reading the page can actually do, and a boss like that had been sitting in
+  tier 1 with a two month window
+
+Three further rules keep the dates honest once a rotation is read:
+
+- **A heading that gives a range of dates keeps the whole range**, and its end is checked against the
+  event's own span so a roster cannot outlive the event that announced it. A heading that puts a
+  weekday before the second date is understood rather than discarded
+- **A boss appearing on two different days is labelled with the right one.** Which window labels a
+  shared card is decided by a total order led by how many time zones a window is currently true for.
+  It was previously a ladder of pairwise rules that was not transitive, so the answer depended on the
+  order upstream happened to list its events, and two bosses off the same roster could end up dated a
+  day apart
+- **A boss named only in a page's prose still gets its sprite.** Some Raids sections are a heading and
+  one sentence, and a sentence carries no image tag, so the boss was published with an empty image.
+  The Mega table supplies the artwork in that case
 
 The admin scraper check reports how many live rotations came from event pages and how many bosses they
 supplied, so if LeekDuck reshapes a Raids section the numbers fall to zero visibly rather than the
 page quietly getting shorter.
 
+Those pages are re read on a 12 hour cycle normally, and **four times as often** (every 3 hours) while
+their event is running or is due to open within a day. They are now the only source for a whole class
+of rotation, and a 12 hour cycle against a one day window leaves the site half a rotation stale.
+
+**Past rotations are kept.** The served raid list is warehoused on every rebuild, as a boss dimension
+and a narrow appearance row per rotation, so a boss can be looked up by when it last ran. The raid
+cache file itself is overwritten on every refresh and the events feed prunes a rotation shortly after
+it ends, so without this nothing could answer what was in tier 5 last week. Each recorded appearance
+also keeps whether the boss came from the raid feed or was built here from the rotation schedule, so a
+later reader can tell a published boss from an inferred one. See the [Database Guide](Database-Guide).
+
 **Locally computed cards.** Raid catch CP is fixed by the game at level 20, or level 25 when the
 weather is boosted, with IVs floored at 10, which reproduces the published ranges exactly.
+
+A **Mega** boss is the exception worth stating: it is fought as the Mega and **caught as the base
+species**, so its CP range is computed from the base stat line, not the Mega's. Quoting the Mega's own
+line put Mega Skarmory at 2049 to 2137 where 1139 to 1204 is right. The counter table still scores
+against the Mega, because that is what you are fighting.
 
 Megas need their own dataset, because nothing else the app carries describes them: `pokemon.json` and
 `pokemon_types.json` have no Mega rows, and a Mega cannot be derived from its base species either. It

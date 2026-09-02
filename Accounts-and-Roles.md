@@ -20,7 +20,7 @@ hailsDotGO accounts unlock the community features: shiny tracking, the trainer d
 
 ## Login and sessions
 
-Logging in (rate limited to 10 attempts per minute per IP) creates a server-side session: a 64-character hex token in the `sessions` table with a **30-day expiry**, delivered as the `hgo_session` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`). Logging out deletes the session server-side. Disabled accounts cannot log in; the login page shows the suspension reason if staff recorded one, and disabling an account also revokes all of its active sessions.
+Logging in (rate limited to 10 attempts per minute per IP) creates a server-side session: a 64-character hex token in the `sessions` table with a **30-day expiry**, delivered as the `hgo_session` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`). Logging out deletes the session server-side. Disabled accounts cannot log in; the login page shows the suspension reason if staff recorded one, and disabling an account also revokes all of its active sessions. A deleted account cannot log in either, and its sessions end the moment it is deleted.
 
 ## Email confirmation
 
@@ -31,6 +31,23 @@ New accounts receive a confirmation email with a link valid for **24 hours**. Un
 Lost passwords are self-service. The login page links to `/forgot-password`, where you enter your account email; if it matches an account, a reset link valid for **one hour** arrives by email. Requests are rate limited to 3 per minute per IP, and the page shows the same response whether or not the address matched, so account existence cannot be probed. The link opens a form for the new password (minimum 8 characters, same rule as registration).
 
 Reset links are single-use and stored only as SHA-256 hashes, so a database leak exposes nothing usable. Completing a reset retires every other outstanding reset link for the account and signs it out of **all devices**. Staff can still reset a user's password from the admin panel as before (see [Admin Guide](Admin-Guide)); the transactional email settings live in [Configuration](Configuration).
+
+## Deleting an account
+
+There is no self-service button yet: ask a staff member through the reports page and it is done for you. The [privacy page](https://pogo.hails.app/privacy) is the canonical statement of what happens; this is the same thing in more detail.
+
+A deleted account leaves the site **immediately**. It stops appearing anywhere on it, in the directory, on raid posts, in lobbies, in search, in leaderboards. It can no longer be signed into, and its existing sessions end there and then. Everything attached to it goes with it: shinies, the Pokemon box, raid history, reports, messages, purchases and device tokens.
+
+Underneath, the record is held for **90 days** and then erased for good. The holding period exists so a deletion made by mistake can be undone, not to keep anything: while it lasts, a superadmin can restore the account exactly as it was. Nothing about the account is visible to anyone during that time, so the window is invisible to you and to every other trainer.
+
+Two details follow from it:
+
+- The username and email stay reserved until the record is erased, so nobody can register under a former trainer's name in the meantime.
+- Restoring does **not** restore sessions. An account that comes back signs in again, which is the right outcome for an account that was deleted in error.
+
+If you would rather your data were erased outright with no holding period, say so when you ask and it is done that way instead. Records about *other* trainers survive either way: strikes the account issued stay in place with the issuer name intact, and rows where it was merely the actor survive with the actor field cleared.
+
+Staff-side, this is three separate actions with different permissions; see the [Admin Guide](Admin-Guide).
 
 ## Profile settings
 

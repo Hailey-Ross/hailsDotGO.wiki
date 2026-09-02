@@ -92,10 +92,14 @@ The cache headers are intentionally split:
 |---|---|
 | HTML pages (including the maintenance page) | `no-cache` |
 | `/static/*` files | `public, max-age=31536000` |
-| Public JSON data endpoints | `public, max-age=300` |
+| Public JSON data endpoints | `no-cache`, with an `ETag` over the response bytes |
 | Trainer sprite proxy (`/api/trainer-sprite/{slug}`) | `public, max-age=2592000, immutable` |
 
 HTML is revalidated every time, so the browser always sees fresh `?v=` URLs; the static files behind those URLs can then be cached for a year because a content change produces a new URL.
+
+The data endpoints revalidate too. They used to carry `public, max-age=300`, which put a five minute floor under how fresh a raid list could be: the store rebuilds at the instant a rotation opens or shuts, and a browser holding a cached copy would still show the old grid for another five minutes. `no-cache` means revalidate, not do not store, so the steady state is a few hundred bytes of `304`. The tag is a content hash rather than a timestamp, because several of those blobs change without anything counting the change.
+
+One RFC 7232 wrinkle, benign as things stand and worth knowing before anyone puts a caching proxy in front of this: the `200` picks up `Vary: Accept-Encoding` from the compression middleware and the `304` does not, because that middleware does not fire on a response with no body, and the tag is computed over the uncompressed bytes while the body may be gzipped. Caddy runs no cache module, so nothing in the current path stores a response and merges those headers.
 
 ## Security
 

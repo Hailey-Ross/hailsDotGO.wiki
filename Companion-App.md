@@ -227,6 +227,11 @@ The base URL is `pogo.hails.app` and only that host. The app deliberately does n
 the old domain and follow the redirect: an HTTP client drops the `Authorization` header
 when a redirect crosses hosts, so every call would silently arrive signed out.
 
+The app also asks the site what the newest build of itself is. The site publishes that as
+a bare number and nothing more: the comparison and the prompt both live on the app side. It
+is a settings row rather than a file under `/static`, because everything there carries a one
+year cache and would only move on a deploy, where a settings row moves on one call.
+
 The full endpoint list, with methods, auth and rate limits, is in the
 [API Reference](API-Reference).
 

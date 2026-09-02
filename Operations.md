@@ -80,8 +80,8 @@ On a database that has never been tracked, baseline it once with `go run ./cmd/m
 Game data refreshes itself; you rarely need to intervene:
 
 - Pokemon stats, moves, shinies, type chart, CP multipliers (PoGoAPI): every 6 hours
-- Raid bosses and Max Battles: every 4 hours on a Mountain Time schedule
-- Events feed: every 30 minutes; scraped event detail pages: every 12 hours
+- Raid bosses and Max Battles: ten times a day on a Mountain Time schedule, plus a rebuild of the served list at the instant a rotation opens or shuts
+- Events feed: every 30 minutes; scraped event detail pages: every 12 hours, or every 3 hours while an event is running or opens within a day
 - All fetched data is cached in `CACHE_DIR` and a stale cache (or the embedded snapshot) is used when an upstream fetch fails
 
 To force a refresh, either use the superadmin refresh action in the admin panel, or call the API:

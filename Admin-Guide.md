@@ -16,6 +16,7 @@ These are enforced server-side regardless of who clicks the button:
 ## Settings tab (Admin+)
 
 - **Registration toggle**: opens or closes public registration. Invite links keep working while registration is closed.
+- **Companion app build number** (Superadmin): the newest published build of the app. The site only publishes the number; the app compares it against its own and decides whether to prompt. It is a separate control rather than another field in the settings form, because that form rebuilds every key it knows about from what was submitted, so sharing it would let any other settings save wipe the number. The app's release step can also raise it directly with a shared secret; see [Configuration](Configuration).
 
 ## Pages tab (Admin+)
 
@@ -53,23 +54,53 @@ Search and manage every account. Required role per action:
 | Toggle API access | Superadmin | Grantable to any account; gates the private API |
 | Toggle translator | Superadmin | Gates the `/translate` workspace |
 | Assign / remove tags | Mod+ | Store-earned custom tags must be managed from Tag Requests instead |
-| Delete account permanently | Superadmin | Irreversible. Requires typing the target username exactly; see below |
+| Delete account | Superadmin | Takes the account off the site at once and holds the record for 90 days so it can be undone. Requires typing the target username exactly; see below |
+| Restore a deleted account | Superadmin | Lifts the deletion mark while the retention window is still open. Not rate limited, deliberately |
+| Erase Now | Superadmin | Destroys an already deleted account's record immediately, with no window and no way back. For a trainer who asked for erasure. Requires typing the target username exactly |
 
 ### Deleting an account
 
-`POST /admin/users/{id}/delete`, superadmin only, rate limited to 10 per 5 minutes per IP.
-There is no soft-delete tombstone and nothing is archived, so the request must carry a
-`confirm_username` that exactly matches the target's current username. The panel shows a
-warning and a confirmation box behind the **Delete Account** button; the check is repeated
-on the server against the username it just loaded, so a stale panel cannot delete the wrong
+Deletion is superadmin only, rate limited to 10 per 5 minutes per IP, and the request must
+carry a `confirm_username` that exactly matches the target's current username. The panel shows
+a warning and a confirmation box behind the **Delete Account** button; the check is repeated on
+the server against the username it just loaded, so a stale panel cannot delete the wrong
 account.
 
 Any account may be deleted except the caller's own. Unlike raid ban and directory hide, staff
 are not shielded: the superadmin outranks moderators and admins and can remove them directly.
 
-The delete removes everything belonging to the account (sessions, shinies, raid history,
-ratings, reports, messages, purchases, device tokens, follows, blocks and feedback), and runs
-in one transaction that first clears the references the database cannot clear on its own:
+**Deleting marks the row rather than removing it.** To everyone using the site the mark is the
+deletion: the account stops resolving in every read path, its sessions are dropped, and it can
+no longer be signed into. The row survives underneath for a **90 day retention window**, and a
+daily sweep destroys anything past it. Marking an account that is already marked does not
+restart its clock.
+
+A marked account **keeps its username and email** until the purge runs, so nobody can register
+under a former trainer's name while the window is open. The names free up when the row goes.
+
+The account stays in the Users list afterwards, wearing a **Deleted** badge with the date it
+was marked, and its Delete button is replaced by the two things that can still be done to it:
+
+- **Restore Account** lifts the mark, and the account comes back exactly as it was. Nothing is
+  moved or archived on the way out, so clearing that one column really is all there is to it.
+  Sessions do **not** come back: a restored trainer signs in again, which is the right outcome
+  for an account deleted in error. Restoring an account that was never marked reports that
+  plainly rather than quietly succeeding, and the action is deliberately not rate limited,
+  since putting a wrongly deleted account back should never be the slow direction.
+- **Erase Now** destroys the record immediately without waiting out the window. It exists
+  because `/privacy` promises a trainer who asks for erasure that they get erasure, and a row
+  held for 90 days is not that. Use it for an erasure request, not to close an account. It
+  takes the same rate limit and the same typed confirmation as the delete, and it refuses an
+  account that carries no deletion mark: delete first, then erase.
+
+Moderation deletions therefore take the window and keep their undo; an erasure request skips
+it.
+
+The purge, whether it runs on the sweep or through **Erase Now**, is the only thing in the app
+that destroys a `users` row. It removes everything belonging to the account (sessions, shinies,
+raid history, ratings, reports, messages, purchases, device tokens, follows, blocks and
+feedback), and runs in one transaction that first clears the references the database cannot
+clear on its own:
 `custom_tag_requests.reviewed_by` and `bug_report_participants.added_by` (neither has a foreign
 key), `bug_reports.reporter_email` (a plain string copy of the address), `trust_events.lobby_id`
 (nulled rather than deleted, so surviving trainers' cached `trust_score` stays correct), and
@@ -85,7 +116,7 @@ translations the account contributed, which live in the locale files as site con
 thing goes that arguably need not: `invites.created_by` cascades, so invites the account
 generated are removed with it and the provenance of those signups is lost.
 
-There is no audit table in this app, so a deletion is recorded only in the service log.
+There is no audit table in this app, so a deletion, a restore and a purge are each recorded only in the service log.
 
 ## Raids tab (Mod+)
 
