@@ -31,6 +31,23 @@ the companion app, which has not been released.
 | The three IVs | Nullable. When the calculator could not pin the spread down, the candidate set is stored instead |
 | Note | Free text, up to 160 characters |
 
+## Form art
+
+A box entry draws the sprite of the form it actually is, not the species' default one.
+
+That needs saying because it cannot be worked out from the dex number. Both Zacian rows in the
+game data carry `pokemon_id` 888, so a page that drew the dex sprite showed Hero of Many Battles
+next to the text "(Crowned_sword)". The species plus the stored form name is the only pair that
+identifies the art, so the server resolves it once and hands it to every client, the website and
+the [companion app](Companion-App) alike.
+
+Most forms have no distinct art and correctly fall back to the species sprite: every costume,
+every Mega, and forms such as Necrozma Ultra and Galarian Zen Darmanitan. Around eighty do
+resolve to their own picture, including the regional forms, the Tauros paldean breeds, the
+Crowned formes, the Therian formes, the Oricorio styles, the Unown letters and the Vivillon
+patterns. The sprite is never the shiny one; the box has no shiny concept, which is what the
+[Shiny Tracking](Shiny-Tracking) collection is for.
+
 ## Limit
 
 Each account can store up to **9000** Pokémon. Attempting to save a 9001st returns HTTP 409 with
