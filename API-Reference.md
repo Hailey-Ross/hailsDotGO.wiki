@@ -49,6 +49,8 @@ These are the endpoints the site frontend uses. Authentication is the `hgo_sessi
 
 The shiny write endpoints (POST, PUT, and the public `GET /api/shinies/of/{username}` reader) carry a `region` field alongside the entry. The POST body fields are `pokemon_id`, `form`, `region`, `method`, `costume`, `event_tag`, and an optional `caught_at` date (`YYYY-MM-DD`). `region` is one of the four geographic forms (`alolan`, `galarian`, `hisuian`, `paldean`), one of the battle formes that reuse the same field (`therian`, `origin`, `attack`, `defense`, `speed`, `sky`), a Vivillon pattern code or Unown letter code for those species, or empty for the original form; any unrecognized value is rejected. It is kept separate from `form` so a regional or battle forme variant and a status such as Shadow can coexist on one entry. `caught_at` is accepted on both POST and PUT, validated to fall between Pokemon GO's launch (2016-07-06) and tomorrow; omitting it on an update leaves the stored date unchanged.
 
+The POST also accepts an optional `client_token`, which makes an add safe to RETRY: a client that never received an answer can resend the same request without risking a duplicate row. It is a token the client mints per request (a UUID, matching `^[A-Za-z0-9._:-]{8,64}$`) and is unique per user forever. A second add carrying a token that user already spent inserts nothing and answers 200 with the id the first one produced, so a first delivery and a retry are indistinguishable and a queue only has to ask whether the call succeeded. The dedupe is on the token and never on the entry's own fields, because two of the same shiny caught on one day are a genuine pair of rows. The site itself does not send one; it exists for the companion app's offline queue. Evolve is not covered and is not safe to retry.
+
 ### Social and feedback endpoints
 
 See [Social Features](Social-Features) for the full behavioural description.
@@ -307,7 +309,7 @@ The same collection as the web `/api/shinies` endpoints, under the versioned pat
 | Endpoint | Method | Purpose |
 |---|---|---|
 | `/api/mobile/v1/shinies` | GET | List the caller's collection, each entry with `sprite_url` |
-| `/api/mobile/v1/shinies` | POST | Add a catch; returns `{id, sprite_url}` for immediate render |
+| `/api/mobile/v1/shinies` | POST | Add a catch; returns `{id, sprite_url, ok}` for immediate render. Accepts an optional `client_token` so a queued add is safe to retry (see the web endpoint above) |
 | `/api/mobile/v1/shinies/{id}` | PUT | Update an entry (shared with the web handler) |
 | `/api/mobile/v1/shinies/{id}` | DELETE | Remove an entry |
 | `/api/mobile/v1/shinies/{id}/evolve` | POST | Evolve a caught shiny (accepts the target `region`) |

@@ -10,7 +10,7 @@ hailsDotGO does not invent any game data: everything on the site is aggregated f
 | [pokemon-go-api](https://github.com/pokemon-go-api/pokemon-go-api) (GitHub Pages) | Raid boss cards (`raidboss.json`), Max Battles (`maxbattles.json`) and Mega stats and typings (`pokedex/mega.json`), reconciled against the event schedule | Server | Ten scheduled refreshes per day |
 | [ScrapedDuck](https://github.com/bigfoott/ScrapedDuck) | LeekDuck events feed (`events.min.json`) | Server | Every 30 minutes |
 | [LeekDuck](https://leekduck.com) event pages | Per-event detail HTML (scraped and sanitized) | Server | Re-fetched when older than 12 hours, or 3 hours for an event that is running now or opens within a day |
-| [PokeAPI](https://pokeapi.co) | Pokemon sprites, species flavor text, genus, cries, form sprites (browser); official localized Pokemon names (server) | Browser and server | On demand; names every 6 hours |
+| [PokeAPI](https://pokeapi.co) | Pokemon sprites (server, proxied); species flavor text, genus, cries, form sprites (browser); official localized Pokemon names (server) | Browser and server | Sprites fetched once and cached; names every 6 hours |
 | [Open-Meteo](https://open-meteo.com) | Geocoding plus current weather for the weather boost feature; no API key needed | Server | Cached until the next half-hour boundary |
 | [PokeMiners / pogo_assets](https://github.com/PokeMiners/pogo_assets) | Mined Pokemon GO assets: which costume codes and shiny art exist, and the sprite images themselves | Build tool (catalog) and server (sprite proxy) | Catalog regenerated on demand; sprites fetched once, cached |
 | [WatWowMap Game Master](https://github.com/WatWowMap/Masterfile-Generator) | Costume pretty names and the `isCostume` flag, cross-checked against the mined assets | Build tool (`cmd/synccostumes`) and server (admin costume drift check), both through `internal/masterfile` | On demand: regenerating the catalog, or an admin running the costume check |
@@ -117,7 +117,23 @@ For the event detail modal, the server scrapes each active event's LeekDuck page
 
 ## PokeAPI
 
-PokeAPI serves two roles. Client-side, Pokemon sprites (including shiny and special forms), species flavor text, genus lines, and cries are fetched by the browser on demand for the [DPS Calculator](DPS-Calculator), [Shiny Tracking](Shiny-Tracking), and profile features; the server also builds favorite-Pokemon sprite URLs from the PokeAPI sprites repository on GitHub for the [Trainer Directory](Trainer-Directory).
+PokeAPI serves several roles. Species flavor text, genus lines, cries and per-form sprite lookups are still fetched by the browser on demand for [Shiny Tracking](Shiny-Tracking); official localized Pokemon names are fetched by the server every six hours.
+
+**Pokemon sprites are proxied, not hotlinked.** Every sprite URL this server produces is served from `GET /api/pokemon-sprite/{file}`, with `shiny/` as a second route for the shiny directory. One server side function, `spriteURLSlug`, builds every one of those URLs, so this is a single decision rather than a convention each page has to remember, and it covers the whole website.
+
+It does **not** yet cover the [companion app](Companion-App) end to end. The app derives some sprites on the device from a dex number against its own hardcoded upstream address, so its DPS, PvP, add-to-box and shiny dex detail screens still fetch from the origin directly. Everything the app is *handed* by this server is proxied; what it works out for itself is not, and closing that needs an app change.
+
+Three reasons, in the order they matter:
+
+- **A trainer's device no longer announces which Pokemon it is looking at.** Hotlinked art sent the dex number a trainer had just opened, from that trainer's own address, to a third party, on every card drawn. That is the same leak v0.1.7f and v0.1.8b closed for Pokedex text by moving it onto this server; the pictures were still doing it.
+- **The art is cached for thirty days instead of five minutes.** Upstream serves these files with `max-age=300`, so a device revalidated art that has not changed since it was drawn, every five minutes, forever.
+- **The dependency is visible.** If the upstream host rate limits or moves, that is one endpoint to look at rather than every image on the site failing at once with nothing logged.
+
+Mechanically it is the costume proxy's shape: an allowlist, then memory, then disk, then the origin. The allowlist is load bearing, because without it the endpoint would fetch an attacker chosen path from the origin on demand. It accepts a bare id, or one of the hyphenated slugs the Unown and Vivillon tables actually produce, and nothing else: an open ended pattern would admit unlimited names, and every novel one costs a real request to the origin from this server's address plus a permanent entry in the miss cache. That cache is capped as well, so probing it cannot grow memory without bound. The disk tier lives under `CACHE_DIR/pokemon-sprites/`, which survives a deploy, so a release is not followed by a thousand refetches. A 404 from the origin is remembered for a day, since there genuinely are ids PokeAPI has no art for. Fetches are capped at eight in flight: the shiny dex is 1025 cards, and a cold cache would otherwise open a thousand sockets at once to the host every sprite depends on.
+
+Two things are still fetched by the browser from third parties, and are not covered by this: the shiny modal's per form sprite, flavour text and cry lookups go to `pokeapi.co` directly, and raid boss artwork is served as an upstream URL from the pokemon-go-api asset repository.
+
+The server also builds favorite-Pokemon sprite URLs through the same proxy for the [Trainer Directory](Trainer-Directory). `users.fav_sprite_url` is the one column that ever stored a sprite URL, so rows written before the proxy existed still hold a hotlink; they are rewritten onto the proxy when read and the rewrite is persisted, so they converge rather than being fixed on every page load.
 
 Server-side, the official localized Pokemon names come from PokeAPI's `pokemon_species_names.csv` (the official species names from the main-series games). The server fetches it at startup and every 6 hours, keeps the French, German, Spanish, and Japanese rows, converts them to JSON keyed by dex number, and caches the result as `pokemon_names.json` in the cache directory. These names flow into the game data payload and localize Pokemon names across the frontend via the shared `pokeName()` helper.
 

@@ -94,8 +94,12 @@ The cache headers are intentionally split:
 | `/static/*` files | `public, max-age=31536000` |
 | Public JSON data endpoints | `no-cache`, with an `ETag` over the response bytes |
 | Trainer sprite proxy (`/api/trainer-sprite/{slug}`) | `public, max-age=2592000, immutable` |
+| Pokemon sprite proxy (`/api/pokemon-sprite/...`) | `public, max-age=2592000` |
+| Costume sprite proxy (`/api/costume-sprite/{file}`) | `public, max-age=2592000, immutable` |
 
 HTML is revalidated every time, so the browser always sees fresh `?v=` URLs; the static files behind those URLs can then be cached for a year because a content change produces a new URL.
+
+The Pokemon sprite proxy is the one entry without `immutable`, deliberately. Its origin is pinned to a branch rather than a commit, so a file could in principle change under it, and `immutable` is a promise the pinning does not support. The trainer and costume proxies pin harder and can make it.
 
 The data endpoints revalidate too. They used to carry `public, max-age=300`, which put a five minute floor under how fresh a raid list could be: the store rebuilds at the instant a rotation opens or shuts, and a browser holding a cached copy would still show the old grid for another five minutes. `no-cache` means revalidate, not do not store, so the steady state is a few hundred bytes of `304`. The tag is a content hash rather than a timestamp, because several of those blobs change without anything counting the change.
 
