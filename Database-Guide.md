@@ -17,7 +17,7 @@ mysql -u your_db_user -p < schema.sql
 There are two migration files:
 
 - **`schema.sql`**: the full current schema for fresh installs. Run this once on a blank database; do not also run `migrate.sql` on the same fresh install (the `ALTER TABLE` statements would fail against tables that already have those columns).
-- **`migrate.sql`**: numbered sections for upgrading an existing install. Each section is labelled (e.g., `-- 25. Translator applications`).
+- **`migrate.sql`**: numbered sections for upgrading an existing install. Each section is labeled (e.g., `-- 25. Translator applications`).
 
 **Recommended: use the migrate tool.** Rather than tracking sections by hand, let `cmd/migrate` apply the right ones for you. It reads `migrate.sql`, records applied sections in a `schema_migrations` table, and runs only what is pending, tolerating sections you already applied manually:
 
@@ -29,7 +29,7 @@ go run ./cmd/migrate -status         # show applied vs pending
 
 It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, refuses to run on a fresh database (use `schema.sql` for those), and refuses an untracked database until you pass `-from <version>` so it never blasts every section at a partway-upgraded install. Fresh installs created from `schema.sql` already have a fully-recorded `schema_migrations` table.
 
-**v0.1.7b is the migration baseline floor.** As of this release the `-from` flag only recognises `v0.1.7b`; older version strings (`v0.1.6a` and earlier) are no longer accepted and will report `unknown version`. Migrations move forward from v0.1.7b only. If you are on a release older than v0.1.7b, do a fresh install from `schema.sql` (which seeds the full history through section 44) rather than trying to baseline in place. An install already tracked in `schema_migrations`, including the live site, is unaffected: it just runs `go run ./cmd/migrate` with no `-from` needed.
+**v0.1.7b is the migration baseline floor.** As of this release the `-from` flag only recognizes `v0.1.7b`; older version strings (`v0.1.6a` and earlier) are no longer accepted and will report `unknown version`. Migrations move forward from v0.1.7b only. If you are on a release older than v0.1.7b, do a fresh install from `schema.sql` (which seeds the full history through section 44) rather than trying to baseline in place. An install already tracked in `schema_migrations`, including the live site, is unaffected: it just runs `go run ./cmd/migrate` with no `-from` needed.
 
 **Manual fallback.** You can still apply sections by hand: the `ALTER TABLE` statements are not idempotent, so run only the sections added since your last update, in order. The section headers carry dates where available.
 
@@ -60,7 +60,7 @@ It reads the same `DB_HOST`/`DB_USER`/`DB_PASS`/`DB_NAME` env vars as the app, r
 | 42 | 2026-07-03 | Transactional email: `email_verified_at` column on `users` (existing accounts grandfathered as verified); `email_tokens` table |
 | 43 | 2026-07-05 | Regional form support in shiny collection: `region VARCHAR(16) NOT NULL DEFAULT ''` column on `user_shinies`, positioned after `form`. Kept separate from `form` so combinations like a Shadow Alolan catch stay representable |
 | 44 | 2026-07-25 | Shiny dex availability overrides: `shiny_dex_overrides` table, holding only admin corrections to the embedded National Dex baseline (`(dex, region)` primary key, nullable `in_go` and `shiny_released`, `note`, `updated_by`, `updated_at`) |
-| 45 | 2026-07-27 | Announced shiny release dates: `release_date` column on `shiny_dex_overrides`, so a species can be shown greyed with the day its shiny arrives and turn itself on when that day comes |
+| 45 | 2026-07-27 | Announced shiny release dates: `release_date` column on `shiny_dex_overrides`, so a species can be shown grayed with the day its shiny arrives and turn itself on when that day comes |
 | 46 | 2026-08-05 | Nullable strike issuer: `user_strikes.issued_by` becomes nullable and `ON DELETE SET NULL`, so removing a moderator no longer deletes every strike they issued along with the moderation record of the trainers they disciplined |
 | 47 | 2026-08-05 | Shadow and purified status on a boxed Pokemon: nullable `is_shadow` and `is_purified` columns on `user_pokemon_box`. Nullable because "not recorded" is a different statement from "not a shadow" |
 | 48 | 2026-08-27 | Room for every language a translator applicant can list: `translator_applications.languages` widened to `VARCHAR(1000)`, since a 14 language answer overflowed the old 500 and turned the applicant away |
@@ -180,7 +180,7 @@ See [Store](Store).
 
 | Table | Purpose |
 |---|---|
-| `translator_applications` | Translator programme applications: target languages with proficiency levels, motivation text, optional experience and country, review status (`pending`, `reviewing`, `accepted`, `rejected`) |
+| `translator_applications` | Translator program applications: target languages with proficiency levels, motivation text, optional experience and country, review status (`pending`, `reviewing`, `accepted`, `rejected`) |
 | `translation_edits` | Pending locale changes submitted by translators: language, key, old and new text, review status |
 | `locales` | Runtime locale registry for translator-created languages; `enabled` controls the public language switcher. `en` is implicit and never stored; `es`, `fr`, `de` are seeded enabled |
 
@@ -214,7 +214,7 @@ The bug report system ([Bug Reports](Bug-Reports)) and player reports ([Player R
 
 | Table | Purpose |
 |---|---|
-| `raid_boss_dim` | The dimension: one row per distinct boss, keyed naturally on `(species, form, tier, shadow)`, since the same species at tier 5 and as a Mega are different bosses with different stats and a Shadow is different again. Holds the expensive part (typing, CP ranges, sprite, shiny availability) resolved once on first sight, plus `first_seen_at`, `last_seen_at` and `appearance_count`. The last two are denormalised deliberately: they are the two questions asked most often about a boss, and answering either from the fact table alone is a scan. A type 1 slowly changing dimension, so a rebalance overwrites in place and moves `stats_updated_at` |
+| `raid_boss_dim` | The dimension: one row per distinct boss, keyed naturally on `(species, form, tier, shadow)`, since the same species at tier 5 and as a Mega are different bosses with different stats and a Shadow is different again. Holds the expensive part (typing, CP ranges, sprite, shiny availability) resolved once on first sight, plus `first_seen_at`, `last_seen_at` and `appearance_count`. The last two are denormalized deliberately: they are the two questions asked most often about a boss, and answering either from the fact table alone is a scan. A type 1 slowly changing dimension, so a rebalance overwrites in place and moves `stats_updated_at` |
 | `raid_appearance_fact` | The fact table: one narrow row per boss per rotation, carrying `window_start`, `window_end`, `event_id`, `source` and `recorded_at`, and nothing that could be reached by joining the dimension. `source` separates a boss the raid feed published (`upstream`) from a card this app built from the rotation schedule because the feed had not listed it yet (`events`). Unique on `(boss_id, window_start)`, which is load bearing rather than defensive: the served list is rebuilt on a short ticker, so the same rotation is offered for recording many times over its run |
 
 Retention is **indefinite, on purpose**. The dimension is small and permanent, and the fact table grows at roughly one row per boss per rotation, a few thousand rows a year. Do not add a cleanup job without first deciding that the history is not wanted.

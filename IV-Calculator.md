@@ -8,11 +8,11 @@ The IV Calculator at `/iv` finds every possible individual value (IV) spread for
 2. Enter the **CP** and **HP** shown on the Pokémon's summary screen.
 3. Enter the **Stardust Cost** exactly as shown on the Power Up button. Do not adjust it yourself for Lucky, Shadow, or Purified; the status toggles below tell the server to do that for you.
 4. Set your **Trainer Level**. This caps the maximum level the Pokémon can be at (wild catches are capped at trainer level + 2). For logged-in users this is pre-filled from your profile.
-5. Turn on any **Pokémon Status** toggles that apply: Lucky, Shadow, or Purified. The stardust number on the Power Up button already reflects that status, so the server applies the matching discount when it works out the level (Lucky halves the dust, Shadow costs more, Purified costs less, and Lucky plus Purified stacks). Entering the raw on-screen number and letting the server do the maths is more accurate than the old approach, and it fixes the high-level stardust brackets (roughly level 41 to 50).
+5. Turn on any **Pokémon Status** toggles that apply: Lucky, Shadow, or Purified. The stardust number on the Power Up button already reflects that status, so the server applies the matching discount when it works out the level (Lucky halves the dust, Shadow costs more, Purified costs less, and Lucky plus Purified stacks). Entering the raw on-screen number and letting the server do the math is more accurate than the old approach, and it fixes the high-level stardust brackets (roughly level 41 to 50).
 6. Optionally pick the **Top Stat** shown in the appraisal screen (Attack / Defense / Stamina) and the **Appraisal Rating** (0-3 stars). Both narrow the candidate pool; leaving either on "Unknown / Skip" keeps all possibilities.
 7. Hit **Find IVs**.
 
-The results table lists every matching spread sorted by IV percentage (descending), then level (ascending). If only one spread matches the row is highlighted and labelled "Definitive". Each row shows ATK / DEF / STA / Level / IV% / CP / HP.
+The results table lists every matching spread sorted by IV percentage (descending), then level (ascending). If only one spread matches the row is highlighted and labeled "Definitive". Each row shows ATK / DEF / STA / Level / IV% / CP / HP.
 
 **Best Buddy handling.** A Best Buddy Pokémon displays its stats one level higher than its real level, which can stop any spread from matching. If the first pass finds nothing, the calculator retries on the assumption that the Pokémon is a Best Buddy. When that assumption produces the results, the result notes say so.
 
@@ -32,7 +32,7 @@ Text is read by a neural OCR microservice (`ocr-service/`, RapidOCR), the same c
 
 **Candy-line species identification.** When a Pokémon has been nicknamed so its species name cannot be read, the scanner falls back to the candy line (for example "3 MACHOP CANDY"). It works out the base species from the candy name, expands the full evolution family, then uses the CP, HP, and level to narrow down which member of that family you actually have. If more than one family member is still plausible, a **species picker** appears in the extracted card so you can choose the right one before recalculating.
 
-**Status detection** scans the full image text for the words "Lucky", "Shadow", and "Purified". If none are found, it infers status from the raw dust cost (halved dust = Lucky, x0.9 = Purified, x6 = Shadow) and normalises the value back to the standard bracket before running IV calculations.
+**Status detection** scans the full image text for the words "Lucky", "Shadow", and "Purified". If none are found, it infers status from the raw dust cost (halved dust = Lucky, x0.9 = Purified, x6 = Shadow) and normalizes the value back to the standard bracket before running IV calculations.
 
 **Appraisal stars** are detected by scanning a horizontal band of orange pixels and finding the gaps between filled regions to distinguish 1, 2, and 3 stars. A rainbow shimmer pattern on the dots is also detected and flags the Pokémon as a 100% IV hundo.
 
@@ -54,7 +54,7 @@ catch whose IVs you do not know yet.
 
 Saving from here also records whether the Pokémon is shadow or purified, taken from the status you
 picked to read the stardust cost. That matters because shadow is worth +20% attack in the raid
-counter maths.
+counter math.
 
 ## Under the hood
 
@@ -71,6 +71,6 @@ A combination is kept when both CP and HP match the input exactly AND the IV sum
 
 **Dust brackets.** Each bracket maps to a level range; a Pokémon's stardust upgrade cost tells you which range it falls in. 10 000 dust covers two adjacent ranges; the enumerator tests both. Levels go up in 0.5 steps from 1.0 to 51.0. Purified Pokémon have a dedicated 5 400 dust bracket covering levels 31-32. The maximum CP accepted is 50 000 (to accommodate Mega Pokémon).
 
-**Base stats and CP multipliers.** Pulled from the PoGoAPI game data blob that is refreshed in the background (see [Data Sources](Data-Sources)). The same data powers the [DPS Calculator](DPS-Calculator) and the counter rankings on [Raids and Counters](Raids-and-Counters). The CP multiplier table is extended past the game-data cutoff all the way up to level 51, including the XL half levels, so exact CP matching and the level-from-arc maths stay correct at the very top end.
+**Base stats and CP multipliers.** Pulled from the PoGoAPI game data blob that is refreshed in the background (see [Data Sources](Data-Sources)). The same data powers the [DPS Calculator](DPS-Calculator) and the counter rankings on [Raids and Counters](Raids-and-Counters). The CP multiplier table is extended past the game-data cutoff all the way up to level 51, including the XL half levels, so exact CP matching and the level-from-arc math stay correct at the very top end.
 
 **Authentication.** The `POST /api/iv/calculate` endpoint accepts unauthenticated requests so the Manual tab works for guests. OCR (`POST /api/iv/ocr`) and box operations require a session cookie or Bearer token. See [API Reference](API-Reference) for the full endpoint list.

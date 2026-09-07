@@ -50,7 +50,7 @@ Standard MySQL connection settings. `DB_HOST` takes a `host:port` address (the d
 
 ### `DB_TLS`
 
-The database is usually a different machine from the app, and the session lookup runs on nearly every request, so the connection defaults to `preferred`: encrypt whenever the server offers TLS, fall back to plaintext when it does not. That cannot take the site down on a deploy, and it stops passive sniffing, but it does **not** authenticate the server, so it is no defence against an active machine in the middle.
+The database is usually a different machine from the app, and the session lookup runs on nearly every request, so the connection defaults to `preferred`: encrypt whenever the server offers TLS, fall back to plaintext when it does not. That cannot take the site down on a deploy, and it stops passive sniffing, but it does **not** authenticate the server, so it is no defense against an active machine in the middle.
 
 Set `DB_TLS=true` once your database server has a certificate valid for the `DB_HOST` name, which adds verification. Any value here is passed to the MySQL driver as its TLS mode, so `skip-verify` and a registered custom config name work too.
 

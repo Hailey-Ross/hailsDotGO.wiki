@@ -53,7 +53,7 @@ The POST also accepts an optional `client_token`, which makes an add safe to RET
 
 ### Social and feedback endpoints
 
-See [Social Features](Social-Features) for the full behavioural description.
+See [Social Features](Social-Features) for the full behavioral description.
 
 | Endpoint | Method | Auth | Purpose |
 |---|---|---|---|
@@ -89,7 +89,7 @@ Admin-only costume management (Admin role required). See the [Admin Guide](Admin
 
 | Endpoint | Method | Purpose |
 |---|---|---|
-| `/api/admin/costumes/name` | POST | Give an unlabelled costume code a display label; lands in a server-side overlay so it is live in the picker immediately (add-only, cannot rename) |
+| `/api/admin/costumes/name` | POST | Give an unlabeled costume code a display label; lands in a server-side overlay so it is live in the picker immediately (add-only, cannot rename) |
 | `/api/admin/costumes/name` | DELETE | Remove a label (un-name), refused when any saved `user_shinies` row uses that label |
 | `/api/admin/costumes/hide` | POST | Dismiss a code the game flags as a costume but no trainer would record (e.g. the Gimmighoul coins) |
 | `/admin/check-costumes` | POST | Read-only drift check: reports mined-asset costume codes not yet in the compiled catalog and the asset commit it was built from. Rate limited 5 per minute |
@@ -280,7 +280,7 @@ A subscription carries a **set** of reminders, not one: a day ahead to plan arou
 
 `remind_at` and `starts_at` are the absolute instants the **server** resolved, returned for display only; the app schedules nothing itself. A reminder's `remind_at` is `null` when its `lead_minutes` is 0, which means "no advance warning, just tell me when it starts".
 
-On the way in, `lead_minutes` accepts **either a bare int or an array of them**, and the two are the same request: `30` and `[30]` store identically. The set is de-duplicated and range checked per entry, capped at **5** (400 past it), and an empty array is a **400** rather than an unsubscribe, since clearing every reminder is what `DELETE` is for. The write replaces the whole set in one transaction, so a reminder the trainer removed does not survive as a merge artefact.
+On the way in, `lead_minutes` accepts **either a bare int or an array of them**, and the two are the same request: `30` and `[30]` store identically. The set is de-duplicated and range checked per entry, capped at **5** (400 past it), and an empty array is a **400** rather than an unsubscribe, since clearing every reminder is what `DELETE` is for. The write replaces the whole set in one transaction, so a reminder the trainer removed does not survive as a merge artifact.
 
 `timezone` is an IANA id and is required on every write, because nothing in the schema records a trainer's zone and most of the events feed carries a floating wall clock: a Spotlight Hour is 6pm wherever the trainer is standing. An unknown or unusable zone is a **400** rather than a fall back to the server's own, and the app re-sends every subscription when the device moves. GO Battle League rotations carry a real instant instead and ignore the zone.
 
@@ -326,23 +326,23 @@ The same collection as the web `/api/shinies` endpoints, under the versioned pat
 | `/api/mobile/v1/shinies/{id}` | DELETE | Remove an entry |
 | `/api/mobile/v1/shinies/{id}/evolve` | POST | Evolve a caught shiny (accepts the target `region`) |
 | `/api/mobile/v1/shinies/reference` | GET | The region and catch-method choices with translated labels, so the app's pickers track the site without an app update |
-| `/api/mobile/v1/costumes` | GET | The costume catalogue precomputed per species, so the app offers the same picker rows the site does without carrying a resolver |
+| `/api/mobile/v1/costumes` | GET | The costume catalog precomputed per species, so the app offers the same picker rows the site does without carrying a resolver |
 
-`/api/mobile/v1/costumes` answers `{sprite_base, species}`, where `species` maps a species name to its costume rows, each `{label, sprite, aliases}`. It is keyed by species **name** rather than dex because curated overrides are keyed that way, and `sprite` is fully resolved because the mined asset filename form (`pm25.cANNIVERSARY.s.icon.png`) is a private detail of the asset tree that has changed before. `aliases` carries the other spellings that match a label, so the app can match on the name the game uses while showing ours. Only species with at least one costume are emitted, currently 108 of them across 271 rows. A **404 means the server predates the endpoint**, and the app degrades to a plain free-text costume field; the response is never an empty species map, because an empty catalogue could not be told apart from a broken deploy. See [Shiny Tracking](Shiny-Tracking) for how the catalogue itself is built.
+`/api/mobile/v1/costumes` answers `{sprite_base, species}`, where `species` maps a species name to its costume rows, each `{label, sprite, aliases}`. It is keyed by species **name** rather than dex because curated overrides are keyed that way, and `sprite` is fully resolved because the mined asset filename form (`pm25.cANNIVERSARY.s.icon.png`) is a private detail of the asset tree that has changed before. `aliases` carries the other spellings that match a label, so the app can match on the name the game uses while showing ours. Only species with at least one costume are emitted, currently 108 of them across 271 rows. A **404 means the server predates the endpoint**, and the app degrades to a plain free-text costume field; the response is never an empty species map, because an empty catalog could not be told apart from a broken deploy. See [Shiny Tracking](Shiny-Tracking) for how the catalog itself is built.
 
 ### Reference data (mobile)
 
-Read-only catalogues the app renders rather than carrying its own copy of, so the site stays the single source for all of them.
+Read-only catalogs the app renders rather than carrying its own copy of, so the site stays the single source for all of them.
 
 | Endpoint | Method | Auth | Purpose |
 |---|---|---|---|
 | `/api/mobile/v1/shiny-dex` | GET | Bearer | The shiny checklist the dex tab draws, expanded server-side |
-| `/api/mobile/v1/pokedex` | GET | Bearer | Every species' Pokedex genus and flavour text, in the caller's account language |
+| `/api/mobile/v1/pokedex` | GET | Bearer | Every species' Pokedex genus and flavor text, in the caller's account language |
 | `/api/mobile/v1/pokedex/{dex}` | GET | Bearer | One species' entry |
 | `/api/mobile/v1/shinies/of/{username}` | GET | Bearer | Another trainer's public shiny collection |
 | `/api/mobile/v1/users/search` | GET | Bearer | Search trainers by username or trainer name |
-| `/api/mobile/v1/feedback/options` | GET | Bearer | The feedback options catalogue, so the picker tracks the site |
-| `/api/mobile/v1/awards` | GET | Bearer | Active award catalogue |
+| `/api/mobile/v1/feedback/options` | GET | Bearer | The feedback options catalog, so the picker tracks the site |
+| `/api/mobile/v1/awards` | GET | Bearer | Active award catalog |
 | `/api/mobile/v1/awards/of/{username}` | GET | Bearer | Awards a trainer has received |
 
 The dex is **expanded by the server**, not derived from a dex number on the phone, which is what makes a sprite that exists a sprite that renders. The app never displays a card total of its own; the only counter it draws is caught of released, computed from whatever cards arrived. The Pokedex text is served per account language, which together with the localized species names in the data bundle is the whole of what a non-English trainer actually sees translated. The app fetches the Pokedex manifest whole and caches it, so `/pokedex/{dex}` exists but is not used.
@@ -355,7 +355,7 @@ The site also publishes translated interface strings for the app under the mobil
 
 The companion app carries the whole admin panel as native screens, over a mobile admin tree inside `/api/mobile/v1`. Those routes are session-flow staff tooling rather than a stable API surface and are not enumerated here, in line with the web admin routes above. For what each tab does and the role it needs, see the [Admin Guide](Admin-Guide).
 
-One behaviour is worth stating because a client can get it wrong: the app decides what a viewer may see from **what the server reports about that viewer**, not from a role cached on the device. The superadmin is matched server-side by username against an environment variable and is not in the role column at all, so a client that gated on the role alone would lock the superadmin out of their own panel.
+One behavior is worth stating because a client can get it wrong: the app decides what a viewer may see from **what the server reports about that viewer**, not from a role cached on the device. The superadmin is matched server-side by username against an environment variable and is not in the role column at all, so a client that gated on the role alone would lock the superadmin out of their own panel.
 
 ### IV Calculator (mobile)
 
@@ -370,7 +370,7 @@ Same logic as the web IV endpoints under a versioned path:
 | `/api/mobile/v1/iv/pokemon` | POST | Save a Pokémon to box |
 | `/api/mobile/v1/iv/pokemon/{id}` | DELETE | Remove a box entry |
 
-`/iv/scan` is the path the companion app actually uses. The app reads the frame on the device and posts a few hundred bytes of JSON, so no image is uploaded. It answers in the same shape as the image path, with two differences that both follow from the client being the source of truth: the submitted values are echoed back exactly as sent rather than normalised, and `species_candidates` is never present, because resolving a nickname through its candy label needs the recognised screen text and that no longer leaves the device. `arc_rescue` is still reported, so the client knows the arc disagreed with the CP and decides for itself.
+`/iv/scan` is the path the companion app actually uses. The app reads the frame on the device and posts a few hundred bytes of JSON, so no image is uploaded. It answers in the same shape as the image path, with two differences that both follow from the client being the source of truth: the submitted values are echoed back exactly as sent rather than normalized, and `species_candidates` is never present, because resolving a nickname through its candy label needs the recognized screen text and that no longer leaves the device. `arc_rescue` is still reported, so the client knows the arc disagreed with the CP and decides for itself.
 
 It is limited **per account rather than per IP**, which is the difference that matters. The image path is self limiting, since an 8 MB upload costs the sender real bandwidth to make the server work; a few hundred bytes that trigger a full IV enumeration cost the sender nothing, so the bound has to sit on the thing a VPN cannot change. Body caps differ for the same reason: 8 MB for the image path, 16 KB for this one.
 
@@ -412,7 +412,7 @@ Two parts of the contract are easy to get wrong from a client. `details` is **re
 | `/api/mobile/v1/auth/forgot-password` | POST | none | Request a password reset link. 8 per minute per IP |
 
 The reset answer is deliberately identical whether or not the address has an account, so
-the endpoint cannot be used to test which addresses are registered. Registration honours
+the endpoint cannot be used to test which addresses are registered. Registration honors
 the same closed-registration and invite rules as the website; see
 [Accounts and Roles](Accounts-and-Roles).
 
@@ -422,7 +422,7 @@ the same closed-registration and invite rules as the website; see
 |---|---|---|---|
 | `/api/mobile/v1/settings` | GET | Bearer | Read the caller's own trainer settings |
 | `/api/mobile/v1/settings` | PUT | Bearer | Update them. **Every field is optional**, so the app can change one without sending the rest |
-| `/api/mobile/v1/settings/avatars` | GET | Bearer | The avatar picker's catalogue, filtered to the sprites the caller's rank unlocks, cached with an ETag |
+| `/api/mobile/v1/settings/avatars` | GET | Bearer | The avatar picker's catalog, filtered to the sprites the caller's rank unlocks, cached with an ETag |
 
 The optional-field rule matters: a full-object PUT from a client holding stale values would
 quietly revert whatever changed elsewhere in the meantime. This is the same settable set as
@@ -495,7 +495,7 @@ See [Bug Reports](Bug-Reports) for the thread model and who may see what.
 | Endpoint | Method | Auth | Purpose |
 |---|---|---|---|
 | `/api/mobile/v1/store/tag-request` | POST | Bearer | Request a supporter tag |
-| `/api/mobile/v1/store/tag-color` | POST | Bearer | Change its colour |
+| `/api/mobile/v1/store/tag-color` | POST | Bearer | Change its color |
 | `/api/mobile/v1/store/purchases/cancel` | POST | Bearer | Cancel a subscription |
 
 **Checkout itself stays on the website.** Only the account-side actions are exposed here.

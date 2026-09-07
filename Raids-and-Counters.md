@@ -61,7 +61,7 @@ dropped.
 
 A calendar rather than a list of cards because these rotations are wildly uneven: one habitat day of
 a GO Fest can name seventeen Megas and the rotation after it names one. In a grid of equal cards the
-seventeen stretch their neighbours into empty boxes; in a calendar an uneven day is simply a fuller
+seventeen stretch their neighbors into empty boxes; in a calendar an uneven day is simply a fuller
 cell.
 
 Anything already **live** but with no card on the grid sits in a strip above the calendar rather than
@@ -190,7 +190,7 @@ Three further rules keep the dates honest once a rotation is read:
 - **A heading that gives a range of dates keeps the whole range**, and its end is checked against the
   event's own span so a roster cannot outlive the event that announced it. A heading that puts a
   weekday before the second date is understood rather than discarded
-- **A boss appearing on two different days is labelled with the right one.** Which window labels a
+- **A boss appearing on two different days is labeled with the right one.** Which window labels a
   shared card is decided by a total order led by how many time zones a window is currently true for.
   It was previously a ladder of pairwise rules that was not transitive, so the answer depended on the
   order upstream happened to list its events, and two bosses off the same roster could end up dated a

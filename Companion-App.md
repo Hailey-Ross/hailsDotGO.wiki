@@ -30,10 +30,10 @@ nothing is lost by leaving it out of the bar.
 You edit the bar at the bottom of the **Appearance** screen, which is also where the theming
 lives.
 
-**Make it yours.** Twelve preset colours, any colour off a wheel, or the hue Android took
+**Make it yours.** Twelve preset colors, any color off a wheel, or the hue Android took
 from your wallpaper, in light, dark or follow the system, at three contrast levels. There is
-a live preview, and a warning when a colour puts small labels near the readable limit. The
-theme is applied before the first frame, so there is no flash of the wrong colour on launch,
+a live preview, and a warning when a color puts small labels near the readable limit. The
+theme is applied before the first frame, so there is no flash of the wrong color on launch,
 and it repaints the floating bubble along with the app.
 
 ## What it does
@@ -70,14 +70,14 @@ Along the way it:
 - works out shadow, purified and lucky from the power up cost
 - traces the level arc for the CP when the number itself is covered, gold Best Buddy arcs
   included
-- tells a Mega or Primal apart from a spent cooldown by the colour of its countdown
+- tells a Mega or Primal apart from a spent cooldown by the color of its countdown
 - lifts the caught on date off the appraisal bubble
 
 **Telling a reading from a guess.** Any field the scanner worked out rather than read is
 washed in yellow with a plain sentence saying where the value came from, and the wash clears
 the moment you correct or confirm it. It holds still rather than pulsing if you have system
 animations turned off, and a screen reader gets the reason too, so it is never carried by
-the colour alone.
+the color alone.
 
 **IV Calculator.** The card a scan lands on, and openable by hand: name, form, CP, HP, dust
 cost, trainer level, lucky and shadow and purified, caught date, best stat and the appraisal
@@ -117,7 +117,7 @@ uses. See [Raid Finder](Raid-Finder) and [Player Reports](Player-Reports).
 **Shinies.** Your collection as a grid with region, form, catch method and an evolved
 marker, and the whole shiny dex as a checklist with search, caught or missing filters, a
 caught of released counter, and a badge for a shiny that is announced but not out yet. Every
-card carries its Pokedex genus and flavour text. Tapping one of yours offers evolve, edit
+card carries its Pokedex genus and flavor text. Tapping one of yours offers evolve, edit
 and delete, where evolve only offers targets the evolution table actually allows. Adding one
 uses a species picker rather than free text, on purpose, with costume, event tag, catch
 method and caught date, and a quantity stepper for up to fifty identical shinies at once,
@@ -141,7 +141,7 @@ the breakthrough. See [Events](Events).
 
 **Event reminders.** A bell on each upcoming card subscribes in one tap, and a sheet chooses
 the lead times: at the start, or minutes, hours, days or a week ahead, up to five on the
-same event. Lead times that can no longer fire are greyed with the reason rather than
+same event. Lead times that can no longer fire are grayed with the reason rather than
 hidden, and a default for newly belled events lives in App settings without ever overwriting
 an event you set up yourself. If notifications are switched off for the app, the sheet says
 so and offers the button to fix it.
@@ -160,7 +160,7 @@ real piece of arithmetic, and it runs on the phone. See [PvP IV Ranker](PvP-IV-R
 first, then trainers you follow, then trainers who follow you, then trainers publishing your
 country and region, then everyone else. You are pinned to the top as a full width row with a
 quiet "You" label, and hidden while a search is running so you cannot be mistaken for a
-result. A trainer's favourite Pokemon peeks out from behind their avatar.
+result. A trainer's favorite Pokemon peeks out from behind their avatar.
 See [Trainer Directory](Trainer-Directory).
 
 **Social, reports and profiles.** Following, followers and friends, the follow and block
@@ -168,7 +168,7 @@ controls on a profile, bug report and player report threads with replies and rat
 trainer profiles are all real screens. See [Social Features](Social-Features),
 [Bug Reports](Bug-Reports) and [Player Reports](Player-Reports).
 
-**Profile and settings.** Trainer name, friend code, pronouns, avatar, favourite Pokemon and
+**Profile and settings.** Trainer name, friend code, pronouns, avatar, favorite Pokemon and
 form, location and how much of it to show, the public profile and hide my shinies switches,
 and your supporter tag status. Trainer name and friend code are what gate the Raid Finder
 (coming soon, in early alpha), so the Raids screen sends you here rather than out to the
@@ -228,14 +228,14 @@ The app is in alpha, and it is worth being straight about the edges.
 - **The app is effectively English only** for now, and this is the piece actively being
   worked on. Two things are already translated, both coming from the site rather than the
   app: **species names**, so a German trainer sees German species names inside an English
-  interface, and the **Pokedex genus and flavour text**. The floating bubble stays English
+  interface, and the **Pokedex genus and flavor text**. The floating bubble stays English
   by design. See [Localization](Localization).
 - **A CP read off the level arc reads high**, by nothing at all up to around a tenth,
   because the arc cannot know the Pokemon's IVs and assumes the best of them. When the app
   cannot confidently find the end of the arc it leaves the CP blank for you to type rather
   than inventing one, and a CP it read cleanly is never overridden by the arc.
 - **The appraisal reader answers three stars or nothing.** An earned star is gold on a gold
-  background and cannot be told apart by colour, while an unearned one is silver and can. So
+  background and cannot be told apart by color, while an unearned one is silver and can. So
   it can prove a three star appraisal and otherwise says it could not read it, rather than
   guessing between one and two. Tap the stars yourself for anything else.
 - **A Mega's CP cannot solve the un-Mega'd Pokemon's IVs**, and the card says so rather than

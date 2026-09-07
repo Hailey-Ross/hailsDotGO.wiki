@@ -110,7 +110,7 @@ The Go tests live beside the code they cover, across `internal/pogodata`, `inter
 | `check-admin-shiny-dex-tab.mjs` | The admin Shiny Dex tab renders, filters and saves, attaches a constant number of listeners rather than one per row, and caps how much of the 1025 species table it renders at once |
 | `check-trainer-shiny-modal.mjs` | The shiny detail modal on trainer pages opens with its sprite and a row per field |
 | `check-shiny-collection-cards.mjs` | The Caught and Evolved tabs render as cards and edit through one reused modal without walking the catch date |
-| `check-shiny-dex-filter.mjs` | Unreleased species stay out of the default checklist view, are greyed and inert when revealed, are never hidden if the trainer already owns one, and that a payload with no `shinyDex` behaves exactly as before the flags existed |
+| `check-shiny-dex-filter.mjs` | Unreleased species stay out of the default checklist view, are grayed and inert when revealed, are never hidden if the trainer already owns one, and that a payload with no `shinyDex` behaves exactly as before the flags existed |
 | `check-regional-form-parity.mjs` | `ts/shared/regionalForms.ts` and `internal/handlers/regional.go` describe the same forms, and no region tag exceeds the `VARCHAR(16)` bound on `user_shinies.region` |
 | `check-unown-letters.mjs` | All 28 Unown letter cards render with the right sprite slugs |
 | `check-vivillon-patterns.mjs` | All 20 Vivillon pattern cards render with the right sprite slugs |
