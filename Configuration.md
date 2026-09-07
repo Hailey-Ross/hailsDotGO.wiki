@@ -30,7 +30,7 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `VPS_USER` | Deploy only | | deploy.ps1 | SSH username on the server |
 | `VPS_PASS` | No | | nothing | Reference only; `deploy.ps1` uses key auth, never this |
 | `OCR_SERVICE_URL` | No | `http://127.0.0.1:18265/ocr` | app | Endpoint of the OCR microservice for IV Calculator screenshot scanning |
-| `RAID_FAST_TIMERS` | No | unset | app (dev) | Set to `1` to shrink Raid Finder timers for testing |
+| `RAID_FAST_TIMERS` | No | unset | app (dev) | Set to `1` to shrink Raid Finder timers for testing (the Raid Finder is in early alpha) |
 | `MOBILE_BUILD_TOKEN` | Companion app releases only | | app | Shared secret that lets the app's release step publish its build number; unset means the write route does not exist |
 | `FCM_PROJECT_ID` | Push only | | app | Firebase project ID for Android push notifications |
 | `FCM_CREDENTIALS_JSON` | Push only | | app | Path to Firebase service-account credentials JSON |
@@ -130,7 +130,7 @@ The mobile companion app can send push notifications for raid events (match foun
 
 ## Development variables
 
-`RAID_FAST_TIMERS=1` shrinks the Raid Finder timers so timeout paths are testable without waiting: the confirm window drops from 2 minutes to 15 seconds, the invite window from 4 minutes to 30 seconds, and the background sweeper runs every 3 seconds instead of every 15. Never set this in production.
+The Raid Finder is in early alpha. `RAID_FAST_TIMERS=1` shrinks its timers so timeout paths are testable without waiting: the confirm window drops from 2 minutes to 15 seconds, the invite window from 4 minutes to 30 seconds, and the background sweeper runs every 3 seconds instead of every 15. Never set this in production.
 
 ## Companion app release variable (optional)
 

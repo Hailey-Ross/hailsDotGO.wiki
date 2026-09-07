@@ -20,7 +20,7 @@ These are enforced server-side regardless of who clicks the button:
 
 ## Pages tab (Admin+)
 
-Per-page maintenance toggles for: Raids, DPS, IV Calculator, PvP, Events, Trainers, Shinies, plus two section toggles inside the trainers page (Trainer Directory and Raid Finder), and a **Translator Applications** toggle. A disabled page renders a maintenance screen with HTTP 503; the Raid Finder toggle also blocks all raid API mutations. When Translator Applications is disabled, logged-in users without an existing application see a "currently closed" message instead of the form.
+Per-page maintenance toggles for: Raids, DPS, IV Calculator, PvP, Events, Trainers, Shinies, plus two section toggles inside the trainers page (Trainer Directory and Raid Finder, which is in early alpha), and a **Translator Applications** toggle. A disabled page renders a maintenance screen with HTTP 503; the Raid Finder toggle also blocks all raid API mutations. When Translator Applications is disabled, logged-in users without an existing application see a "currently closed" message instead of the form.
 
 ## Invites (Admin+)
 
@@ -120,7 +120,7 @@ There is no audit table in this app, so a deletion, a restore and a purge are ea
 
 ## Raids tab (Mod+)
 
-Moderation tools for [Raid Finder](Raid-Finder) and the [Trust and Awards](Trust-and-Awards) systems.
+Moderation tools for the [Raid Finder](Raid-Finder), which is in early alpha, and the [Trust and Awards](Trust-and-Awards) system.
 
 ### Lobby moderation
 
@@ -296,4 +296,4 @@ Enforcement (strikes, raid bans, disabling an account) is done in the **Users ta
 
 One staff power applies in the field:
 
-- Staff can **cancel any lobby** and **kick any lobby member** directly from the raid finder UI.
+- Staff can **cancel any lobby** and **kick any lobby member** directly from the raid finder UI (early alpha).

@@ -1,6 +1,6 @@
 # Trainer Directory
 
-The Trainers page at `/trainers` is an opt-in public listing of the community's trainers. The Raid Finder has its own dedicated page at `/raidfinder` (see [Raid-Finder](Raid-Finder)).
+The Trainers page at `/trainers` is an opt-in public listing of the community's trainers. The Raid Finder, which is in early alpha, has its own dedicated page at `/raidfinder` (see [Raid-Finder](Raid-Finder)).
 
 ## What a trainer card shows
 
@@ -11,7 +11,7 @@ Every listed trainer gets a card in the directory grid. Depending on what the tr
 - **Avatar**: a trainer class sprite chosen in Settings, from the full Pokemon Showdown trainer library (every generation group, Let's Go, Masters EX, and Pokemon GO) plus GBA style sprites from the open source Dreamstone Mysteries and pokeemerald-expansion projects. The picker has a keyword search that understands type, role, gender, generation, region, and Pokemon GO faction
 - **Pronouns** and **location** (region and country, shown only at the precision the trainer chose)
 - **Favorite Pokemon** sprite, including a shadow styling for shadow forms
-- **Raid rank badge**: earned through Raid Finder XP
+- **Raid rank badge**: earned through Raid Finder XP (early alpha)
 - **Staff badges**: a crown for the Owner, a gem for Admins, a medal for Moderators, and a test tube for Testers, plus special ranks: a check mark for Trusted users and a clapperboard for Content Creators (see [Trust-and-Awards](Trust-and-Awards))
 - **Tags**: colored labels assigned by staff
 - **Awards**: badges awarded by staff for achievements or contributions (see [Trust-and-Awards](Trust-and-Awards))

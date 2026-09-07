@@ -24,7 +24,7 @@ esbuild ts/raids.ts ts/dps.ts ts/pvp.ts ts/events.ts ts/iv.ts ts/shinies.ts ts/r
 | `ts/events.ts` | `events.js` | `templates/events.html` | `/events` ([Events](Events)) |
 | `ts/shinies.ts` | `shinies.js` | `templates/shinies.html` | `/shinies` ([Shiny-Tracking](Shiny-Tracking)) |
 | `ts/iv.ts` | `iv.js` | `templates/iv.html` | `/iv` (IV Calculator page) |
-| `ts/raidfinder.ts` | `raidfinder.js` | `templates/trainers.html` | `/trainers`, Raid Finder tab ([Raid-Finder](Raid-Finder)) |
+| `ts/raidfinder.ts` | `raidfinder.js` | `templates/trainers.html` | `/trainers`, Raid Finder tab, early alpha ([Raid-Finder](Raid-Finder)) |
 | `ts/notifications.ts` | `notifications.js` | `templates/base.html` | 🔔 badge poller, toast display, and ding sound, loaded on every page for logged-in users |
 | `ts/social.ts` | `social.js` | `templates/trainer.html` | Social action buttons (Add/Remove Friend, Block/Unblock) on trainer profile pages |
 | `ts/trainer.ts` | `trainer.js` | `templates/trainer.html` | Trainer profile page, including the shiny detail modal |

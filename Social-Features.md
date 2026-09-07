@@ -42,7 +42,7 @@ The old `/friends` URL redirects automatically to `/social/{your-username}`.
 
 ## Notifications
 
-When someone you follow opens a raid lobby in the Raid Finder, you receive a notification. Notifications surface in two places.
+When someone you follow opens a raid lobby in the Raid Finder (early alpha), you receive a notification. Notifications surface in two places.
 
 ### In-page toasts
 

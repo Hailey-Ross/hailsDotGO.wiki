@@ -101,7 +101,7 @@ flips, not to keep them fresh. Nothing else the app carries describes a Mega, an
 derived from its base species, so without this a Mega rotation the raid list had not caught up to
 could not be shown at all.
 
-The reconciled list is what powers the [Raids and Counters](Raids-and-Counters) page and what defines which bosses can be queued in the [Raid Finder](Raid-Finder). The rules, and why Megas are deliberately never computed locally, live in `internal/pogodata/raidschedule.go` and are described on the [Raids and Counters](Raids-and-Counters) page.
+The reconciled list is what powers the [Raids and Counters](Raids-and-Counters) page and what defines which bosses can be queued in the [Raid Finder](Raid-Finder), which is in early alpha. The rules, and why Megas are deliberately never computed locally, live in `internal/pogodata/raidschedule.go` and are described on the [Raids and Counters](Raids-and-Counters) page.
 
 ## ScrapedDuck and LeekDuck event details
 

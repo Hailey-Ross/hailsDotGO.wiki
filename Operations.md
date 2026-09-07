@@ -4,7 +4,7 @@ Day-2 operations for a running instance: taking individual pages offline, readin
 
 ## Per-page maintenance toggles
 
-Admins can disable individual pages and sections from the admin panel (`/admin`) without touching the server. A disabled page renders the in-app maintenance template (`templates/maintenance.html`) with HTTP 503 while the rest of the site stays up; Raid Finder API calls return a JSON 503.
+Admins can disable individual pages and sections from the admin panel (`/admin`) without touching the server. A disabled page renders the in-app maintenance template (`templates/maintenance.html`) with HTTP 503 while the rest of the site stays up; Raid Finder (early alpha) API calls return a JSON 503.
 
 The toggles persist in the `site_settings` table, so you can also flip them by SQL if the admin panel itself is unreachable:
 
@@ -16,7 +16,7 @@ The toggles persist in the `site_settings` table, so you can also flip them by S
 | `page_events_enabled` | Events page |
 | `page_trainers_enabled` | Trainers page |
 | `section_trainer_directory_enabled` | Directory section within Trainers |
-| `section_raid_finder_enabled` | Raid Finder section within Trainers |
+| `section_raid_finder_enabled` | Raid Finder section within Trainers (early alpha) |
 | `page_shinies_enabled` | Personal shiny tracker |
 
 `'1'` is enabled, anything else is disabled:

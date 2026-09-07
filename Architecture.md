@@ -14,7 +14,7 @@ hailsDotGO is a single Go binary serving server-rendered HTML pages that are hyd
 | Passwords | bcrypt (cost 13) |
 | Game data | In-memory `pogodata.Store`, refreshed in the background (see [Data Sources](Data-Sources)) |
 
-The app is designed as a single instance: raid matchmaking is serialized with an in-process mutex (`raidMu` in `internal/handlers`), and caches (sprites, weather, geocoding, game data) are process-local.
+The app is designed as a single instance: raid matchmaking (early alpha) is serialized with an in-process mutex (`raidMu` in `internal/handlers`), and caches (sprites, weather, geocoding, game data) are process-local.
 
 ## Repository layout
 
@@ -117,7 +117,7 @@ One RFC 7232 wrinkle, benign as things stand and worth knowing before anyone put
 ## Background work
 
 - **Game data refreshers**: `pogodata.Store.Start()` loads embedded fallback data, overlays the disk cache, then refreshes from the network on schedules described in [Data Sources](Data-Sources).
-- **Raid sweeper**: a goroutine started from `server.New` runs every 15 seconds to enforce raid lobby and queue timers for clients that stopped polling (see [Raid Finder](Raid-Finder)).
+- **Raid sweeper**: a goroutine started from `server.New` runs every 15 seconds to enforce raid lobby and queue timers for clients that stopped polling (see [Raid Finder](Raid-Finder), which is in early alpha).
 
 ## Related pages
 

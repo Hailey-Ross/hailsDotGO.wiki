@@ -1,6 +1,6 @@
 # hailsDotGO
 
-hailsDotGO is a fan-made Pokemon GO companion web app built in Go, with a TypeScript frontend compiled by esbuild and a MySQL database behind it. It bundles raid listings, battle math, event tracking, shiny collecting, and a full community layer (trainer directory, raid matchmaking, trust and awards) into one self-hostable site. A free public instance runs at **[pogo.hails.app](https://pogo.hails.app)**.
+hailsDotGO is a fan-made Pokemon GO companion web app built in Go, with a TypeScript frontend compiled by esbuild and a MySQL database behind it. It bundles raid listings, battle math, event tracking, shiny collecting, and a full community layer (trainer directory, raid matchmaking in early alpha, trust and awards) into one self-hostable site. A free public instance runs at **[pogo.hails.app](https://pogo.hails.app)**.
 
 ## Highlights
 
@@ -10,7 +10,7 @@ hailsDotGO is a fan-made Pokemon GO companion web app built in Go, with a TypeSc
 - Regional shiny forms (Alolan, Galarian, Hisuian, Paldean) tracked as their own collection cards, plus per-pattern Vivillon and per-letter Unown tracking
 - Data-driven costume system that renders costumed shinies on public trainer profiles
 - IV Calculator screenshot scanning that reads the level arc and identifies nicknamed Pokemon by their candy
-- Raid Finder with matchmaking queues, lobbies, and a behavioral trust system
+- Raid Finder with matchmaking queues, lobbies, and a behavioral trust system (early alpha)
 - In-app bug reports and player (bad-actor) reports with a threaded reporter and staff messenger
 - Multi-language UI with a built-in translator workspace and GitHub sync
 - Public JSON API with rate limits and an unthrottled private mirror
@@ -20,7 +20,7 @@ hailsDotGO is a fan-made Pokemon GO companion web app built in Go, with a TypeSc
 
 ### For players
 
-Curious what each feature does? Start with [Raids and Counters](Raids-and-Counters), [DPS Calculator](DPS-Calculator), [IV Calculator](IV-Calculator), [PvP IV Ranker](PvP-IV-Ranker), [Events](Events), [Shiny Tracking](Shiny-Tracking), [Trainer Directory](Trainer-Directory), [Raid Finder](Raid-Finder), [Trust and Awards](Trust-and-Awards), [Bug Reports](Bug-Reports), [Player Reports](Player-Reports), and the [Store](Store). On a phone, see the [Companion App](Companion-App).
+Curious what each feature does? Start with [Raids and Counters](Raids-and-Counters), [DPS Calculator](DPS-Calculator), [IV Calculator](IV-Calculator), [PvP IV Ranker](PvP-IV-Ranker), [Events](Events), [Shiny Tracking](Shiny-Tracking), [Trainer Directory](Trainer-Directory), [Raid Finder](Raid-Finder) (early alpha), [Trust and Awards](Trust-and-Awards), [Bug Reports](Bug-Reports), [Player Reports](Player-Reports), and the [Store](Store). On a phone, see the [Companion App](Companion-App).
 
 ### For self-hosters
 

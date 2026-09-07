@@ -146,7 +146,7 @@ Reconciliation reruns on every events refresh, so every 30 minutes, instead of w
 feed's own ten refreshes a day. It also reruns **at the instant a rotation opens or shuts**: the store
 already knows when its own answer changes, so it sleeps until exactly that moment rather than
 polling. A five minute backstop wakeup covers a cold start and an empty feed. The
-[Raid Finder](Raid-Finder) reads the same reconciled list, so a lobby cannot be opened for a boss
+[Raid Finder](Raid-Finder), which is in early alpha, reads the same reconciled list, so a lobby cannot be opened for a boss
 whose rotation has already ended.
 
 That freshness used to stop at the browser. The game data responses carried a five minute
@@ -254,4 +254,4 @@ The damage formulas live in `ts/shared/damage.ts`: per hit damage is `floor(0.5 
 
 ## Looking to actually do that raid?
 
-Once you know which boss you want and who counters it, head to the [Raid Finder](Raid-Finder) on the Trainers page (`/trainers`) to join a matchmaking queue, get connected with a host, and coordinate in real time.
+Once you know which boss you want and who counters it, head to the [Raid Finder](Raid-Finder) on the Trainers page (`/trainers`) to join a matchmaking queue, get connected with a host, and coordinate in real time. The Raid Finder is in early alpha.

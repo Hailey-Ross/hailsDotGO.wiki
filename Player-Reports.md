@@ -4,7 +4,7 @@ Player reports let any logged-in user report another user for bad behavior (a "b
 
 ## Filing a player report
 
-A **Report** action appears wherever you encounter another trainer: their [trainer profile](Trainer-Directory), the social and friends pages, and inside a Raid Finder lobby. It opens a form with:
+A **Report** action appears wherever you encounter another trainer: their [trainer profile](Trainer-Directory), the social and friends pages, and inside a Raid Finder lobby (the Raid Finder is in early alpha). It opens a form with:
 
 - A **reason**: GPS spoofing, botting / automation, harassment, hate speech, threats / safety, scam / fraud, impersonation, inappropriate username, inappropriate profile, spam, or other.
 - A **details** field (up to 4000 characters) describing what happened.

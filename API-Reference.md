@@ -157,7 +157,7 @@ Staff and admin management (Moderator role unless noted):
 
 ### Raid Finder endpoints
 
-The full lobby lifecycle behind these is described in [Raid Finder](Raid-Finder).
+The Raid Finder is in early alpha. The full lobby lifecycle behind these is described in [Raid Finder](Raid-Finder).
 
 | Endpoint | Method | Auth | Purpose |
 |---|---|---|---|
@@ -223,7 +223,13 @@ The mobile companion app uses a versioned prefix so the routes remain stable as 
 Authorization: Bearer <session_token>
 ```
 
-The session token is the same value used by the web cookie (`hgo_session`); it is returned by `/api/mobile/v1/auth/login` and remains valid until the user logs out or the token expires (30-day rolling TTL).
+The session token is the same value used by the web cookie (`hgo_session`); it is returned by `/api/mobile/v1/auth/login` and remains valid until the user logs out or the token expires (30-day rolling TTL). There is **no refresh flow**: a client that gets a `401` has to sign in again.
+
+The authenticated mobile tree carries a baseline of **120 requests per minute per IP**, shared across every endpoint in it. Individual routes tighten that where it matters, such as the 6 per minute on reports and the per-account limit on `/iv/scan`; none loosen it. A client that queues work in the background should pace itself well inside that figure rather than draining a queue as fast as it can.
+
+Two `429` shapes exist and a client should tell them apart. The public bandwidth cap answers a JSON envelope and blocks the IP for 30 minutes; a per-route request limit answers `text/plain`. Sniffing whether the body starts with `{` is enough. Errors carry a machine-readable `code` alongside `error` where a rejection belongs to a specific field, so a client can attach it to the right input instead of showing a sentence.
+
+Every request from the app carries an **`X-HDG-Client`** header naming the platform and build, which is what distinguishes an app request from a browser one in a log. It is read from the installed package at runtime rather than from a compile-time constant, so it cannot go stale against the manifest.
 
 ### Authentication
 
@@ -296,9 +302,15 @@ Stable versioned mirrors of the public data endpoints, same responses, same cach
 | `/api/mobile/v1/events/{id}` | GET | One event's scraped detail page, the versioned alias of `/api/events/{id}` |
 | `/api/mobile/v1/data` | GET | Full data bundle |
 | `/api/mobile/v1/raid/overview` | GET | Per-boss lobby and queue counts (public) |
+| `/api/mobile/v1/notifications` | GET | Friends' open lobbies, the versioned alias of `/api/notifications` |
+| `/api/mobile/v1/weather` | GET | In-game weather for the caller's saved location, the versioned alias of `/api/weather` |
 | `/api/mobile/v1/maintenance` | GET | Which pages and sections are enabled, plus `store`, as a flat map of booleans (public, 20 per minute per IP, never cached) |
 | `/api/mobile/v1/build` | GET | The newest published app build number, as bare digits with no JSON wrapper, so the update check is one request and one integer parse. `0` means no number has been published. Public |
 
+
+**Three of these aliases exist and the companion app has not adopted them yet.** As of app build 67 it still calls the web `/api/events/{id}`, `/api/notifications` and `/api/weather`, so those three web routes must stay reachable to Bearer clients until an app release moves across. `/api/weather` in particular answers an unauthenticated request with a redirect to `/login`, which only works for the app because it turns such a redirect into a `401` itself.
+
+The app also fetches the game data bundle from the session-authenticated `/api/app/data` rather than `/api/mobile/v1/data`, deliberately. Both run the same handler and return the same blob, but the mobile alias is capped at 10 requests per 2 minutes and counts against the 15 MB bandwidth budget, metered on the roughly 1 MB **uncompressed** payload, so about fourteen calls earn a 30 minute block. `/api/app/data` has neither limiter and takes the same Bearer token.
 
 The build number is published, not enforced: the site says what the newest build is and the app decides whether to prompt. It is raised either by a superadmin from the admin Settings tab or by the app's own release step, which authenticates with a shared secret rather than an account (see [Configuration](Configuration)). On an instance with no secret configured the write route does not exist at all, rather than existing and refusing.
 
@@ -318,6 +330,33 @@ The same collection as the web `/api/shinies` endpoints, under the versioned pat
 
 `/api/mobile/v1/costumes` answers `{sprite_base, species}`, where `species` maps a species name to its costume rows, each `{label, sprite, aliases}`. It is keyed by species **name** rather than dex because curated overrides are keyed that way, and `sprite` is fully resolved because the mined asset filename form (`pm25.cANNIVERSARY.s.icon.png`) is a private detail of the asset tree that has changed before. `aliases` carries the other spellings that match a label, so the app can match on the name the game uses while showing ours. Only species with at least one costume are emitted, currently 108 of them across 271 rows. A **404 means the server predates the endpoint**, and the app degrades to a plain free-text costume field; the response is never an empty species map, because an empty catalogue could not be told apart from a broken deploy. See [Shiny Tracking](Shiny-Tracking) for how the catalogue itself is built.
 
+### Reference data (mobile)
+
+Read-only catalogues the app renders rather than carrying its own copy of, so the site stays the single source for all of them.
+
+| Endpoint | Method | Auth | Purpose |
+|---|---|---|---|
+| `/api/mobile/v1/shiny-dex` | GET | Bearer | The shiny checklist the dex tab draws, expanded server-side |
+| `/api/mobile/v1/pokedex` | GET | Bearer | Every species' Pokedex genus and flavour text, in the caller's account language |
+| `/api/mobile/v1/pokedex/{dex}` | GET | Bearer | One species' entry |
+| `/api/mobile/v1/shinies/of/{username}` | GET | Bearer | Another trainer's public shiny collection |
+| `/api/mobile/v1/users/search` | GET | Bearer | Search trainers by username or trainer name |
+| `/api/mobile/v1/feedback/options` | GET | Bearer | The feedback options catalogue, so the picker tracks the site |
+| `/api/mobile/v1/awards` | GET | Bearer | Active award catalogue |
+| `/api/mobile/v1/awards/of/{username}` | GET | Bearer | Awards a trainer has received |
+
+The dex is **expanded by the server**, not derived from a dex number on the phone, which is what makes a sprite that exists a sprite that renders. The app never displays a card total of its own; the only counter it draws is caught of released, computed from whatever cards arrived. The Pokedex text is served per account language, which together with the localized species names in the data bundle is the whole of what a non-English trainer actually sees translated. The app fetches the Pokedex manifest whole and caches it, so `/pokedex/{dex}` exists but is not used.
+
+`/api/mobile/v1/shinies/of/{username}` answers `[]` for a private collection rather than a 403, exactly as the web route does, so a client cannot tell a hidden collection from an empty one. That is intentional.
+
+The site also publishes translated interface strings for the app under the mobile tree. The app does not fetch them as of build 67, so a translation approved on the site does not reach a phone without an app release. See [Localization](Localization).
+
+### Admin (mobile)
+
+The companion app carries the whole admin panel as native screens, over a mobile admin tree inside `/api/mobile/v1`. Those routes are session-flow staff tooling rather than a stable API surface and are not enumerated here, in line with the web admin routes above. For what each tab does and the role it needs, see the [Admin Guide](Admin-Guide).
+
+One behaviour is worth stating because a client can get it wrong: the app decides what a viewer may see from **what the server reports about that viewer**, not from a role cached on the device. The superadmin is matched server-side by username against an environment variable and is not in the role column at all, so a client that gated on the role alone would lock the superadmin out of their own panel.
+
 ### IV Calculator (mobile)
 
 Same logic as the web IV endpoints under a versioned path:
@@ -325,14 +364,21 @@ Same logic as the web IV endpoints under a versioned path:
 | Endpoint | Method | Purpose |
 |---|---|---|
 | `/api/mobile/v1/iv/calculate` | POST | Find IV candidates |
+| `/api/mobile/v1/iv/scan` | POST | Solve a reading the client made itself, with no image. 30 per minute per **account** |
 | `/api/mobile/v1/iv/ocr` | POST | Screenshot OCR; 10 per minute per IP |
 | `/api/mobile/v1/iv/pokemon` | GET | Paginated Pokémon box |
 | `/api/mobile/v1/iv/pokemon` | POST | Save a Pokémon to box |
 | `/api/mobile/v1/iv/pokemon/{id}` | DELETE | Remove a box entry |
 
+`/iv/scan` is the path the companion app actually uses. The app reads the frame on the device and posts a few hundred bytes of JSON, so no image is uploaded. It answers in the same shape as the image path, with two differences that both follow from the client being the source of truth: the submitted values are echoed back exactly as sent rather than normalised, and `species_candidates` is never present, because resolving a nickname through its candy label needs the recognised screen text and that no longer leaves the device. `arc_rescue` is still reported, so the client knows the arc disagreed with the CP and decides for itself.
+
+It is limited **per account rather than per IP**, which is the difference that matters. The image path is self limiting, since an 8 MB upload costs the sender real bandwidth to make the server work; a few hundred bytes that trigger a full IV enumeration cost the sender nothing, so the bound has to sit on the thing a VPN cannot change. Body caps differ for the same reason: 8 MB for the image path, 16 KB for this one.
+
+`/iv/ocr` remains registered and is still what the **website** uses, but the app no longer calls it. The app's server assisted scan was removed in the 2026-08-31 native conversion along with every image path on the client, so an app request to it should be treated as a very old build rather than as normal traffic.
+
 ### Raid Finder (mobile)
 
-Same logic as the web raid endpoints; see [Raid Finder](Raid-Finder) for the state machine.
+The Raid Finder is in early alpha. Same logic as the web raid endpoints; see [Raid Finder](Raid-Finder) for the state machine.
 
 | Endpoint | Method | Purpose |
 |---|---|---|
@@ -392,6 +438,18 @@ the web settings page, and `/api/mobile/v1/profile` above remains the narrower o
 
 A **private profile returns only its username**, rather than 404ing, so the app can render
 "this profile is private" instead of an error. See [Trainer Directory](Trainer-Directory).
+
+The directory answers in the website's own order by default. `?sort=relationship` regroups it
+for the **calling** trainer, in tiers: friends, then trainers they follow, then trainers who
+follow them, then trainers publishing the same region and country, then everyone else. The
+order inside a tier is untouched, and the tiers are applied to the whole directory before
+paging, so a friend is never stranded on a later page. Tiering reads the location a trainer
+**publishes**, never the stored column, so a trainer who hides their location simply sits with
+everyone else. The website's own `/trainers` order is not affected.
+
+Every trainer in both responses carries `is_friend`, `is_following` and `follows_me`,
+describing the **caller's** relationship to that trainer, so a list can badge a row without
+asking once per trainer.
 
 ### Social (mobile)
 

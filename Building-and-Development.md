@@ -137,7 +137,7 @@ Then iterate:
 - **TypeScript changes** are recompiled by the watcher; reload the browser.
 - **Template (`templates/*.html`) and Go changes** require restarting `go run .` (templates are parsed at startup).
 - **CSS** lives in `static/css/main.css` and is served from disk; reload the browser. Asset URLs carry a content-hash `?v=` query computed at startup, so a restart also refreshes cache-busted URLs.
-- **Raid Finder timer testing**: set `RAID_FAST_TIMERS=1` to shrink the confirm/invite windows to seconds (see [Configuration](Configuration)).
+- **Raid Finder timer testing** (the Raid Finder is in early alpha): set `RAID_FAST_TIMERS=1` to shrink the confirm/invite windows to seconds (see [Configuration](Configuration)).
 
 The server needs a reachable MySQL database and the required env vars exported even in development; see [Getting-Started](Getting-Started).
 

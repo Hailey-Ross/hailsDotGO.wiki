@@ -136,7 +136,7 @@ Rows are written from the admin panel's Shiny Dex tab, never by hand; see [API R
 | `page_trainers_enabled` | `1` | Trainers page on/off |
 | `page_shinies_enabled` | `1` | Personal shiny tracker on/off |
 | `section_trainer_directory_enabled` | `1` | Directory section within Trainers |
-| `section_raid_finder_enabled` | `1` | Raid Finder section within Trainers |
+| `section_raid_finder_enabled` | `1` | Raid Finder section within Trainers (early alpha) |
 | `store_enabled` | `0` | Supporter store (seeded by the store migration) |
 | `awards_community_grants_enabled` | `0` | Let non-staff users grant awards |
 | `awards_grant_min_trust` | `50` | Trust score required to grant awards |
@@ -146,7 +146,7 @@ All page toggles are managed from the admin panel, see [Operations](Operations).
 
 ### Raid Finder v2 (current)
 
-Introduced by the 2026-06-10 migration block; replaces the v1 browse-and-join board with per-boss matchmaking. See [Raid-Finder](Raid-Finder).
+Introduced by the 2026-06-10 migration block; replaces the v1 browse-and-join board with per-boss matchmaking. The Raid Finder is in early alpha. See [Raid-Finder](Raid-Finder).
 
 | Table | Purpose |
 |---|---|

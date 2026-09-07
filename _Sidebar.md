@@ -15,7 +15,7 @@
 - [Events](Events)
 - [Shiny Tracking](Shiny-Tracking)
 - [Trainer Directory](Trainer-Directory)
-- [Raid Finder](Raid-Finder)
+- [Raid Finder](Raid-Finder) (early alpha)
 - [Social Features](Social-Features)
 - [Trust and Awards](Trust-and-Awards)
 - [Bug Reports](Bug-Reports)

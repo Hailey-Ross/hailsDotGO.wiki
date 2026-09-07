@@ -11,7 +11,7 @@ The seeded catalog (from `schema.sql`; admins can toggle items and add more):
 | Supporter Pack | `supporter` | $2.99 | Bimonthly (60 days) | `supporter`: submit a staff-reviewed custom tag for your profile, recolor it, and show a Supporter badge |
 | Priority Pass | `priority_pass` | $7.99 | Monthly (30 days) | `queue_priority`: jump to the front of the raid join queue |
 
-A third benefit type, `super_donator`, exists in the code for higher-tier items: it **inherits queue priority** and additionally unlocks **pre-queueing** (waiting on a raid boss before any lobby is open) plus a donator badge. See [Raid Finder](Raid-Finder) for what the raid perks do in practice.
+A third benefit type, `super_donator`, exists in the code for higher-tier items: it **inherits queue priority** and additionally unlocks **pre-queueing** (waiting on a raid boss before any lobby is open) plus a donator badge. See [Raid Finder](Raid-Finder), which is in early alpha, for what the raid perks do in practice.
 
 Item types are `one_time`, `monthly`, or `bimonthly`. Monthly purchases expire 30 days after completion and bimonthly after 60; `one_time` purchases never expire (and cannot be bought again while still active). There is no auto-renewal: each term is a separate checkout. Users can **cancel** an active monthly or bimonthly purchase from the store page, which ends it immediately.
 

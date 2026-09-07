@@ -1,6 +1,6 @@
 # Accounts and Roles
 
-hailsDotGO accounts unlock the community features: shiny tracking, the trainer directory, the raid finder, and the store. Registration is invite-driven by default, sessions last 30 days, and a small role ladder (user, tester, moderator, admin, superadmin) plus a few independent flags control what each account can do. This page covers registration, login, email confirmation, password reset, profile settings, the role system, and the weather boost perk.
+hailsDotGO accounts unlock the community features: shiny tracking, the trainer directory, the raid finder (early alpha), and the store. Registration is invite-driven by default, sessions last 30 days, and a small role ladder (user, tester, moderator, admin, superadmin) plus a few independent flags control what each account can do. This page covers registration, login, email confirmation, password reset, profile settings, the role system, and the weather boost perk.
 
 ## Registration
 
@@ -55,7 +55,7 @@ Everything below lives on `/settings`:
 
 | Setting | Notes |
 |---|---|
-| Trainer name | Your in-game name, up to 16 characters, unique across the site. Required (along with the trainer code) to use the [Raid Finder](Raid-Finder). |
+| Trainer name | Your in-game name, up to 16 characters, unique across the site. Required (along with the trainer code) to use the [Raid Finder](Raid-Finder), which is in early alpha. |
 | Trainer code | Your 12-digit friend code (spaces are stripped), unique across the site. Only shared through the raid lobby flow, never shown publicly. |
 | Avatar | Pick a trainer class sprite: classic Showdown classes or the GBA-style Dreamstone set (see [Data Sources](Data-Sources)). |
 | Pronouns | Preset choices or a custom value up to 32 characters. |
@@ -101,7 +101,7 @@ Wherever usernames appear (directory cards, raid lobbies), the site shows:
 - **Staff icons**: a crown for the superadmin, a gem for admins, a medal for moderators, and a test tube for testers.
 - **Special rank badges**: Trusted and Content Creator, as above.
 - **Trust tier**: Trusted, Neutral, or Caution, from the trust engine (see [Trust and Awards](Trust-and-Awards)).
-- **Raid rank**: the XP ladder title (Youngster through League Master). Staff get fixed titles instead: PKMN Scientist (tester), PKMN Researcher (moderator), PKMN PROF (admin and superadmin). See [Raid Finder](Raid-Finder).
+- **Raid rank**: the XP ladder title (Youngster through League Master). Staff get fixed titles instead: PKMN Scientist (tester), PKMN Researcher (moderator), PKMN PROF (admin and superadmin). See [Raid Finder](Raid-Finder), which is in early alpha.
 - **Tags**: colored label pills assigned by staff or earned through the [Store](Store) custom tag flow.
 - **Awards**: community recognitions visible on trainer profile pages (see [Trust and Awards](Trust-and-Awards)).
 
