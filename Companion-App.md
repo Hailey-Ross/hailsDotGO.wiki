@@ -1,12 +1,16 @@
 # Companion App
 
-> **In alpha, with testers.** The app is **FlexDex**, currently v0.1.0 alpha (build 67).
-> It goes out through Firebase App Distribution to an invited `early-access` group rather
-> than a store listing, so there is no public download link yet.
+> **In alpha, with testers.** The app is **FlexDex**, v0.1.0 alpha. Testers are on
+> **build 71**. Builds 72 to 74 exist on the developer's phone only, so anything marked
+> **build 74** below is written up but has not reached anybody else yet. It goes out through
+> Firebase App Distribution to an invited `early-access` group rather than a store listing,
+> so there is no public download link yet.
 >
 > **FlexDex is coming soon to an Android device near you.**
 >
-> **[Watch a preview of build 67](https://assets.hails.cc/flexdex/preview-build-67.mp4)**
+> **[Watch a preview of build 67](https://assets.hails.cc/flexdex/preview-build-67.mp4)**,
+> the only recording there is. It was made before the app spoke five languages and before it
+> could read your IVs off the appraisal bars, so both are missing from it.
 
 FlexDex is the Android companion app for hailsDotGO. It signs in to the same account, reads
 the same data, and writes to the same database as
@@ -30,6 +34,17 @@ nothing is lost by leaving it out of the bar.
 You edit the bar at the bottom of the **Appearance** screen, which is also where the theming
 lives.
 
+**Five languages.** English, German, Spanish, French and Japanese, across every screen a
+trainer uses. There is no language picker inside the app, on purpose: FlexDex follows the
+phone. On Android 13 and newer you can give this one app its own language in Settings,
+System, Languages, App languages, and FlexDex follows that rather than keeping a setting of
+its own.
+
+Pokemon names and the Pokedex genus and flavor text follow the phone too. They used to follow
+the language saved on your account instead, which is how a German account on an English phone
+ended up showing German Pokemon names inside an English app. One setting decides it now.
+See [Localization](Localization).
+
 **Make it yours.** Twelve preset colors, any color off a wheel, or the hue Android took
 from your wallpaper, in light, dark or follow the system, at three contrast levels. There is
 a live preview, and a warning when a color puts small labels near the readable limit. The
@@ -50,8 +65,9 @@ for IVs and scanning a shiny straight into your collection, and the mode you pic
 picked. See [IV Calculator](IV-Calculator).
 
 **The picture never leaves your phone.** The app reads the frame itself, on the device, and
-sends the server only a few hundred bytes of text: the species, CP, HP and the rest of the
-numbers it needs to work out the IVs. There is no way for the app to upload an image at all.
+sends the server only a few hundred bytes of text: the species, CP, HP, the rest of the
+numbers it needs to work out the IVs, and the three IVs themselves when it managed to read the
+bars. There is no way for the app to upload an image at all.
 
 **Reading a card the game half covers.** A Pokemon's card never shows everything at once,
 because CP hides behind the model, the appraisal panel covers the numbers, and the caught
@@ -72,6 +88,32 @@ Along the way it:
   included
 - tells a Mega or Primal apart from a spent cooldown by the color of its countdown
 - lifts the caught on date off the appraisal bubble
+
+**Reading your exact IVs off the appraisal bars (build 74).** Open the appraisal screen and
+the scanner measures the three bars drawn under Attack, Defense and HP. Their length is the
+IV, so where a scan used to answer with a dozen spreads that all fit the same CP and HP and
+leave you to pick one, it now answers with your spread.
+
+It is all three or nothing. Every bar has to pass a series of checks before it counts, and if
+any of them fails the app says nothing rather than guessing at a number, because a confidently
+wrong Defense is worse than a blank one. A zero is a real reading, not a failure. If you scan
+the same Pokemon twice and the two readings disagree, both are dropped rather than one being
+picked, since there is no honest way to choose.
+
+What it reads goes up to the site as three numbers, along with everything else, and the answer
+comes back pinned to that spread. If those numbers fit nothing the site can solve, it sends
+back the full list and says it could not use them, so a bad reading can never hide a correct
+answer from you.
+
+It also fills in something the star badge never could. A zero star appraisal is gold on gold
+and cannot be told apart by color, so the badge reader says nothing rather than claim it. With
+the bars read, the app works the star band out from the IVs instead, and a zero star Pokemon
+finally fills its own row.
+
+**Your correction always wins.** Tap a star rating or a best stat that disagrees with the bars
+and the app drops its own reading so your answer is the one that counts. Tap one that agrees
+and the reading stays. A tie counts as agreement: on a 15/15/14 both Attack and Defense are
+correct answers, and tapping either keeps the spread.
 
 **Telling a reading from a guess.** Any field the scanner worked out rather than read is
 washed in yellow with a plain sentence saying where the value came from, and the wash clears
@@ -225,19 +267,28 @@ The app is in alpha, and it is worth being straight about the edges.
 - **Tapping a `pogo.hails.app` link opens the app on its start screen** rather than the
   matching page. Push notifications are the only thing that takes you to a specific screen
   today.
-- **The app is effectively English only** for now, and this is the piece actively being
-  worked on. Two things are already translated, both coming from the site rather than the
-  app: **species names**, so a German trainer sees German species names inside an English
-  interface, and the **Pokedex genus and flavor text**. The floating bubble stays English
-  by design. See [Localization](Localization).
+- **Anything the site sends stays English**, even with the app in another language: event
+  names and descriptions, raid boss and host names, costume labels, report threads, and most
+  error messages. The app asks for its own language on every request and the site does not
+  read that yet, which is the piece actively being worked on. See [Localization](Localization).
+- **The admin panel is English only**, deliberately, and so are the pronoun choices on your
+  profile. The words you pick there are published to everybody else exactly as you stored
+  them, so translating the buttons would commit you to a phrase in a language the person
+  reading your profile may not share.
 - **A CP read off the level arc reads high**, by nothing at all up to around a tenth,
   because the arc cannot know the Pokemon's IVs and assumes the best of them. When the app
   cannot confidently find the end of the arc it leaves the CP blank for you to type rather
   than inventing one, and a CP it read cleanly is never overridden by the arc.
-- **The appraisal reader answers three stars or nothing.** An earned star is gold on a gold
-  background and cannot be told apart by color, while an unearned one is silver and can. So
-  it can prove a three star appraisal and otherwise says it could not read it, rather than
-  guessing between one and two. Tap the stars yourself for anything else.
+- **The star badge alone still answers three stars or nothing.** An earned star is gold on a
+  gold background and cannot be told apart by color, while an unearned one is silver and can.
+  So the badge can prove a three star appraisal and otherwise says it could not read it. This
+  matters much less than it did: when the bars are read the app works the band out from the
+  IVs and fills the row exactly, badge or no badge. It is only when the bars cannot be read
+  that you are back to tapping the stars yourself.
+- **The bar reader needs Pokemon GO itself to be in English**, whatever language FlexDex is
+  in. It finds the three bars by looking for the words Attack, Defense and HP on the screen,
+  so a German or Japanese game client gets no bar reading and no appraisal reading at all.
+  Everything else about the scan still works.
 - **A Mega's CP cannot solve the un-Mega'd Pokemon's IVs**, and the card says so rather than
   quietly answering wrong. Mega bosses also have no counter list, because the game data
   carries no Mega forms.
