@@ -28,6 +28,25 @@ Keys are **flat dot notation strings**, namespaced by feature: `nav.raids`, `rai
 
 So a missing translation shows English, and a key missing even from `en.json` shows the raw key name.
 
+## Species names are not locale keys
+
+Nothing on this page applies to Pokemon species names, and none of them should become a locale key. There are over a thousand species in five languages; they are data rather than editorial text, and putting them in the bundles would swamp the translator workspace.
+
+They live in `internal/pogodata` instead, fetched from PokeAPI's `pokemon_species_names.csv` and held keyed by dex number. English is deliberately **absent** from that table (`langIDToCode` covers only `fr`, `de`, `es` and `ja`) because the English name is not a translation: it is the canonical form everything else is keyed on.
+
+**Outbound**, `/api/data` ships a `pokemonNames` map of English name to `{lang: translated}`. The website renders through `pokeName()` in `ts/shared/gamedata.ts`, and the app resolves names locally from the same map rather than asking the server for each one.
+
+**Inbound**, `Store.ResolveSpecies(name, prefer)` folds a name in any of the five languages back to its canonical English spelling, and every write path and species lookup goes through it. A trainer can type `Glurak`, `Ossatueur` or `リザードン` and the row that gets stored says `Charizard`. Exact matches are tried before fuzzy ones: exact English, then the exact translated spelling in the caller's language, then in any language, then those three again folded. `prefer` is only a tie breaker, so an unhinted call still sweeps every language.
+
+The fold ignores case, accents, spacing and punctuation, so `Flabébé` reaches `Flabebe` and `Farfetchd` reaches `Farfetch'd`. Two rules in it are load bearing:
+
+- **Digits survive.** Dropping them made a scanned `Porygon2` resolve to `Porygon` and get solved against the wrong base stats, silently.
+- **Japanese voicing marks survive.** Latin diacritics are noise, but dakuten is the entire difference between カラカラ (Cubone) and ガラガラ (Marowak). The usual one line "strip every combining mark" recipe merges them, so a mark is dropped only when the base it attaches to is Latin.
+
+A name two species answer to is **refused rather than guessed**. Both Nidoran fold together once the gender sign is dropped, so the fold declines and only an exact spelling resolves them.
+
+**English stays the only thing stored or sent.** `user_shinies.pokemon_id`, `user_pokemon_box.pokemon_name`, `raid_lobbies.boss_name` and `users.fav_pokemon` all hold English. `pokemon_id` in particular is the key the shiny dex joins a catch to a card on, so a name that resolves to nothing is refused at the write rather than stored: a row holding an unresolvable species renders no sprite and never counts toward the dex.
+
 ## Templates and page scripts
 
 Server rendered templates call the injected function directly:
@@ -38,7 +57,11 @@ Server rendered templates call the injected function directly:
 
 The bundled TypeScript pages cannot call `T`, so each template's `scripts` block defines an inline object of pre-translated strings that the bundle reads as a global. `base.html` defines `JSC`, the shared `js.common.*` strings used by shared modules like the Pokemon picker and the counters renderer, and injects `SITE_LANG`, which the shared game data module uses to pick localized Pokemon names. Page-specific objects follow the same pattern: `RD` in `raids.html`, `DP` in `dps.html`, `PV` in `pvp.html`, `SH` in `shinies.html`, `EV` in `events.html`, `RF` and `RF2` (plus the `RAID_CTX` context object) in `trainers.html`, and `TL_STRINGS` in `translate.html`.
 
-The active language comes from the `lang` cookie (set via the `/lang` switcher form and persisted to the user row when logged in). Translators previewing a locale use the `tl_preview` query parameter and cookie instead; the cookie is only honored for iframe requests, so the preview never leaks into normal browsing.
+The active language is resolved by `detectLang`, which checks the signed in user's `users.lang` first, then the `lang` cookie, then falls back to English. Both are set together by the `/lang` switcher form, and the app writes `users.lang` directly through `PUT /api/mobile/v1/settings`, which is its only route to it: the switcher form is CSRF protected and a Bearer client cannot post to it.
+
+One consequence is worth knowing when debugging. `users.lang` defaults to `'en'` and English always counts as enabled, so for a signed in account that has never chosen a language the first check matches and the cookie is never consulted. A language picked while signed out therefore appears to be forgotten on sign in.
+
+Translators previewing a locale use the `tl_preview` query parameter and cookie instead; the cookie is only honored for iframe requests, so the preview never leaks into normal browsing.
 
 ## Runtime locales and overlays
 
