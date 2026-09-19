@@ -45,6 +45,15 @@ the language saved on your account instead, which is how a German account on an 
 ended up showing German Pokemon names inside an English app. One setting decides it now.
 See [Localization](Localization).
 
+The app can also set the **language saved on your account**, which decides the text the server
+writes rather than the text the app draws. That was previously changeable only on the website,
+so a trainer who never opened the site was stuck with English from the server no matter what
+their phone was set to.
+
+Typing a Pokemon by name works in any of the five languages everywhere the app asks for one,
+including when you add a catch. Whatever you type is recorded under the English name, so a
+collection stays joinable to the shiny dex however it was entered.
+
 **Make it yours.** Twelve preset colors, any color off a wheel, or the hue Android took
 from your wallpaper, in light, dark or follow the system, at three contrast levels. There is
 a live preview, and a warning when a color puts small labels near the readable limit. The

@@ -128,7 +128,7 @@ When someone you follow opens a raid lobby, a toast notification appears across 
 
 ## Weather boost
 
-Logged-in users who saved a location get live in-game weather on the trainers page via `GET /api/weather`. The server geocodes the city through Open-Meteo, reads the current WMO weather code and wind speed, and maps them to a Pokemon GO condition; wind of 36 km/h or more upgrades clear, partly cloudy, or overcast skies to Windy, while rain, snow, and fog always win. Results are cached until the next half-hour boundary, when in-game weather rolls over. The boosted types follow the in-game table:
+Logged-in users who saved a location get live in-game weather on the **raids page** via `GET /api/weather`, as a banner above the boss list. It used to sit on the raid finder instead, which meant it disappeared entirely whenever that section was switched off for maintenance, and the one page where weather actually changes the counter rankings never showed it. The server geocodes the city through Open-Meteo, reads the current WMO weather code and wind speed, and maps them to a Pokemon GO condition; wind of 36 km/h or more upgrades clear, partly cloudy, or overcast skies to Windy, while rain, snow, and fog always win. Results are cached until the next half-hour boundary, when in-game weather rolls over. The boosted types follow the in-game table:
 
 | Condition | Boosted types |
 |---|---|

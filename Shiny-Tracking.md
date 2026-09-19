@@ -58,6 +58,10 @@ The dialog shows the normal and shiny artwork side by side, and the shiny previe
 
 True duplicates are allowed, you can record the same species, form, costume, and event more than once if you caught multiples.
 
+**Species names work in any language the site speaks.** German, Spanish, French and Japanese are all accepted, so you can add a catch as *Glurak*, *Dracaufeu* or *リザードン* and it is recorded as Charizard. Accents, case and punctuation do not have to match either, so *Flabebe* finds *Flabébé* and *Farfetchd* finds *Farfetch'd*. Entries are always stored under the English name, which is what lets a collection entered in one language still line up with the checklist and count toward the dex.
+
+A name the site cannot place is **refused when you save** rather than accepted. It used to be stored as typed, and an entry like that showed no picture and never counted toward the dex, permanently, with nothing explaining why.
+
 ### Grid view
 
 The checklist grid (All Shinies and Missing) shows one card per species and region pair. When you own more than one entry for a species, a blue **xN** badge appears in the top-left corner of that card (for example, x3 if you have three records for Pikachu). The Caught and Evolved grids work the other way round, one card per entry, so those same three Pikachu appear as three separate cards and carry no count badge. Costumed entries show the actual costumed sprite, Party Hat Pikachu displays with its hat, Nightcap Snorlax displays with the cap, rather than the plain base shiny sprite. Costumed sprites now render for every eligible Pokemon rather than a handful, including Party Hat Venusaur, the GO Fest Sun Crown and Moon Crown Eevee and Pikachu, and a large batch of the real Pikachu costumes; a few sprites that pointed at the wrong art were corrected in the process.

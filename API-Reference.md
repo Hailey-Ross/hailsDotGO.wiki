@@ -49,6 +49,10 @@ These are the endpoints the site frontend uses. Authentication is the `hgo_sessi
 
 The shiny write endpoints (POST, PUT, and the public `GET /api/shinies/of/{username}` reader) carry a `region` field alongside the entry. The POST body fields are `pokemon_id`, `form`, `region`, `method`, `costume`, `event_tag`, and an optional `caught_at` date (`YYYY-MM-DD`). `region` is one of the four geographic forms (`alolan`, `galarian`, `hisuian`, `paldean`), one of the battle formes that reuse the same field (`therian`, `origin`, `attack`, `defense`, `speed`, `sky`), a Vivillon pattern code or Unown letter code for those species, or empty for the original form; any unrecognized value is rejected. It is kept separate from `form` so a regional or battle forme variant and a status such as Shadow can coexist on one entry. `caught_at` is accepted on both POST and PUT, validated to fall between Pokemon GO's launch (2016-07-06) and tomorrow; omitting it on an update leaves the stored date unchanged.
 
+**`pokemon_id` is a species NAME, and it may be sent in any language the site carries names for.** German, Spanish, French and Japanese are all accepted and folded back to the canonical English spelling before the row is written, so a catch added as `Glurak` or `リザードン` is stored as `Charizard`. Matching ignores case, accents and punctuation, so `Flabebe` and `Flabébé` are the same species. The column always holds English, because `pokemon_id` is the key the shiny dex joins a catch to its card on.
+
+A species that resolves to nothing is **refused rather than stored**, and the status is deliberate: it answers **422**, not 400. A stored name that matches no species renders no sprite and never counts toward the dex, with no way to repair it, which is why the write refuses. The app's offline queue reads a 400 as a malformed request that no later attempt will fix and drops the catch on the first try, while it retries any other answered status with backoff. The realistic cause of this refusal is drift between the species table the app ships and the one the server last refreshed, and a retry does fix that, so the catch has to survive it. A genuinely malformed body still answers 400: an empty species, an unrecognized `region`, a `client_token` that fails its grammar, or a `form`, `costume`, `event_tag` or `method` longer than its column.
+
 The POST also accepts an optional `client_token`, which makes an add safe to RETRY: a client that never received an answer can resend the same request without risking a duplicate row. It is a token the client mints per request (a UUID, matching `^[A-Za-z0-9._:-]{8,64}$`) and is unique per user forever. A second add carrying a token that user already spent inserts nothing and answers 200 with the id the first one produced, so a first delivery and a retry are indistinguishable and a queue only has to ask whether the call succeeded. The dedupe is on the token and never on the entry's own fields, because two of the same shiny caught on one day are a genuine pair of rows. The site itself does not send one; it exists for the companion app's offline queue. Evolve is not covered and is not safe to retry.
 
 ### Social and feedback endpoints
@@ -427,6 +431,13 @@ the same closed-registration and invite rules as the website; see
 The optional-field rule matters: a full-object PUT from a client holding stale values would
 quietly revert whatever changed elsewhere in the meantime. This is the same settable set as
 the web settings page, and `/api/mobile/v1/profile` above remains the narrower older route.
+
+The PUT also accepts **`lang`**, the account language, which is not part of the web settings
+form. The website changes it through the CSRF protected `/lang` switcher, which a Bearer client
+cannot reach, so without this field an app only trainer had no way to set a language and stayed
+on the `'en'` default permanently. The value is validated against the enabled locales, and a
+code that is not enabled is refused. It is written only after the rest of the update has been
+accepted, so a PUT that answers 400 has not quietly changed the language on its way to refusing.
 
 ### Trainer directory and profiles (mobile)
 
