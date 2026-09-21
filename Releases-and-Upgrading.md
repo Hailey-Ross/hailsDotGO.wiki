@@ -44,7 +44,7 @@ Nothing in the codebase parses `.env` for you: the server, and the migrate tool 
 mysql -u your_db_user -p your_db_name < schema.sql
 ```
 
-`schema.sql` is the complete current schema and already seeds the full migration history (through section 53, the deletion mark on `users` that v0.1.8c adds), so a fresh install does **not** run the migrate tool. (`schema.sql` also creates the database itself if it does not exist.)
+`schema.sql` is the complete current schema and already seeds the full migration history (through section 55, the last one v0.1.8c adds), so a fresh install does **not** run the migrate tool. (`schema.sql` also creates the database itself if it does not exist.)
 
 ### 4. Build and run
 
@@ -70,11 +70,11 @@ make setup            # only if you are coming from a tarball, or npm deps chang
 make build            # rebuilds the TypeScript bundles and the Go binary
 ```
 
-Take a database backup before going any further if the release has a schema change (v0.1.8c does, in one place). See [Database Guide](Database-Guide) for the `mysqldump` line.
+Take a database backup before going any further if the release has a schema change (v0.1.8c does, in three places). See [Database Guide](Database-Guide) for the `mysqldump` line.
 
 ### 2. Run database migrations
 
-> **v0.1.8c needs this step.** It adds `migrate.sql` section 53, so upgrading from v0.1.8b means a rebuild **and** a migration run. Coming from v0.1.8a or older you need it for sections 48 to 52 as well.
+> **v0.1.8c needs this step.** It adds `migrate.sql` sections 53, 54 and 55, so upgrading from v0.1.8b means a rebuild **and** a migration run. Coming from v0.1.8a or older you need it for sections 48 to 52 as well.
 
 Use the migrate tool. It reads `migrate.sql`, records applied sections in a `schema_migrations` table, and applies only what is still pending, so it is safe to run repeatedly. Fresh installs created from `schema.sql` never need it; it is only for upgrades.
 
@@ -128,21 +128,23 @@ v0.1.7b is the migration baseline floor. The migrate tool accepts only the versi
 | v0.1.7f | 47 |
 | v0.1.8a | 47 |
 | v0.1.8b | 52 |
-| v0.1.8c | 53 |
+| v0.1.8c | 55 |
 
 (There is no v0.1.7d; the letter was skipped deliberately.)
 
-If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 53), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
+If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 55), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
 
 The map lives in `BaselineVersions` in `internal/migrate/migrate.go`. Every tagged release adds an entry, and v0.1.7b stays as the floor.
 
 #### What v0.1.8c adds
 
-v0.1.8c has a **database change**, one of them: `migrate.sql` section 53. Upgrading from v0.1.8b therefore means step 1 **and** step 2 above, with that one section showing as pending. A fresh install still runs `schema.sql` only, because that file already adds the column and seeds section 53 into `schema_migrations`.
+v0.1.8c has a **database change**, three of them: `migrate.sql` sections 53, 54 and 55. Upgrading from v0.1.8b therefore means step 1 **and** step 2 above, with all three showing as pending. A fresh install still runs `schema.sql` only, because that file already creates everything the three sections build and seeds all of them into `schema_migrations`.
 
 | Section | What it adds |
 |---|---|
 | 53 | A deletion mark on `users` (`deleted_at`), so deleting an account is reversible |
+| 54 | `user_request_tokens`, so a write the app queued while offline can be retried without duplicating it |
+| 55 | Japanese in the `locales` table, so the switcher offers it and the mobile bundle route answers |
 
 What the release contains:
 
@@ -155,6 +157,19 @@ What the release contains:
 - **Game data responses revalidate instead of sitting in a browser cache.** They now carry an entity tag and `no-cache` rather than a five minute freshness window, so a rotation opening or closing reaches a tab that was left open, and the steady state is a few hundred bytes of `304` rather than a refetch. See [Architecture](Architecture).
 - **Deleting an account is reversible for 90 days.** Deletion was one irreversible `DELETE`. It is a mark on the row now (section 53) plus a sweep that removes the row for real once the retention window has passed. To everyone using the site the mark **is** the deletion: the account stops resolving everywhere, its sessions are dropped, and it cannot be signed into. A superadmin can lift the mark, and can also erase a row immediately for a trainer who asked for erasure rather than for their account to stop working. See [Accounts and Roles](Accounts-and-Roles) and the [Admin Guide](Admin-Guide).
 - **A marked account keeps its username and email** until the purge runs, so nobody can register under a former trainer's name while the window is open.
+- **Pokemon pictures are served from this site.** Every sprite URL pointed at raw.githubusercontent.com, so a trainer's browser told a third party which Pokemon it was drawing on every card: the same leak v0.1.8b closed for Pokedex text, still open for the art. There is a proxy in front of upstream now, with a memory tier, a disk tier and a 30 day cache, and a favorite stored before today is healed onto it as the directory reads it. See [Architecture](Architecture).
+- **A boxed Pokemon is drawn in the form it really is.** Nothing in the game data bundle separates two forms of a species for sprite purposes, so a stored Crowned Sword Zacian drew Hero of Many Battles with the form name printed beside it. The server resolves the form to its own artwork once and sends the URL, so the box, the raid counter ranking and the app all agree. See [Pokemon Box](Pokemon-Box).
+- **Species names are accepted in every language the site speaks.** A name typed in a translated interface, or read off a localized game screen, folds back to its canonical English spelling before anything is stored or looked up, and English stays the only thing on the wire and in the database. A name that resolves to nothing is refused rather than stored as an entry that shows no picture and never counts toward the shiny dex. The fold drops Latin accents and punctuation but keeps Japanese voicing marks, because dakuten is the whole difference between Cubone and Marowak. See [Localization](Localization).
+- **The screenshot reader keeps digits and marks.** It had kept 7 bit letters only, so it dropped the digit off Porygon2 and solved it against Porygon's base stats in silence, and Farfetch'd, Flabebe, Mr. Mime and Type: Null never matched at all. See [IV Calculator](IV-Calculator).
+- **A custom raid hosted in one language can be joined from another.** The picker sends the English key rather than the display name, which had been forming two pools that never met. See [Raid Finder](Raid-Finder).
+- **Japanese is on** (section 55). The bundle has been compiled in for a while and is the second most complete, but the `locales` table never carried the row, so the switcher never offered it. The app can also set the account language itself now, where `users.lang` was writable only through the website's form. See [Localization](Localization).
+- **A write the app queued while offline can be retried safely** (section 54). The client mints a token per add and resends it unchanged, and a second delivery carrying a spent token inserts nothing and answers with the id the first one produced. A timeout therefore cannot turn one catch into two. See [Shiny Tracking](Shiny-Tracking).
+- **The IV calculator can solve from a spread the caller already read.** The calculate endpoint takes optional attack, defense and stamina IVs, all three or none, and constrains the solve to them instead of returning every spread that fits the CP and HP. With the fields absent the answer is byte identical to before. See [IV Calculator](IV-Calculator).
+- **Every trainer the mobile API hands out says how you know them**, carrying whether they are a friend, whether you follow them and whether they follow you, so a list can badge a row from the response it already has rather than asking once per trainer. See [Social Features](Social-Features).
+- **The weather boost is shown on the raids page**, which is where it decides whether a counter is strong. It had rendered in one place only, inside a raid finder section that the maintenance toggle removes, so with that section off it was unreachable and the weather was never fetched at all. See [Raids and Counters](Raids-and-Counters).
+- **Silvally and Type: Null are one family again**, so searching the shiny dex for either name brings up both. In the app it mattered more: candy is per family, so a nicknamed Silvally whose name line could not be read was named a Type: Null even where CP and HP ruled that out.
+- **Admin popups stay on screen.** A tab panel kept a transform after its fade finished, which made it the containing block for the overlays inside it, so a popup centered itself on that column rather than the window and could sit above the top of a scrolled page. An open section and its scroll position also survive a background redraw now. See the [Admin Guide](Admin-Guide).
+- **The whole Pokemon box can be emptied in one go from the app**, rather than an entry at a time. Your shiny collection is untouched. See [Pokemon Box](Pokemon-Box).
 
 Also in this release, from an audit of the raid scrapers against every cached event page: the raid archive had been filing every day of a multi day event under the last day's window; `ex` was the one upstream raid level the tier map never read; an upstream shape change could have emptied tiers 1 and 3 with nothing logged; a feed entry losing its link took its cached page's rotations and notes with it; a suppression note could outlive the page it was read from; and event pages are re read four times as often while their event is running, because they are now the only source for a whole class of rotation.
 
