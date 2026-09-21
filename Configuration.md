@@ -17,6 +17,7 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `CACHE_DIR` | No | `cache` | app | Disk cache for fetched game data and scraped event pages |
 | `LOCALES_DIR` | No | `locales` | app | Approved translation override files and their backups |
 | `COSTUMES_DIR` | No | `costumes` | app | Costume labels named in the admin panel, kept outside the binary |
+| `COSTUME_DISCOVERY` | No | on | app | Set to `0` to stop the site looking for new costumes on its own |
 | `PAYPAL_CLIENT_ID` | Store only | | app | PayPal REST API client ID |
 | `PAYPAL_CLIENT_SECRET` | Store only | | app | PayPal REST API client secret |
 | `PAYPAL_WEBHOOK_ID` | Store only | | app | PayPal webhook ID for payment confirmation |
@@ -85,7 +86,11 @@ Directory for approved translation override files, default `locales` under the w
 
 ### `COSTUMES_DIR`
 
-Directory for costume labels named from the admin panel, default `costumes` under the working directory. Created automatically. Like the locale overrides, these live outside the binary so a deploy does not wipe them; they are also mirrored back into the repository by an auto-opened pull request when the translation sync variables below are configured. See [Shiny Tracking](Shiny-Tracking) and the [Admin Guide](Admin-Guide).
+Directory for costume labels named from the admin panel, and for the costumes the site finds by itself, default `costumes` under the working directory. Created automatically. Like the locale overrides, these live outside the binary so a deploy does not wipe them; they are also mirrored back into the repository by an auto-opened pull request when the translation sync variables below are configured. See [Shiny Tracking](Shiny-Tracking) and the [Admin Guide](Admin-Guide).
+
+### `COSTUME_DISCOVERY`
+
+The site searches the mined asset files for new costumes five minutes after startup and then hourly, pulling in the ones it can confirm and asking an admin about the ones it cannot. Set this to `0` to switch that off, which returns the behavior to what it was before 2026-09-20: costumes are then picked up only by regenerating the catalog and deploying. It is deliberately the only way to disable it, and the service logs a line at startup saying so, because a costume nobody hears about is the failure this exists to prevent. A pass costs about five GitHub API calls plus the masterfile, and sends `GITHUB_TOKEN` when one is configured.
 
 ## Store variables (optional)
 
