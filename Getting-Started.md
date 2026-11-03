@@ -1,6 +1,6 @@
 # Getting Started
 
-This page takes you from a fresh clone to a running hailsDotGO instance on your own machine: install the prerequisites, configure the environment, create the database, run the server, and register your first superadmin account. Once everything works locally, head to [Deployment](Deployment) to put it on a server.
+This page takes you from a fresh clone to a running FlexDex instance on your own machine: install the prerequisites, configure the environment, create the database, run the server, and register your first superadmin account. Once everything works locally, head to [Deployment](Deployment) to put it on a server.
 
 ## Prerequisites
 

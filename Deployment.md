@@ -1,6 +1,6 @@
 # Deployment
 
-This page covers putting hailsDotGO on your own Linux server: one-time provisioning with `deploy/setup.sh`, the Caddy reverse proxy, the systemd unit, and the two PowerShell deploy scripts that build on your Windows machine and push over SSH. The reference setup is a small Debian-family VPS with Caddy terminating HTTPS in front of the app on port 8080, and MySQL either local or on a separate host (see [Database-Guide](Database-Guide)).
+This page covers putting FlexDex on your own Linux server: one-time provisioning with `deploy/setup.sh`, the Caddy reverse proxy, the systemd unit, and the two PowerShell deploy scripts that build on your Windows machine and push over SSH. The reference setup is a small Debian-family VPS with Caddy terminating HTTPS in front of the app on port 8080, and MySQL either local or on a separate host (see [Database-Guide](Database-Guide)).
 
 ## Overview
 

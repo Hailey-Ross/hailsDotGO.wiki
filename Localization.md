@@ -1,6 +1,6 @@
 # Localization
 
-hailsDotGO is fully translatable. UI strings live in flat JSON locale files compiled into the binary, templates look strings up with a `T` function, and a community translation workflow ([Translator-Workspace](Translator-Workspace)) layers approved edits on top at runtime. This page is the contributor reference for how the i18n system in `internal/i18n/i18n.go` works and how to add keys and languages.
+FlexDex is fully translatable. UI strings live in flat JSON locale files compiled into the binary, templates look strings up with a `T` function, and a community translation workflow ([Translator-Workspace](Translator-Workspace)) layers approved edits on top at runtime. This page is the contributor reference for how the i18n system in `internal/i18n/i18n.go` works and how to add keys and languages.
 
 ## Locale files
 

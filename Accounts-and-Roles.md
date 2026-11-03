@@ -1,6 +1,6 @@
 # Accounts and Roles
 
-hailsDotGO accounts unlock the community features: shiny tracking, the trainer directory, the raid finder (early alpha), and the store. Registration is invite-driven by default, sessions last 30 days, and a small role ladder (user, tester, moderator, admin, superadmin) plus a few independent flags control what each account can do. This page covers registration, login, email confirmation, password reset, profile settings, the role system, and the weather boost perk.
+FlexDex accounts unlock the community features: shiny tracking, the trainer directory, the raid finder (early alpha), and the store. Registration is invite-driven by default, sessions last 30 days, and a small role ladder (user, tester, moderator, admin, superadmin) plus a few independent flags control what each account can do. This page covers registration, login, email confirmation, password reset, profile settings, the role system, and the weather boost perk.
 
 ## Registration
 

@@ -1,6 +1,6 @@
 # Social Features
 
-hailsDotGO has a lightweight social layer built around the raid community. This page covers the five areas: Friends, Connections, Notifications, Blocked Users, and Community Feedback.
+FlexDex has a lightweight social layer built around the raid community. This page covers the five areas: Friends, Connections, Notifications, Blocked Users, and Community Feedback.
 
 All social features require an account. Visit a trainer's dedicated profile page (`/trainer/{username}`) to interact with them, cards in the Trainer Directory link directly to these pages.
 

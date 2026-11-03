@@ -12,13 +12,13 @@
 > the only recording there is. It was made before the app spoke five languages and before it
 > could read your IVs off the appraisal bars, so both are missing from it.
 
-FlexDex is the Android companion app for hailsDotGO. It signs in to the same account, reads
+The FlexDex Android app is the companion to the website. It signs in to the same account, reads
 the same data, and writes to the same database as
 [pogo.hails.app](https://pogo.hails.app), so a shiny logged on your phone is on your profile
 before you put it down. It also scans a Pokemon straight off your screen while you play.
 
 Almost the whole site is a real app screen rather than the website in a frame, and the
-site's own starfield is drawn behind every one of them, so it looks like hailsDotGO rather
+site's own starfield is drawn behind every one of them, so it looks like the website rather
 than a browser pointed at it.
 
 The app is closed source. This page is the reference for what it does.

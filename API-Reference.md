@@ -1,6 +1,6 @@
 # API Reference
 
-hailsDotGO exposes a read-only JSON API for the game data it aggregates, a set of session-authenticated endpoints used by the site frontend, and a private API tier for trusted consumers. This page documents the endpoints, rate limits, and authentication rules. A live, always-current version of the public and private API tables is on the site itself: open https://pogo.hails.app/credits and switch to the **API** tab.
+FlexDex exposes a read-only JSON API for the game data it aggregates, a set of session-authenticated endpoints used by the site frontend, and a private API tier for trusted consumers. This page documents the endpoints, rate limits, and authentication rules. A live, always-current version of the public and private API tables is on the site itself: open https://pogo.hails.app/credits and switch to the **API** tab.
 
 All endpoints are relative to the site root (for the production instance, `https://pogo.hails.app`). Errors are returned as JSON objects of the form `{"error": "message"}` with an appropriate HTTP status.
 

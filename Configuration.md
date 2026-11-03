@@ -23,7 +23,7 @@ hailsDotGO is configured entirely through environment variables. In development 
 | `PAYPAL_WEBHOOK_ID` | Store only | | app | PayPal webhook ID for payment confirmation |
 | `PAYPAL_MODE` | Store only | `sandbox` | app | `sandbox` or `live` |
 | `RESEND_API_KEY` | Email only | | app | Resend API key for transactional email (signup confirmation, password reset); unset disables all sending |
-| `MAIL_FROM` | No | `hailsDotGO <noreply@hails.cc>` | app | From address for transactional email; must use a Resend-verified domain |
+| `MAIL_FROM` | No | `FlexDex <noreply@hails.cc>` | app | From address for transactional email; must use a Resend-verified domain |
 | `BASE_URL` | No | `https://pogo.hails.app` | app | Absolute origin used in emailed links (never derived from the request Host header) |
 | `GITHUB_TOKEN` | Translation sync only | | app | Fine-grained PAT for the repo |
 | `GITHUB_REPO` | Translation sync only | | app | Sync target in `owner/repo` form |

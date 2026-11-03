@@ -3,7 +3,7 @@
 > **Early alpha.** The Raid Finder is still in early alpha, so expect rough edges
 > and expect parts of it to change. Everything below describes how it works today.
 
-The Raid Finder is hailsDotGO's real-time raid coordination system, available at `/raidfinder`. Instead of a bulletin board, it runs per-boss matchmaking queues that feed host lobbies with server-enforced timers: you pick a boss, wait in line, get matched, confirm, swap friend codes, raid, and leave feedback. Behavior in the system feeds the [Trust and Awards](Trust-and-Awards) engine and a raid XP rank ladder.
+The Raid Finder is FlexDex's real-time raid coordination system, available at `/raidfinder`. Instead of a bulletin board, it runs per-boss matchmaking queues that feed host lobbies with server-enforced timers: you pick a boss, wait in line, get matched, confirm, swap friend codes, raid, and leave feedback. Behavior in the system feeds the [Trust and Awards](Trust-and-Awards) engine and a raid XP rank ladder.
 
 ## What you need
 

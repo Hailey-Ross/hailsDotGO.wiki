@@ -1,6 +1,6 @@
 # Architecture
 
-hailsDotGO is a single Go binary serving server-rendered HTML pages that are hydrated by TypeScript bundles. The backend uses the chi router with MySQL for persistence; game data from external sources lives in an in-memory store that background goroutines refresh on a schedule. This page is the big-picture map for contributors: how a request flows through the stack, how templates and assets are served, and where everything lives in the repository.
+FlexDex is a single Go binary serving server-rendered HTML pages that are hydrated by TypeScript bundles. The backend uses the chi router with MySQL for persistence; game data from external sources lives in an in-memory store that background goroutines refresh on a schedule. This page is the big-picture map for contributors: how a request flows through the stack, how templates and assets are served, and where everything lives in the repository.
 
 ## Stack at a glance
 

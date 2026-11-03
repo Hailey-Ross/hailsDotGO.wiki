@@ -1,6 +1,6 @@
 # Admin Guide
 
-This is the practical handbook for hailsDotGO staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs, which the nav groups as Site Config (Settings, Pages, Donations), Users and Moderation (Users, Bug Reports, Player Reports), Community (Awards, Tags, Tag Requests, Feedback Options, Trainer Avatars, Costumes, Shiny Dex), Localization (Translator Apps, Translations), Raids, and System (Site Stats). Each section notes the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
+This is the practical handbook for FlexDex staff. The admin panel lives at `/admin` and is available to moderators and above; what you can see and do inside it depends on your role. The sections below follow the panel's tabs, which the nav groups as Site Config (Settings, Pages, Donations), Users and Moderation (Users, Bug Reports, Player Reports), Community (Awards, Tags, Tag Requests, Feedback Options, Trainer Avatars, Costumes, Shiny Dex), Localization (Translator Apps, Translations), Raids, and System (Site Stats). Each section notes the minimum role for every action. For what the roles themselves mean, see [Accounts and Roles](Accounts-and-Roles).
 
 Role shorthand used below: **Mod+** means moderator, admin, or superadmin; **Admin+** means admin or superadmin; **Superadmin** means only the account named by `SUPERADMIN_USER`.
 

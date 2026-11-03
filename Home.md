@@ -1,6 +1,6 @@
-# hailsDotGO
+# FlexDex
 
-hailsDotGO is a fan-made Pokemon GO companion web app built in Go, with a TypeScript frontend compiled by esbuild and a MySQL database behind it. It bundles raid listings, battle math, event tracking, shiny collecting, and a full community layer (trainer directory, raid matchmaking in early alpha, trust and awards) into one self-hostable site. A free public instance runs at **[pogo.hails.app](https://pogo.hails.app)**.
+FlexDex is a fan-made Pokemon GO companion web app built in Go, with a TypeScript frontend compiled by esbuild and a MySQL database behind it. It bundles raid listings, battle math, event tracking, shiny collecting, and a full community layer (trainer directory, raid matchmaking in early alpha, trust and awards) into one self-hostable site. The site and its Android app share the FlexDex name; the repository, Go binary, systemd service and server paths keep the original hailsDotGO name. A free public instance runs at **[pogo.hails.app](https://pogo.hails.app)**.
 
 ## Highlights
 
@@ -14,7 +14,7 @@ hailsDotGO is a fan-made Pokemon GO companion web app built in Go, with a TypeSc
 - In-app bug reports and player (bad-actor) reports with a threaded reporter and staff messenger
 - Multi-language UI with a built-in translator workspace and GitHub sync
 - Public JSON API with rate limits and an unthrottled private mirror
-- **FlexDex**, an Android companion app on the same account and database, with a scanner that reads a Pokemon straight off your screen
+- **FlexDex for Android**, a companion app on the same account and database, with a scanner that reads a Pokemon straight off your screen
 
 ## Find your path
 

@@ -1,6 +1,6 @@
 # Trust and Awards
 
-Trust is hailsDotGO's behavioral reputation system: every signal from the [Raid Finder](Raid-Finder), which is in early alpha, becomes an auditable event, the events sum to a score, and the score maps to a public tier (Trusted, Neutral, Caution) that unlocks community powers. Awards are the companion system: Pokemon-themed recognitions that staff (and eventually the community) can pin to a trainer's profile. This page explains both engines end to end.
+Trust is FlexDex's behavioral reputation system: every signal from the [Raid Finder](Raid-Finder), which is in early alpha, becomes an auditable event, the events sum to a score, and the score maps to a public tier (Trusted, Neutral, Caution) that unlocks community powers. Awards are the companion system: Pokemon-themed recognitions that staff (and eventually the community) can pin to a trainer's profile. This page explains both engines end to end.
 
 ## How trust works
 

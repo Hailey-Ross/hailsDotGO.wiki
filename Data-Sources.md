@@ -1,6 +1,6 @@
 # Data Sources
 
-hailsDotGO does not invent any game data: everything on the site is aggregated from community-maintained sources, cached aggressively, and served from memory. The one exception is shiny availability, which the app now owns as a curated, embedded data set after the upstream source stopped updating (see below). This page lists every external source, what it provides, how often it is fetched, and how the app stays up even when all of them are unreachable.
+FlexDex does not invent any game data: everything on the site is aggregated from community-maintained sources, cached aggressively, and served from memory. The one exception is shiny availability, which the app now owns as a curated, embedded data set after the upstream source stopped updating (see below). This page lists every external source, what it provides, how often it is fetched, and how the app stays up even when all of them are unreachable.
 
 ## Source overview
 
@@ -173,4 +173,4 @@ Public consumers read the same in-memory store through the endpoints in the [API
 
 ## Attribution
 
-hailsDotGO exists because of the people maintaining these projects: PoGoAPI, pokemon-go-api, ScrapedDuck, LeekDuck, PokeAPI, Open-Meteo, PokeMiners, WatWowMap, Pokemon Showdown, Pokemon Dreamstone Mysteries, and pokeemerald-expansion (Rom Hacking Hideout). The in-app credits page (https://pogo.hails.app/credits) carries the canonical attribution list, split by how each source is used. If you operate one of these sources and have concerns about how your data is used, please open an issue on the repository.
+FlexDex exists because of the people maintaining these projects: PoGoAPI, pokemon-go-api, ScrapedDuck, LeekDuck, PokeAPI, Open-Meteo, PokeMiners, WatWowMap, Pokemon Showdown, Pokemon Dreamstone Mysteries, and pokeemerald-expansion (Rom Hacking Hideout). The in-app credits page (https://pogo.hails.app/credits) carries the canonical attribution list, split by how each source is used. If you operate one of these sources and have concerns about how your data is used, please open an issue on the repository.
