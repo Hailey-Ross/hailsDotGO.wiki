@@ -17,7 +17,7 @@ The companion app can file a report too, through `POST /api/mobile/v1/player-rep
 
 - The report is filed with subject `Player report: @username (reason)` and routed to a **shared moderator bucket**: every moderator can see it. If there are no moderators it falls to admins, and failing that to the superadmin.
 - You are added as the reporter and can keep talking to staff in the thread, exactly like a bug report. The reported user is never a participant and is never notified.
-- Staff are pushed a "New player report" notification when push is configured.
+- Staff are pushed a "New player report" notification when push is configured, on the companion app's **Admin alerts** channel.
 
 ## Staff handling (admin panel)
 

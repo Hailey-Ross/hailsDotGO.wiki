@@ -102,7 +102,7 @@ The app sends signup confirmation and password reset emails through the [Resend]
 
 ## Push notification variables (optional)
 
-The mobile companion app can send push notifications for raid events (match found, lobby cancelled, 30-second confirm warning). Android uses Firebase Cloud Messaging (FCM); iOS uses Apple Push Notification Service (APNs). Both are **silently disabled** when their credentials are absent, no errors are logged and no other features are affected.
+The mobile companion app can send push notifications for raid events (match found, lobby cancelled, 30-second confirm warning), event reminders, bug and player report activity, and staff alerts (see [API Reference](API-Reference) for the types and channels). Android uses Firebase Cloud Messaging (FCM); iOS uses Apple Push Notification Service (APNs). Both are **silently disabled** when their credentials are absent, no errors are logged and no other features are affected.
 
 **FCM (Android):**
 

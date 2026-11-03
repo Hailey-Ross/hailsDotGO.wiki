@@ -13,7 +13,7 @@ This replaced a five minute `max-age`, which put a five minute floor under how f
 | Endpoint | Method | Returns | Rate limit (per IP) |
 |---|---|---|---|
 | `/api/data` | GET | Combined bundle: Pokemon stats, moves, raids, Max Battles, shinies, shadow list, type chart, CP multipliers, types, localized names | 10 per 2 minutes |
-| `/api/raids` | GET | Current raid bosses grouped by tier (`"1"`, `"3"`, `"5"`, `"6"` for Mega; Shadow bosses fold into their tier with a `Shadow ` name prefix) | 10 per 2 minutes |
+| `/api/raids` | GET | Current raid bosses grouped by tier (`"1"`, `"3"`, `"5"`, `"6"` for Mega; Shadow bosses fold into their tier with a `Shadow ` name prefix; a costumed boss carries its event page name, such as `Charizard wearing Friede's goggles`, so find the species inside the name rather than expecting a bare species) | 10 per 2 minutes |
 | `/api/maxbattles` | GET | Current Max Battle bosses grouped by tier (`"1"`, `"2"`, `"3"`) | 10 per 2 minutes |
 | `/api/events` | GET | Current and upcoming events (ScrapedDuck feed) | 10 per 2 minutes |
 | `/api/events/{id}` | GET | Sanitized HTML detail for one event; `id` must match `^[a-z0-9-]{1,128}$` | 30 per 2 minutes |
@@ -97,6 +97,8 @@ Admin-only costume management (Admin role required). See the [Admin Guide](Admin
 | `/api/admin/costumes/name` | DELETE | Remove a label (un-name), refused when any saved `user_shinies` row uses that label |
 | `/api/admin/costumes/hide` | POST | Dismiss a code the game flags as a costume but no trainer would record (e.g. the Gimmighoul coins) |
 | `/admin/check-costumes` | POST | Read-only drift check: reports mined-asset costume codes not yet in the compiled catalog and the asset commit it was built from. Rate limited 5 per minute |
+
+The admin costume endpoints also cover the review queue verdicts and the Coming soon actions (release a held costume, confirm a name after an upstream rename); those are described in prose only, in the [Admin Guide](Admin-Guide). Every list field in their JSON answers is always an array, never `null`, including when it is empty.
 
 The costumed sprites those labels resolve to are served by a public proxy:
 
@@ -251,9 +253,13 @@ Every request from the app carries an **`X-HDG-Client`** header naming the platf
 | `/api/mobile/v1/push/token` | POST | Bearer | Register a device push token. Body: `{token, platform, device_name}` where `platform` is `"android"` or `"ios"` |
 | `/api/mobile/v1/push/token` | DELETE | Bearer | Unregister the device push token |
 
-Push notifications are sent by the server for raid events (match found, host kicked you, lobby cancelled, 30-second confirm warning) and for event reminders. Android uses FCM; iOS uses APNs. Both are silently disabled when the required environment variables are absent. See [Configuration](Configuration) for the env var names.
+Push notifications are sent by the server for raid events (match found, host kicked you, lobby cancelled, 30-second confirm warning), for event reminders, for bug and player report activity, and for staff alerts. Android uses FCM; iOS uses APNs. Both are silently disabled when the required environment variables are absent. See [Configuration](Configuration) for the env var names.
 
-Every Android push carries a `data.type` the app switches on. Raid types are unchanged; event reminders add `event_reminder` and `event_starting`, both with `data.event_id`, and both are sent with an explicit `android.notification.channel_id` of `events`. That block is set only for these two: the app's manifest pins FCM's default channel to raids, so naming a channel on every push would move raid alerts onto the wrong one.
+Every Android push carries a `data.type` the app switches on. Raid types are unchanged; event reminders add `event_reminder` and `event_starting`, both with `data.event_id`, and both are sent with an explicit `android.notification.channel_id` of `events`. That block is set only for these two and the staff alerts below: the app's manifest pins FCM's default channel to raids, so naming a channel on every push would move raid alerts onto the wrong one.
+
+Bug and player report pushes carry `data.report_id` and one of these types: `report_new_bug`, `report_new_player`, `report_reopened`, `report_assigned` and `report_reply_staff` go to staff only and are sent with `channel_id` `admin`, as is the admin `costume_review` alert (with `data.code` and `data.count`); `report_reply`, `report_invited` and `report_actioned` go to report participants, an invitee, or the thanked reporter, and name no channel. The two reply types are deliberate: participants and the staff radar copy get the same text but land on different channels.
+
+A token FCM answers with `UNREGISTERED` (a 404 whose body carries that error code), or one APNs calls `Unregistered` or `BadDeviceToken`, is deleted once that send finishes, so a reinstalled app just registers its new token; any other failure, including a bare 404, leaves the row alone.
 
 ### Event reminders
 
@@ -332,7 +338,7 @@ The same collection as the web `/api/shinies` endpoints, under the versioned pat
 | `/api/mobile/v1/shinies/reference` | GET | The region and catch-method choices with translated labels, so the app's pickers track the site without an app update |
 | `/api/mobile/v1/costumes` | GET | The costume catalog precomputed per species, so the app offers the same picker rows the site does without carrying a resolver |
 
-`/api/mobile/v1/costumes` answers `{sprite_base, species}`, where `species` maps a species name to its costume rows, each `{label, sprite, aliases}`. It is keyed by species **name** rather than dex because curated overrides are keyed that way, and `sprite` is fully resolved because the mined asset filename form (`pm25.cANNIVERSARY.s.icon.png`) is a private detail of the asset tree that has changed before. `aliases` carries the other spellings that match a label, so the app can match on the name the game uses while showing ours. Only species with at least one costume are emitted, currently 108 of them across 271 rows. A **404 means the server predates the endpoint**, and the app degrades to a plain free-text costume field; the response is never an empty species map, because an empty catalog could not be told apart from a broken deploy. See [Shiny Tracking](Shiny-Tracking) for how the catalog itself is built.
+`/api/mobile/v1/costumes` answers `{sprite_base, species}`, where `species` maps a species name to its costume rows, each `{label, sprite, aliases}`. It is keyed by species **name** rather than dex because curated overrides are keyed that way, and `sprite` is fully resolved because the mined asset filename form (`pm25.cANNIVERSARY.s.icon.png`) is a private detail of the asset tree that has changed before. `aliases` carries the other spellings that match a label, so the app can match on the name the game uses while showing ours. Only species with at least one costume are emitted, currently 108 of them across 271 rows. A costume that is not in the game yet (shown grayed on the site) is left out until it releases. The response carries an `ETag` and answers `304` to a matching `If-None-Match`, so the app can revalidate it every few minutes and pick up a newly named costume cheaply. A **404 means the server predates the endpoint**, and the app degrades to a plain free-text costume field; the response is never an empty species map, because an empty catalog could not be told apart from a broken deploy. See [Shiny Tracking](Shiny-Tracking) for how the catalog itself is built.
 
 ### Reference data (mobile)
 

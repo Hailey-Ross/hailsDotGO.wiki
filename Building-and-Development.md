@@ -105,8 +105,8 @@ The Go tests live beside the code they cover, across `internal/pogodata`, `inter
 |---|---|
 | `check-dps-zero-energy.mjs` | A fast move that gains no energy scores a finite 0 rather than `NaN`, and the counters ranking stays finite and in descending order with such a Pokemon in it |
 | `check-costume-parity.mjs` | The TypeScript and Go costume resolvers agree, sprite URL for sprite URL |
-| `check-costume-picker.mjs` | The costume field opens its list on focus with no typing, every row carries its shiny sprite, searching the game's name finds our label, and it never regresses to a `<datalist>` (which showed nothing at all on mobile) |
-| `check-admin-costumes-tab.mjs` | The admin Costumes tab actually renders, rather than dying on a helper declared in a different IIFE |
+| `check-costume-picker.mjs` | The costume field opens its list on focus with no typing, every row carries its shiny sprite, searching the game's name finds our label, a costume not in the game yet is shown grayed, dated and disabled but never resolves, and it never regresses to a `<datalist>` (which showed nothing at all on mobile) |
+| `check-admin-costumes-tab.mjs` | The admin Costumes tab actually renders, rather than dying on a helper declared in a different IIFE, and its Coming soon card shows each held costume's date or rename warning with the right button (release, or confirm name on a renamed row) |
 | `check-admin-shiny-dex-tab.mjs` | The admin Shiny Dex tab renders, filters and saves, attaches a constant number of listeners rather than one per row, and caps how much of the 1025 species table it renders at once |
 | `check-trainer-shiny-modal.mjs` | The shiny detail modal on trainer pages opens with its sprite and a row per field |
 | `check-shiny-collection-cards.mjs` | The Caught and Evolved tabs render as cards and edit through one reused modal without walking the catch date |

@@ -31,7 +31,7 @@ Moderators and admins get a **Bug Reports** tab in the admin panel. It lists eve
 
 ## Notifications
 
-When push notifications are configured (see [Configuration](Configuration)), staff are pushed on a new report, participants and staff are pushed on a public reply, and an invited or newly assigned user is pushed directly. Push degrades silently when credentials are absent; the in-app unread badge always works.
+When push notifications are configured (see [Configuration](Configuration)), staff are pushed on a new report and when a reporter reopens one, participants are pushed on a public reply (plus all staff when the author is not staff), and an invited or newly assigned user is pushed directly. Each push carries a `data.type` and the `report_id`, so tapping it in the companion app opens that report. Staff only alerts (new report, reopen, assignment, and the staff copy of a reply) arrive on the app's **Admin alerts** channel; a participant's own reply notice stays on the default channel even when that participant is staff. Push degrades silently when credentials are absent; the in-app unread badge always works.
 
 ## For self-hosters
 

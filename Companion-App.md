@@ -249,13 +249,17 @@ It also sends **event reminders**. The bell on an upcoming event subscribes with
 time, and the server works that out against your own timezone, so a reminder stays correct
 even if the event moves after you set it. Nothing is scheduled on the phone.
 
-There are **three notification channels**, so you can turn one down in Android's settings
+Bug and player report activity (a reply, an invite, a thank you when your report led to
+action) is pushed too, and tapping one opens that report.
+
+There are **four notification channels**, so you can turn one down in Android's settings
 without touching the others:
 
 | Channel | What it carries | Importance |
 |---|---|---|
-| Raid Notifications | The raid lifecycle | High |
+| Raid Notifications | The raid lifecycle, plus report replies, invites and thank yous | High |
 | Event Reminders | Event reminders and starts | Default |
+| Admin alerts | Staff only: new and reopened reports, assignments, staff copies of replies, costumes waiting for review | Default |
 | IV Scanner | The scanner's own ongoing notice while a capture runs | Low |
 
 Event reminders are deliberately not high importance. A raid match is a two minute window

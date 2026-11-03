@@ -137,8 +137,8 @@ events feed already had the Regi trio and Mega Gyarados live.
   and CP ranges computed locally
 - a boss that no rotation describes is **left exactly as upstream sent it**, so an Elite Raid, or
   anything the events feed has no vocabulary for yet, stays visible
-- Tier 1, Tier 3 and Max Battles pass through untouched, since no feed anywhere carries timing for
-  them
+- Max Battles pass through untouched, and so do Tier 1 and Tier 3 unless an event page names their
+  bosses (see below), since no feed anywhere carries timing for them
 - if the events feed is missing or unreadable, the raw list is served unchanged, so the page is
   never worse off than before the schedule existed
 
@@ -172,7 +172,8 @@ from the event's own span and the weekday has to agree with it or the heading is
 
 Three rules keep it safe:
 
-- these rotations are **additive**. They add bosses and can never remove one, because an event page
+- these rotations are **additive**. They add bosses and can never remove one (the one exception is
+  after the event ends, below), because an event page
   says what is running and not what is not. Mega Ascension's page says seasonal bosses keep appearing
   alongside its own, so reading it as the authority on the Mega tier would have deleted the Mega
   Gyarados rotation that was still live
@@ -183,7 +184,9 @@ Three rules keep it safe:
 - a rotation confined to **particular venues** is not published as if it ran everywhere. An event page
   saying its raids happen at participating store locations, with remote passes disallowed, describes
   something almost nobody reading the page can actually do, and a boss like that had been sitting in
-  tier 1 with a two month window
+  tier 1 with a two month window. A ticketed in person event (a Wild Area) is skipped outright for
+  the same reason, because its Raids section does not always say its bosses are for ticket holders
+  only. GO Fest is deliberately not skipped: its global weekend puts those Megas in raids for everyone
 
 Three further rules keep the dates honest once a rotation is read:
 
@@ -199,9 +202,29 @@ Three further rules keep the dates honest once a rotation is read:
   one sentence, and a sentence carries no image tag, so the boss was published with an empty image.
   The Mega table supplies the artwork in that case
 
+**Event bosses leave when the event does.** Tier 1 and Tier 3 are reached only by these additive
+rotations, so nothing used to remove an event's one and three star bosses once it ended: pokemon-go-api
+goes stale at every rotation boundary, and the Horizons bosses sat on the grid after the event until
+upstream happened to rebuild. So an upstream card whose only evidence of being live was an event page
+rotation is remembered, and once that rotation ends the card is held off the grid. The hold hands
+authority straight back to upstream: it lifts the moment pokemon-go-api publishes a changed list for
+that tier, or a feed rotation starts governing it, and it expires on its own after 14 days. It is
+kept on disk, so a restart does not bring an ended event's bosses back.
+
+**Costumed bosses keep their costume.** pokemon-go-api carries a form id for each boss (for example
+`CHARIZARD_GOGGLES_2026`) but names a costumed boss as the plain species with the plain sprite. The
+server now matches that form id against the live event page rotations for the same tier and species,
+and a hit takes the page's name, costume sprite, shiny flag and end date, so the card reads
+"Charizard wearing Friede's goggles" rather than "Charizard". A plain card of the same species in the
+same tier is then dropped rather than listed twice. A costumed boss named only on an event page is
+built locally like any other, taking its typing and stats from the species inside its name. The form
+id is only used for the match and is never served, so the `/api/raids` response shape is unchanged.
+
 The admin scraper check reports how many live rotations came from event pages and how many bosses they
 supplied, so if LeekDuck reshapes a Raids section the numbers fall to zero visibly rather than the
-page quietly getting shorter.
+page quietly getting shorter. It also counts costumed bosses no live event page names (a number that
+rises when the Raids section reader stops working mid event) and names any card being held off the
+grid after its event ended.
 
 Those pages are re read on a 12 hour cycle normally, and **four times as often** (every 3 hours) while
 their event is running or is due to open within a day. They are now the only source for a whole class
@@ -244,6 +267,14 @@ prefix ("Shadow Slowpoke", "Alolan Sandshrew", "Mega Blaziken") while the list h
 only, so before it existed 14 of 19 bosses in a live rotation resolved nothing and were scored
 against a flat placeholder. Ranking within one boss was unaffected, since the defense is a constant
 divisor, but every absolute DPS and TDO figure was wrong. `npm run check:box` asserts every boss on
+the live board resolves a real stat.
+
+A costumed boss is named the way its event page names it ("Charizard wearing Friede's goggles",
+"Captain's Cap Pikachu"), which no prefix list can strip. When the name matches nothing, the lookup
+searches it for the **longest species name appearing as whole words**, longest first so a short name
+sitting inside a longer one never wins; a name that is only a species is never answered with itself.
+The card's Pokedex blurb, genus and Legendary badge use the same lookup, since a costume label is not
+something PokeAPI knows. `node scripts/check-costume-boss-counters.mjs` asserts every costumed boss on
 the live board resolves a real stat.
 
 The single Pokemon check (`calcSinglePokemon`) uses your configured CP multiplier and IVs instead.
