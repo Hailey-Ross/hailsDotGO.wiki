@@ -22,7 +22,7 @@ A fresh install from a release tag, rather than tracking `main`.
 ```bash
 git clone https://github.com/Hailey-Ross/hailsDotGO.git
 cd hailsDotGO
-git checkout v0.1.8c
+git checkout v0.1.9a
 ```
 
 Alternatively, download the release tarball from the [Releases](https://github.com/Hailey-Ross/hailsDotGO/releases) page and extract it.
@@ -44,7 +44,7 @@ Nothing in the codebase parses `.env` for you: the server, and the migrate tool 
 mysql -u your_db_user -p your_db_name < schema.sql
 ```
 
-`schema.sql` is the complete current schema and already seeds the full migration history (through section 55, the last one v0.1.8c adds), so a fresh install does **not** run the migrate tool. (`schema.sql` also creates the database itself if it does not exist.)
+`schema.sql` is the complete current schema and already seeds the full migration history (through section 56, the last one v0.1.9a adds), so a fresh install does **not** run the migrate tool. (`schema.sql` also creates the database itself if it does not exist.)
 
 ### 4. Build and run
 
@@ -65,16 +65,16 @@ Moving an existing install up to a newer version.
 
 ```bash
 git fetch --tags
-git checkout v0.1.8c
+git checkout v0.1.9a
 make setup            # only if you are coming from a tarball, or npm deps changed
 make build            # rebuilds the TypeScript bundles and the Go binary
 ```
 
-Take a database backup before going any further if the release has a schema change (v0.1.8c does, in three places). See [Database Guide](Database-Guide) for the `mysqldump` line.
+Take a database backup before going any further if the release has a schema change (v0.1.9a does, in one place). See [Database Guide](Database-Guide) for the `mysqldump` line.
 
 ### 2. Run database migrations
 
-> **v0.1.8c needs this step.** It adds `migrate.sql` sections 53, 54 and 55, so upgrading from v0.1.8b means a rebuild **and** a migration run. Coming from v0.1.8a or older you need it for sections 48 to 52 as well.
+> **v0.1.9a needs this step.** It adds `migrate.sql` section 56, so upgrading from v0.1.8c means a rebuild **and** a migration run. Coming from an older release you need it for the earlier sections as well (53 to 55 from v0.1.8b, 48 to 55 from v0.1.8a).
 
 Use the migrate tool. It reads `migrate.sql`, records applied sections in a `schema_migrations` table, and applies only what is still pending, so it is safe to run repeatedly. Fresh installs created from `schema.sql` never need it; it is only for upgrades.
 
@@ -129,12 +129,34 @@ v0.1.7b is the migration baseline floor. The migrate tool accepts only the versi
 | v0.1.8a | 47 |
 | v0.1.8b | 52 |
 | v0.1.8c | 55 |
+| v0.1.9a | 56 |
 
 (There is no v0.1.7d; the letter was skipped deliberately.)
 
-If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 55), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
+If your install predates v0.1.7b, the supported upgrade path is a fresh install from `schema.sql` (which seeds the full migration history through section 56), then future upgrades run `go run ./cmd/migrate` normally. Installs already tracked in `schema_migrations` are unaffected and need no `-from`.
 
 The map lives in `BaselineVersions` in `internal/migrate/migrate.go`. Every tagged release adds an entry, and v0.1.7b stays as the floor.
+
+#### What v0.1.9a adds
+
+v0.1.9a has a **database change**, one: `migrate.sql` section 56. Upgrading from v0.1.8c therefore means step 1 **and** step 2 above, with section 56 showing as pending. A fresh install still runs `schema.sql` only, because that file already creates everything section 56 builds and seeds it into `schema_migrations`.
+
+| Section | What it adds |
+|---|---|
+| 56 | Trade Assist: `for_trade` and `trade_reason` on `user_shinies`, the tables `trade_contacts`, `trade_threads`, `trade_messages`, `trade_cooldowns` and `trade_unverified`, and `trade_thread_id` on `bug_reports` |
+
+What the release contains:
+
+- **Now called FlexDex**, the same name as the Android app, across the site, account emails and the events calendar.
+- **A whole new look.** The Field Kit design covers every page in light or dark: a new home page, 28 themes (or one you mix) on a new Appearance page, and a moving map with today's weather behind every page. The theme is painted before the page draws, so nothing flashes first.
+- **Easier to get around.** A menu bar at the bottom on phones and down the side on wide screens, a More sheet in A to Z order, search from the top bar (or press /), sheets for raid bosses, events and trainers, and notifications that open from the bell.
+- **Install it like an app** on Android, iPhone and iPad, with optional sounds and vibration.
+- **Friend codes stay private on screen**: stars until hovered on a desktop or tapped on a phone; Copy still copies the real code.
+- **The shiny dex keeps up with events**: new shinies unlock the day an event page debuts them, and a shiny is carried along when it evolves.
+- **Costumes before their art**: a new costume can be recorded before its sprite is mined; upcoming costumes sit grayed until an admin releases them, and new costumes are found without waiting to be asked. See [Shiny Tracking](Shiny-Tracking).
+- **Event raids end on time**, and costumed raid bosses are named and drawn correctly.
+- **Staff pushes are typed and sent on their own Android channel**, and dead device tokens prune themselves.
+- **Trade Assist and Messaging, off by default.** Trainers mark shinies Willing to Trade, arrange trades with preset messages only, and the shinies move between collections when both confirm. Switch it on under Admin, Pages. See [Trade Assist](Trade-Assist).
 
 #### What v0.1.8c adds
 

@@ -14,6 +14,7 @@
 - [PvP IV Ranker](PvP-IV-Ranker)
 - [Events](Events)
 - [Shiny Tracking](Shiny-Tracking)
+- [Trade Assist](Trade-Assist)
 - [Trainer Directory](Trainer-Directory)
 - [Raid Finder](Raid-Finder) (early alpha)
 - [Social Features](Social-Features)
