@@ -34,11 +34,11 @@ Reset links are single-use and stored only as SHA-256 hashes, so a database leak
 
 ## Deleting an account
 
-There is no self-service button yet: ask a staff member through the reports page and it is done for you. The [privacy page](https://pogo.hails.app/privacy) is the canonical statement of what happens; this is the same thing in more detail.
+Trainers delete their own account: on the website in Settings, **Delete account** (password confirmed), in the Android app in Settings, or, if they can no longer sign in, by emailing flexdex@hails.app from the address on the account. The public [Delete your account](https://pogo.hails.app/delete-account) page explains every way, and the [privacy page](https://pogo.hails.app/privacy) is the canonical statement of what happens; this is the same thing in more detail.
 
-A deleted account leaves the site **immediately**. It stops appearing anywhere on it, in the directory, on raid posts, in lobbies, in search, in leaderboards. It can no longer be signed into, and its existing sessions end there and then. Everything attached to it goes with it: shinies, the Pokemon box, raid history, reports, messages, purchases and device tokens.
+A deleted account leaves the site **immediately**. It stops appearing anywhere on it, in the directory, on raid posts, in lobbies, in search, in leaderboards. Its existing sessions (website and app) end there and then, its push tokens are removed, and its open trades and connect requests end exactly as a block would end them. Everything attached to it goes with it when the record is erased: shinies, the Pokemon box, raid history, messages, purchases and device tokens. Reports and moderation records are kept without the name, and trade conversations keep only a snapshot of the name.
 
-Underneath, the record is held for **90 days** and then erased for good. The holding period exists so a deletion made by mistake can be undone, not to keep anything: while it lasts, a superadmin can restore the account exactly as it was. Nothing about the account is visible to anyone during that time, so the window is invisible to you and to every other trainer.
+Underneath, the record is held for **90 days** and then erased for good. The holding period exists so a deletion made by mistake can be undone, not to keep anything: while it lasts, a superadmin can restore the account exactly as it was, and a trainer who deleted their own account cancels the deletion simply by signing in again. An account deleted by staff cannot be revived by signing in (`users.deleted_self`, migration section 57, tells the two apart). Nothing about the account is visible to anyone during that time, so the window is invisible to you and to every other trainer.
 
 Two details follow from it:
 

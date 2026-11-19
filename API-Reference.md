@@ -243,6 +243,7 @@ Every request from the app carries an **`X-HDG-Client`** header naming the platf
 |---|---|---|---|
 | `/api/mobile/v1/auth/login` | POST | none | Exchange `{username, password}` for a session token. Rate-limited to 5 per minute per IP. Returns `{token, user}` |
 | `/api/mobile/v1/auth/session` | DELETE | Bearer | Log out and invalidate the token |
+| `/api/mobile/v1/account/delete` | POST | Bearer | Delete your own account. Body `{"password"}`. 200 `{"ok":true,"purge_after":"<RFC 3339>"}`; 403 `code` `wrong_password` or `not_allowed`; 429 `code` `slow_down` (5 a minute per IP). Signing in again within 90 days cancels it, and the login answer then carries `"deletion_cancelled": true` |
 | `/api/mobile/v1/auth/me` | GET | Bearer | Current user profile including trainer_level |
 | `/api/mobile/v1/profile` | PUT | Bearer | Update trainer name, code, level, avatar, pronouns, location fields |
 
