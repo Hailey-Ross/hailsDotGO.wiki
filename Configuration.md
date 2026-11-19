@@ -141,6 +141,8 @@ The Raid Finder is in early alpha. `RAID_FAST_TIMERS=1` shrinks its timers so ti
 
 `MOBILE_BUILD_TOKEN` is a shared secret that lets the companion app's release step publish its current build number, which is how the app knows a newer build of itself exists. It is a shared secret rather than an account because the release step has no user and should not need one, and it is compared in constant time with the `Bearer ` prefix required rather than merely trimmed.
 
+The release step can also send the SHA-256 of the APK it distributed (`"sha256"`: exactly 64 lowercase hex characters, anything else is refused). It is stored with the build number and powers the "Is FlexDex safe to install?" card on `/playtest`, which links that build's VirusTotal report and hides the link whenever the stored hash belongs to a different build. A post without `sha256` clears it. The public build number route is unchanged.
+
 Leave it unset unless you build the app: with no token configured the write route answers `404` rather than `401`, so an instance that cannot use it does not advertise it. An empty secret never matches, so the empty string cannot be guessed into a write. See [Companion App](Companion-App).
 
 ## About `app.env` on the server
