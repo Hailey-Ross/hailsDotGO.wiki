@@ -94,7 +94,7 @@ The site searches the mined asset files for new costumes five minutes after star
 
 ## Store variables (optional)
 
-The supporter store is disabled by default. To run it you need a PayPal REST app and all of `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and `PAYPAL_WEBHOOK_ID`. `PAYPAL_MODE` selects the PayPal environment: anything other than `live` means sandbox. Setup steps are on the [Store](Store) page.
+Donations (the Support FlexDex page) are **not implemented yet** and disabled by default. To run them you need a PayPal REST app and all of `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and `PAYPAL_WEBHOOK_ID`. `PAYPAL_MODE` selects the PayPal environment: anything other than `live` means sandbox. Setup steps are on the [Store](Store) page.
 
 ## Transactional email variables (optional)
 

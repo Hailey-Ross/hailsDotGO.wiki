@@ -15,7 +15,7 @@ The Raid Finder is FlexDex's real-time raid coordination system, available at `/
 ## A raid, step by step
 
 1. **Hosts** create a lobby for a current raid boss, choosing the party size (1 to 20), an optional note (up to 160 characters), and whether the boss is weather boosted. A lobby lives for at most **10 minutes**.
-2. **Players** join the queue for a boss from the open lobbies list. The matcher fills the oldest open lobby first: priority pass holders jump ahead, and within the same class it is first come, first served.
+2. **Players** join the queue for a boss from the open lobbies list. The matcher fills the oldest open lobby first, first come, first served. Nobody can jump the queue.
 3. **Matched** players get a **2-minute confirm window** to send the host a friend request in game and press confirm. The lobby view shows the host's trainer name and code to every matched member; the host sees a member's details only after that member confirms.
 4. When every slot is confirmed the lobby goes **full** and the host gets a **4-minute invite window** to send the in-game raid invites and press "invited", which moves the lobby to **raiding**.
 5. After the raid the host files an **attendance report**: who actually showed up and whether anyone left early. This closes the lobby (**reported**) and pays out XP.
@@ -45,8 +45,7 @@ Other mechanics:
 ## Queue rules and perks
 
 - You can normally only queue for a **current raid boss that already has an open lobby**. The open lobbies list is where queueing starts.
-- **Pre-queueing** (waiting on a boss with no open lobby yet) is reserved for staff. The code also supports a Super Donator store benefit for this perk, but no Super Donator item is currently seeded in the catalog (see [Store](Store)).
-- **Queue priority**: active Priority Pass holders are matched before regular queuers.
+- **Pre-queueing** (waiting on a boss with no open lobby yet) is reserved for staff. Donations never unlock it: supporting the site only gives cosmetics (see [Support FlexDex](Store)).
 - **Custom lobbies** can name any boss, not just the current rotation, and appear in their own list on the overview. Creating one requires staff, an admin-granted special rank (Trusted or Content Creator), or effective trust at or above the configurable threshold (default 50). Anyone can queue for a custom boss while an open custom lobby for it exists. A boss named in German, Spanish, French or Japanese is folded to its English name before the lobby is stored, keeping any Shadow or Mega prefix, because the lobby and the queue are matched on that string: a host and a trainer naming the same boss in two languages used to form two pools that never met. A name that matches no species is left exactly as typed, so a genuinely custom boss still works.
 
 ## Raid XP and ranks

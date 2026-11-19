@@ -38,7 +38,7 @@ The applied delta is `raw * weight`, clamped to **[-8, +6]** per event (staff ad
 
 ### Effective trust and tiers
 
-The displayed score ("effective trust") is the cached score plus a **+5 read-time bonus** while the user has any active store purchase (see [Store](Store)). The bonus is never persisted, so it vanishes when the purchase expires, and a single weighted dislike outweighs it.
+The displayed score ("effective trust") is the cached score. Donations add nothing to it: the old +5 bonus for an active store purchase was removed on 2026-11-18, because supporting the site only gives cosmetics (see [Support FlexDex](Store)).
 
 | Tier | Threshold |
 |---|---|

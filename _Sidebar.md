@@ -21,7 +21,7 @@
 - [Trust and Awards](Trust-and-Awards)
 - [Bug Reports](Bug-Reports)
 - [Player Reports](Player-Reports)
-- [Store](Store)
+- [Support FlexDex](Store) (donations, not implemented yet)
 - [Companion App](Companion-App)
 - [Accounts and Roles](Accounts-and-Roles)
 - [Admin Guide](Admin-Guide)

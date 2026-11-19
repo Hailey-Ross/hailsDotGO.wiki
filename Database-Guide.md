@@ -168,7 +168,7 @@ See [Trust-and-Awards](Trust-and-Awards).
 
 | Table | Purpose |
 |---|---|
-| `store_items` | Catalog (the migration seeds Supporter Pack and Priority Pass); price in cents, type (`one_time`, `monthly`, `bimonthly`), benefit key |
+| `store_items` | Donation catalog (the migration seeds Supporter Pack; the old Priority Pass is never offered or sold, and `schema.sql` no longer seeds it); price in cents, type (`one_time`, `monthly`, `bimonthly`), benefit key |
 | `purchases` | PayPal orders with status lifecycle (`pending`, `completed`, `refunded`, `cancelled`) and expiry |
 | `custom_tag_requests` | Supporter tag submissions with staff review status (including `revision`) |
 | `tag_color_changes` | Rate-limit log for tag color changes |
