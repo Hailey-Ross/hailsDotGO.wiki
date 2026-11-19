@@ -15,7 +15,7 @@ This replaced a five minute `max-age`, which put a five minute floor under how f
 | `/api/data` | GET | Combined bundle: Pokemon stats, moves, raids, Max Battles, shinies, shadow list, type chart, CP multipliers, types, localized names | 10 per 2 minutes |
 | `/api/raids` | GET | Current raid bosses grouped by tier (`"1"`, `"3"`, `"5"`, `"6"` for Mega; Shadow bosses fold into their tier with a `Shadow ` name prefix; a costumed boss carries its event page name, such as `Charizard wearing Friede's goggles`, so find the species inside the name rather than expecting a bare species) | 10 per 2 minutes |
 | `/api/maxbattles` | GET | Current Max Battle bosses grouped by tier (`"1"`, `"2"`, `"3"`) | 10 per 2 minutes |
-| `/api/events` | GET | Current and upcoming events (ScrapedDuck feed) | 10 per 2 minutes |
+| `/api/events` | GET | Current and upcoming events (ScrapedDuck feed) | 30 per 2 minutes |
 | `/api/events/{id}` | GET | Sanitized HTML detail for one event; `id` must match `^[a-z0-9-]{1,128}$` | 30 per 2 minutes |
 | `/api/pokemon` | GET | Pokemon base stats | 10 per 2 minutes |
 | `/api/moves` | GET | `{"fast": [...], "charged": [...]}` move data | 10 per 2 minutes |
@@ -29,7 +29,7 @@ Both keys are omitted entirely when no baseline is embedded and `regionalShinyOv
 
 ### Bandwidth cap
 
-On top of the request limits, the public data endpoints share a per-IP bandwidth budget: **15 MB per rolling 5-minute window**, counted across all of the endpoints above. Exceeding it blocks the IP from these endpoints for **30 minutes** and returns `429` with `{"error":"bandwidth limit exceeded, try again later"}`. Logged-in site users are unaffected because the frontend uses the session endpoint below.
+On top of the request limits, the public data endpoints share a per-IP bandwidth budget: **15 MB per rolling 5-minute window**, counted across all of the endpoints above. It counts the bytes that actually travel: a client that sends `Accept-Encoding: gzip` is charged the compressed size (the combined bundle is about 125 KB compressed against about 860 KB uncompressed), so asking for compression stretches the budget about sevenfold. Exceeding it blocks the IP from these endpoints for **30 minutes** and returns `429` with `{"error":"bandwidth limit exceeded, try again later"}`. Logged-in site users are unaffected because the frontend uses the session endpoint below.
 
 Where the data comes from and how often it refreshes is documented in [Data Sources](Data-Sources).
 
